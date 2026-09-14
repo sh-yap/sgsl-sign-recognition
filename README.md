@@ -35,7 +35,6 @@ It contains embedded H.264 comparison videos, so viewing it does not require the
 - `scripts/verify_module_v3.py`: executable leakage, split, landmark and notebook checks
 - `scripts/build_module_v3_notebook.py`: reproducible executed-notebook generator
 
-No file in this project references or requires a previous pilot notebook.
 
 ## Run locally
 
@@ -62,5 +61,4 @@ WLASL and Sign Bank media have academic/research and source-specific restriction
 
 The complete 11,980-video raw WLASL mirror is not included. The 35 selected SgSL target videos are included for the authorised private submission. Frozen MediaPipe tensors, manifests and checkpoints are sufficient to rerun the submitted modelling and reporting stages without the large WLASL video cache.
 
-See `GITHUB_UPLOAD.md` for the exact private-repository upload procedure.
 See `REPRODUCIBILITY.md` for the precise boundary between model-level and raw-data-level reproduction.
