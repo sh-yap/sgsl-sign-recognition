@@ -1,0 +1,15 @@
+{
+  "candidate_classes": 51,
+  "candidate_local_clips": 569,
+  "usable_after_deduplication": 305,
+  "solver_status": "Infeasible",
+  "classes_meeting_individual_minimum": 1,
+  "quality_status_counts": {
+    "usable": 305,
+    "quarantine_cross_label_near": 241,
+    "decode_failed": 13,
+    "duplicate_same_label_near": 4,
+    "duplicate_same_label_exact": 4,
+    "quarantine_cross_label_exact": 2
+  }
+}

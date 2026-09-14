@@ -1,0 +1,89 @@
+{
+  "candidate_classes": 51,
+  "candidate_local_clips": 569,
+  "usable_after_deduplication": 529,
+  "excluded_duplicate_or_conflicting_clips": 40,
+  "selected_classes": 35,
+  "selected_glosses": [
+    "apple",
+    "appointment",
+    "basketball",
+    "bed",
+    "before",
+    "bird",
+    "brother",
+    "cold",
+    "corn",
+    "dog",
+    "drink",
+    "family",
+    "far",
+    "fish",
+    "full",
+    "go",
+    "good",
+    "help",
+    "hot",
+    "later",
+    "mother",
+    "no",
+    "snow",
+    "soon",
+    "sweet",
+    "tall",
+    "walk",
+    "what",
+    "white",
+    "why",
+    "woman",
+    "work",
+    "write",
+    "year",
+    "yes"
+  ],
+  "solver_status": "Optimal",
+  "seed": 42,
+  "model_predictions_consulted": false,
+  "split_counts": {
+    "train": 298,
+    "val": 35,
+    "test": 35
+  },
+  "split_signer_counts": {
+    "train": 36,
+    "val": 5,
+    "test": 13
+  },
+  "split_source_counts": {
+    "train": 9,
+    "val": 3,
+    "test": 5
+  },
+  "split_source_distribution": {
+    "train": {
+      "spreadthesign": 29,
+      "startasl": 36,
+      "signingsavvy": 76,
+      "aslsearch": 38,
+      "aslsignbank": 39,
+      "signschool": 52,
+      "aslbrick": 20,
+      "elementalasl": 4,
+      "asldeafined": 4
+    },
+    "val": {
+      "asldeafined": 17,
+      "signschool": 16,
+      "aslsignbank": 2
+    },
+    "test": {
+      "aslbrick": 1,
+      "signschool": 7,
+      "aslsignbank": 7,
+      "asldeafined": 14,
+      "spreadthesign": 6
+    }
+  },
+  "target_samples": 35,
+  "sgsl_training_samples": 0
+}

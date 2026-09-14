@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "checks": {
+    "adaptive_class_count_20_to_45": true,
+    "one_target_per_class": true,
+    "all_classes_in_train": true,
+    "all_classes_in_val": true,
+    "all_classes_in_test": true,
+    "minimum_8_train_clips": true,
+    "minimum_6_train_signers": true,
+    "exactly_1_val_and_test_per_class": true,
+    "global_signer_disjoint": true,
+    "val_at_least_3_sources": true,
+    "val_no_source_over_half": true,
+    "val_sources_seen_in_train": true,
+    "test_at_least_3_sources": true,
+    "test_no_source_over_half": true,
+    "test_sources_seen_in_train": true,
+    "no_exact_duplicate_selected": true,
+    "quality_exclusions_not_selected": true,
+    "no_sgsl_training": true,
+    "all_landmarks_present_and_shaped": true,
+    "missing_coordinates_remain_zero": true,
+    "four_validation_ablations": true,
+    "three_final_seeds": true,
+    "metrics_match_manifests": true,
+    "six_browser_compatible_video_assets": true,
+    "video_asset_hashes_valid": true,
+    "notebook_executed_without_errors": true,
+    "notebook_contains_embedded_video_players": true
+  },
+  "class_count": 35,
+  "source_samples": 368,
+  "target_samples": 35,
+  "quality_status_counts": {
+    "usable": 529,
+    "duplicate_same_label_near": 21,
+    "decode_failed": 13,
+    "duplicate_same_label_exact": 4,
+    "quarantine_cross_label_exact": 2
+  },
+  "selection_summary_consistent": true
+}

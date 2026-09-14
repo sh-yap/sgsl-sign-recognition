@@ -1,0 +1,186 @@
+{
+  "experiment": "module-scale corrected WLASL-to-SgSL feasibility baseline",
+  "classes": [
+    "apple",
+    "appointment",
+    "basketball",
+    "bed",
+    "before",
+    "bird",
+    "brother",
+    "cold",
+    "corn",
+    "dog",
+    "drink",
+    "family",
+    "far",
+    "fish",
+    "full",
+    "go",
+    "good",
+    "help",
+    "hot",
+    "later",
+    "mother",
+    "no",
+    "snow",
+    "soon",
+    "sweet",
+    "tall",
+    "walk",
+    "what",
+    "white",
+    "why",
+    "woman",
+    "work",
+    "write",
+    "year",
+    "yes"
+  ],
+  "random_top1": 0.02857142857142857,
+  "random_top3": 0.08571428571428572,
+  "samples": {
+    "train": 298,
+    "validation": 35,
+    "test": 35,
+    "sgsl": 35
+  },
+  "development_protocol": "four configurations compared once with seed 42 on WLASL validation only",
+  "development_runs": [
+    {
+      "config": "coords_full",
+      "seed": 42,
+      "input_size": 300,
+      "parameters": 884772,
+      "best_epoch": 45,
+      "validation_top1": 0.7142857142857143,
+      "validation_top3": 1.0,
+      "validation_macro_f1": 0.6428571428571429,
+      "epochs_run": 63,
+      "checkpoint_reused": false
+    },
+    {
+      "config": "coords_velocity_full",
+      "seed": 42,
+      "input_size": 525,
+      "parameters": 927972,
+      "best_epoch": 74,
+      "validation_top1": 0.7142857142857143,
+      "validation_top3": 0.9142857142857143,
+      "validation_macro_f1": 0.6285714285714286,
+      "epochs_run": 92,
+      "checkpoint_reused": false
+    },
+    {
+      "config": "coords_velocity_handlocal_full",
+      "seed": 42,
+      "input_size": 651,
+      "parameters": 952164,
+      "best_epoch": 64,
+      "validation_top1": 0.9142857142857143,
+      "validation_top3": 1.0,
+      "validation_macro_f1": 0.8857142857142857,
+      "epochs_run": 82,
+      "checkpoint_reused": false
+    },
+    {
+      "config": "coords_velocity_handlocal_bbox20",
+      "seed": 42,
+      "input_size": 651,
+      "parameters": 952164,
+      "best_epoch": 52,
+      "validation_top1": 0.9428571428571428,
+      "validation_top3": 1.0,
+      "validation_macro_f1": 0.9238095238095236,
+      "epochs_run": 70,
+      "checkpoint_reused": false
+    }
+  ],
+  "selected_configuration": "coords_velocity_handlocal_bbox20",
+  "final_seeds": [
+    7,
+    42,
+    1337
+  ],
+  "final_runs": [
+    {
+      "config": "coords_velocity_handlocal_bbox20",
+      "seed": 42,
+      "input_size": 651,
+      "parameters": 952164,
+      "best_epoch": 52,
+      "validation_top1": 0.9428571428571428,
+      "validation_top3": 1.0,
+      "validation_macro_f1": 0.9238095238095236,
+      "epochs_run": 70,
+      "checkpoint_reused": false
+    },
+    {
+      "config": "coords_velocity_handlocal_bbox20",
+      "seed": 7,
+      "input_size": 651,
+      "parameters": 952164,
+      "best_epoch": 38,
+      "validation_top1": 0.9142857142857143,
+      "validation_top3": 1.0,
+      "validation_macro_f1": 0.8857142857142857,
+      "epochs_run": 56,
+      "checkpoint_reused": false
+    },
+    {
+      "config": "coords_velocity_handlocal_bbox20",
+      "seed": 1337,
+      "input_size": 651,
+      "parameters": 952164,
+      "best_epoch": 116,
+      "validation_top1": 0.9428571428571428,
+      "validation_top3": 1.0,
+      "validation_macro_f1": 0.9238095238095236,
+      "epochs_run": 120,
+      "checkpoint_reused": false
+    }
+  ],
+  "wlasl_test": {
+    "correct": 28,
+    "total": 35,
+    "top1": 0.8,
+    "top3": 1.0,
+    "macro_f1": 0.7380952380952381,
+    "wilson95": [
+      0.6410806339053748,
+      0.899576805540992
+    ]
+  },
+  "source_gate": {
+    "threshold": 0.7,
+    "passed": true
+  },
+  "sgsl_zero_shot": {
+    "correct": 17,
+    "total": 35,
+    "top1": 0.4857142857142857,
+    "top3": 0.7428571428571429,
+    "macro_f1": 0.40476190476190477,
+    "wilson95": [
+      0.32993980391252736,
+      0.6443146037328837
+    ],
+    "interpretation": "confirmatory"
+  },
+  "class_bootstrap_gap": {
+    "unit": "semantic_class",
+    "seed": 42,
+    "iterations": 10000,
+    "estimate": 0.3142857142857143,
+    "ci95": [
+      0.11428571428571428,
+      0.4857142857142857
+    ]
+  },
+  "decision": {
+    "outcome": "sgsl_adaptation_justified",
+    "gap_percentage_points": 31.428571428571434,
+    "meaningful_gap": true,
+    "registered_rule_applied": true
+  }
+}
