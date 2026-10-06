@@ -1,0 +1,5 @@
+# Separate runtime: the original experiment environment remains unchanged.
+numpy==2.3.3
+torch==2.8.0
+fastapi==0.116.1
+uvicorn==0.35.0

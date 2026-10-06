@@ -38,6 +38,25 @@ It contains embedded H.264 comparison videos, so viewing it does not require the
 
 ## Run locally
 
+### Live webcam demo
+
+The `demo/` website runs live face/body/hand tracking and the saved three-model
+baseline locally. From the repository root:
+
+```sh
+python3 -m venv .venv-demo
+.venv-demo/bin/python -m pip install -r demo/requirements.txt
+.venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8000
+```
+
+Open **http://localhost:8000**, start the camera, and try a supported sign. Use
+live predictions or a timed single-sign capture. See [demo/README.md](demo/README.md)
+for Windows commands, testing, input details and limitations. The face mesh is
+displayed but is not an input to the saved baseline. Webcam accuracy has not been
+measured; the 48.6% result above belongs to the frozen SgSL evaluation.
+
+### Reproduce the submission
+
 From this repository root:
 
 ```powershell
