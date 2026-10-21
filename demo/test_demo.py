@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from demo.inference import BASELINE, BaselinePredictor
 from demo.server import app
-from scripts.train_module_v3_gru import read_csv
+from scripts.feasibility_baseline.train_module_v3_gru import read_csv
 
 
 class DemoTests(unittest.TestCase):

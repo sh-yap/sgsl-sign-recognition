@@ -59,7 +59,7 @@ changing the model inputs.
   detected hands use confidence 1. Missing landmarks are all zeros.
 - Requests contain only those 75 landmarks, never video frames or face meshes.
 - `demo/inference.py` imports `preprocess`, `make_features`, and `PoseGRU` directly
-  from `scripts/train_module_v3_gru.py`. This preserves short-gap interpolation,
+  from `scripts/feasibility_baseline/train_module_v3_gru.py`. This preserves short-gap interpolation,
   shoulder normalization, trimming, 64-frame resampling, velocity, and hand-local
   features (651 features per time step).
 - The selected `coords_velocity_handlocal_bbox20` configuration uses seeds 7, 42

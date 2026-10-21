@@ -1,0 +1,15 @@
+{
+  "extractor_version": "mediapipe_tasks_image_v1",
+  "feature_version": "sgsl_adaptation_v2_stride1_posefull_tasks_v1",
+  "frame_stride": 1,
+  "hand_model_filename": "hand_landmarker.task",
+  "hand_model_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+  "landmark_shape": [
+    75,
+    4
+  ],
+  "motion_interval_version": "motion_mad_v1",
+  "pose_model": "full",
+  "pose_model_filename": "pose_landmarker_full.task",
+  "pose_model_sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1"
+}

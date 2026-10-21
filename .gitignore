@@ -1,6 +1,53 @@
+# Python environments and caches
 .venv/
-.venv-demo/
+.venv-*/
+venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
+
+# Local IDE and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets and machine-local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets*.json
+
+# Private source media, derived features, and generated experiment runs
+/dataset/
+/outputs/
+/tmp/
+
+# Generated model/media packages should be shared as controlled artifacts,
+# not committed to ordinary Git history. Existing frozen baseline files that
+# are already tracked remain tracked until explicitly removed from the index.
+*.pt
+*.pth
+*.ckpt
+*.task
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.mov
+*.MOV
+*.mp4
+*.avi
+*.mkv
+*.webm
+*.log
+/artifacts/packages/
+
 baseline/asl_to_signbank_module_v3/.mplconfig/

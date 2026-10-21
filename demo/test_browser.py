@@ -64,7 +64,7 @@ class BrowserTests(unittest.TestCase):
 
     def test_real_tracker_live_capture_and_stop(self):
         page = self.page
-        clip = ROOT / "baseline/asl_to_signbank_module_v3/videos/sgsl/signbank_05_bird.mp4"
+        clip = ROOT / "baseline/asl_to_signbank_module_v3/notebook_media/apple__sgsl_target__apple.mp4"
         page.route("**/fixture.mp4", lambda route: route.fulfill(path=str(clip), content_type="video/mp4"))
         page.add_init_script("""navigator.mediaDevices.getUserMedia = async () => {
           const video = document.createElement('video');

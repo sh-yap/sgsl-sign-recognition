@@ -1,0 +1,218 @@
+{
+  "comparisons": [
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.44290123456790126,
+        0.5181327160493826
+      ],
+      "mean_delta": 0.4818672839506173,
+      "metric": "top1",
+      "pairs": 24,
+      "std_delta": 0.09230198092784238,
+      "target": "scratch",
+      "view_regime": "all_views"
+    },
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.43588608617425395,
+        0.5171096858165749
+      ],
+      "mean_delta": 0.47823311227332077,
+      "metric": "macro_f1",
+      "pairs": 24,
+      "std_delta": 0.10075348872297037,
+      "target": "scratch",
+      "view_regime": "all_views"
+    },
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.41164158950617286,
+        0.48611111111111116
+      ],
+      "mean_delta": 0.44945987654320985,
+      "metric": "top1",
+      "pairs": 24,
+      "std_delta": 0.09289992077943927,
+      "target": "finetune",
+      "view_regime": "all_views"
+    },
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.41342919666478223,
+        0.4946347842590669
+      ],
+      "mean_delta": 0.4552329400435488,
+      "metric": "macro_f1",
+      "pairs": 24,
+      "std_delta": 0.1007726115264726,
+      "target": "finetune",
+      "view_regime": "all_views"
+    },
+    {
+      "baseline": "scratch",
+      "bootstrap_ci95": [
+        -0.054407793209876563,
+        -0.012731481481481502
+      ],
+      "mean_delta": -0.03240740740740742,
+      "metric": "top1",
+      "pairs": 24,
+      "std_delta": 0.051414602620239766,
+      "target": "finetune",
+      "view_regime": "all_views"
+    },
+    {
+      "baseline": "scratch",
+      "bootstrap_ci95": [
+        -0.04782510055662144,
+        -0.0012035209352214994
+      ],
+      "mean_delta": -0.023000172229771947,
+      "metric": "macro_f1",
+      "pairs": 24,
+      "std_delta": 0.0573981208601488,
+      "target": "finetune",
+      "view_regime": "all_views"
+    },
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.4664351851851852,
+        0.556712962962963
+      ],
+      "mean_delta": 0.5115740740740741,
+      "metric": "top1",
+      "pairs": 24,
+      "std_delta": 0.11223868446667276,
+      "target": "scratch",
+      "view_regime": "front"
+    },
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.4608770551190664,
+        0.5567699895415369
+      ],
+      "mean_delta": 0.5091577916694016,
+      "metric": "macro_f1",
+      "pairs": 24,
+      "std_delta": 0.11913952551949357,
+      "target": "scratch",
+      "view_regime": "front"
+    },
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.42013888888888884,
+        0.5196759259259259
+      ],
+      "mean_delta": 0.46990740740740744,
+      "metric": "top1",
+      "pairs": 24,
+      "std_delta": 0.12394531046506996,
+      "target": "finetune",
+      "view_regime": "front"
+    },
+    {
+      "baseline": "zero_shot",
+      "bootstrap_ci95": [
+        0.4093584772441059,
+        0.5191153329901256
+      ],
+      "mean_delta": 0.4637609662725761,
+      "metric": "macro_f1",
+      "pairs": 24,
+      "std_delta": 0.13596493663714937,
+      "target": "finetune",
+      "view_regime": "front"
+    },
+    {
+      "baseline": "scratch",
+      "bootstrap_ci95": [
+        -0.06944444444444446,
+        -0.0138888888888889
+      ],
+      "mean_delta": -0.041666666666666664,
+      "metric": "top1",
+      "pairs": 24,
+      "std_delta": 0.06944444444444443,
+      "target": "finetune",
+      "view_regime": "front"
+    },
+    {
+      "baseline": "scratch",
+      "bootstrap_ci95": [
+        -0.07777876984126988,
+        -0.0133730158730159
+      ],
+      "mean_delta": -0.04539682539682543,
+      "metric": "macro_f1",
+      "pairs": 24,
+      "std_delta": 0.08022298226409894,
+      "target": "finetune",
+      "view_regime": "front"
+    }
+  ],
+  "primary_question": "Does ASL pretraining followed by SgSL fine-tuning improve held-out-signer performance?",
+  "runs": 144,
+  "summary": [
+    {
+      "experiment": "finetune",
+      "macro_f1_mean": 0.5730795787623518,
+      "macro_f1_std": 0.11469017679553417,
+      "runs": 24,
+      "top1_mean": 0.5829475308641975,
+      "top1_std": 0.11265894523741021,
+      "view_regime": "all_views"
+    },
+    {
+      "experiment": "finetune",
+      "macro_f1_mean": 0.6414285714285713,
+      "macro_f1_std": 0.1334778128776923,
+      "runs": 24,
+      "top1_mean": 0.7013888888888888,
+      "top1_std": 0.1206149580566021,
+      "view_regime": "front"
+    },
+    {
+      "experiment": "scratch",
+      "macro_f1_mean": 0.5960797509921238,
+      "macro_f1_std": 0.11819807294118653,
+      "runs": 24,
+      "top1_mean": 0.6153549382716049,
+      "top1_std": 0.10981689561280279,
+      "view_regime": "all_views"
+    },
+    {
+      "experiment": "scratch",
+      "macro_f1_mean": 0.6868253968253968,
+      "macro_f1_std": 0.1190894106539569,
+      "runs": 24,
+      "top1_mean": 0.7430555555555555,
+      "top1_std": 0.1040122311975045,
+      "view_regime": "front"
+    },
+    {
+      "experiment": "zero_shot",
+      "macro_f1_mean": 0.11784663871880309,
+      "macro_f1_std": 0.05517105152471078,
+      "runs": 24,
+      "top1_mean": 0.13348765432098766,
+      "top1_std": 0.052644722541406445,
+      "view_regime": "all_views"
+    },
+    {
+      "experiment": "zero_shot",
+      "macro_f1_mean": 0.17766760515599522,
+      "macro_f1_std": 0.09115164599408351,
+      "runs": 24,
+      "top1_mean": 0.23148148148148148,
+      "top1_std": 0.09940236367399947,
+      "view_regime": "front"
+    }
+  ]
+}

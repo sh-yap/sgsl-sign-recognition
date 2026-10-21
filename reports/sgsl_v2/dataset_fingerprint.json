@@ -1,0 +1,21 @@
+{
+  "dataset_fingerprint": "c211a93ddaeb195ae67f5f9e3b118b16b6eeb25bb48fb8a53a71735ef318a001",
+  "derived_manifest_sha256": "0598dc1aa0e7a4ccc8e7205259ebf8652b58ce4a998f2698e9acb986cdca88fe",
+  "feature_configuration": {
+    "extractor_version": "mediapipe_tasks_image_v1",
+    "feature_version": "sgsl_adaptation_v2_stride1_posefull_tasks_v1",
+    "frame_stride": 1,
+    "hand_model_filename": "hand_landmarker.task",
+    "hand_model_sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+    "landmark_shape": [
+      75,
+      4
+    ],
+    "motion_interval_version": "motion_mad_v1",
+    "pose_model": "full",
+    "pose_model_filename": "pose_landmarker_full.task",
+    "pose_model_sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1"
+  },
+  "loso_splits_sha256": "1118a7094cacf87274e7433a3a2a8d25a366438f55e84fc76d81574de293b35a",
+  "samples": 864
+}

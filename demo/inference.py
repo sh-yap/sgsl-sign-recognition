@@ -10,7 +10,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from scripts.train_module_v3_gru import PoseGRU, make_features, preprocess, read_csv
+from scripts.feasibility_baseline.train_module_v3_gru import PoseGRU, make_features, preprocess, read_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = ROOT / "baseline" / "asl_to_signbank_module_v3"
