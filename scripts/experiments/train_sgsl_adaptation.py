@@ -15,6 +15,7 @@ import math
 import os
 import platform
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +31,24 @@ FRAMES = 64
 DEFAULT_OUTPUT = ROOT / "outputs" / "sgsl_adaptation_v2_stride1_posefull"
 
 
+@dataclass(frozen=True)
+class FinetuneVariant:
+    name: str
+    reset_classifier: bool
+    freeze_epochs: int
+    backbone_learning_rate: float
+    classifier_learning_rate: float
+
+
+FINETUNE_VARIANTS = {
+    "ft0_current": FinetuneVariant("ft0_current", False, 5, 7e-5, 7e-5),
+    "ft1_head_reset": FinetuneVariant("ft1_head_reset", True, 5, 7e-5, 7e-5),
+    "ft2_immediate": FinetuneVariant("ft2_immediate", False, 0, 2e-4, 2e-4),
+    "ft3_discriminative": FinetuneVariant("ft3_discriminative", True, 0, 1e-4, 7e-4),
+}
+NEW_FINETUNE_VARIANTS = ("ft1_head_reset", "ft2_immediate", "ft3_discriminative")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--experiment", choices=("zero_shot", "scratch", "finetune"), required=True)
@@ -41,10 +60,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
     parser.add_argument("--epochs", type=int, default=120)
     parser.add_argument("--patience", type=int, default=18)
-    parser.add_argument("--freeze-epochs", type=int, default=5)
+    parser.add_argument("--finetune-variant", choices=tuple(FINETUNE_VARIANTS), default="ft0_current")
+    parser.add_argument("--freeze-epochs", type=int, default=None, help="Legacy override; prefer --finetune-variant")
     parser.add_argument("--batch-size", type=int, default=24)
     parser.add_argument("--learning-rate", type=float, default=7e-4)
-    parser.add_argument("--finetune-learning-rate", type=float, default=7e-5)
+    parser.add_argument("--finetune-learning-rate", type=float, default=None, help="Legacy global fine-tuning LR override")
+    parser.add_argument("--backbone-learning-rate", type=float, default=None)
+    parser.add_argument("--classifier-learning-rate", type=float, default=None)
     parser.add_argument("--device", default="cuda", choices=("auto", "cpu", "cuda"))
     parser.add_argument("--force", action="store_true")
     return parser.parse_args()
@@ -76,6 +98,73 @@ def active_cache_rows(rows, work_dir):
     return prepare_active_landmark_caches(rows, Path(work_dir), force=False)
 
 
+def resolve_finetune_variant(args) -> FinetuneVariant:
+    """Resolve the registered variant and optional legacy overrides."""
+    base = FINETUNE_VARIANTS[args.finetune_variant]
+    freeze_epochs = base.freeze_epochs if args.freeze_epochs is None else args.freeze_epochs
+    backbone_lr = base.backbone_learning_rate if args.backbone_learning_rate is None else args.backbone_learning_rate
+    classifier_lr = base.classifier_learning_rate if args.classifier_learning_rate is None else args.classifier_learning_rate
+    if args.finetune_learning_rate is not None:
+        backbone_lr = classifier_lr = args.finetune_learning_rate
+    if freeze_epochs < 0:
+        raise ValueError("freeze_epochs must be non-negative")
+    if backbone_lr <= 0 or classifier_lr <= 0:
+        raise ValueError("fine-tuning learning rates must be positive")
+    return FinetuneVariant(base.name, base.reset_classifier, freeze_epochs, backbone_lr, classifier_lr)
+
+
+def reset_classifier(model, seed: int) -> None:
+    """Reset only the final Linear classifier without perturbing global RNG state."""
+    import torch
+    classifier = model.head[2]
+    if not isinstance(classifier, torch.nn.Linear):
+        raise TypeError("Expected model.head[2] to be the final Linear classifier")
+    cuda_devices = list(range(torch.cuda.device_count())) if torch.cuda.is_available() else []
+    with torch.random.fork_rng(devices=cuda_devices):
+        torch.manual_seed(seed)
+        if cuda_devices:
+            torch.cuda.manual_seed_all(seed)
+        classifier.reset_parameters()
+
+
+def set_backbone_trainable(model, trainable: bool) -> None:
+    """Freeze/unfreeze embedding, GRU, and attention while leaving the head trainable."""
+    for name, parameter in model.named_parameters():
+        if name.startswith(("embedding", "gru", "attention")):
+            parameter.requires_grad = trainable
+        else:
+            parameter.requires_grad = True
+
+
+def optimizer_parameter_groups(model, mode: str, variant: FinetuneVariant, scratch_learning_rate: float):
+    """Return AdamW parameter groups and validate complete, disjoint coverage."""
+    trainable = [parameter for parameter in model.parameters() if parameter.requires_grad]
+    if mode != "finetune":
+        groups = [{"params": trainable, "lr": scratch_learning_rate}]
+    elif variant.backbone_learning_rate == variant.classifier_learning_rate:
+        groups = [{"params": trainable, "lr": variant.backbone_learning_rate}]
+    else:
+        classifier_parameters = list(model.head[2].parameters())
+        classifier_ids = {id(parameter) for parameter in classifier_parameters}
+        backbone_parameters = [parameter for parameter in trainable if id(parameter) not in classifier_ids]
+        groups = [
+            {"params": backbone_parameters, "lr": variant.backbone_learning_rate},
+            {"params": classifier_parameters, "lr": variant.classifier_learning_rate},
+        ]
+    group_ids = [id(parameter) for group in groups for parameter in group["params"]]
+    trainable_ids = [id(parameter) for parameter in trainable]
+    if len(group_ids) != len(set(group_ids)) or set(group_ids) != set(trainable_ids):
+        raise AssertionError("Optimizer groups must be disjoint and cover every trainable parameter")
+    if any(not group["params"] for group in groups):
+        raise AssertionError("Optimizer parameter groups may not be empty")
+    return groups
+
+
+def make_optimizer(model, mode: str, variant: FinetuneVariant, scratch_learning_rate: float):
+    import torch
+    return torch.optim.AdamW(optimizer_parameter_groups(model, mode, variant, scratch_learning_rate), weight_decay=5e-4)
+
+
 def make_datasets(train_rows, validation_rows, test_rows, work_dir):
     train_rows = active_cache_rows(train_rows, work_dir)
     validation_rows = active_cache_rows(validation_rows, work_dir)
@@ -100,13 +189,13 @@ def train_model(mode, model, train_data, validation_data, classes, device, args)
     import torch
     seed_all(args.seed)
     model.to(device)
+    variant = resolve_finetune_variant(args) if mode == "finetune" else None
     if mode == "finetune":
-        for name, parameter in model.named_parameters():
-            parameter.requires_grad = not (name.startswith("embedding") or name.startswith("gru") or name.startswith("attention"))
-        learning_rate = args.finetune_learning_rate
+        set_backbone_trainable(model, variant.freeze_epochs == 0)
     else:
-        learning_rate = args.learning_rate
-    optimizer = torch.optim.AdamW(filter(lambda parameter: parameter.requires_grad, model.parameters()), lr=learning_rate, weight_decay=5e-4)
+        for parameter in model.parameters():
+            parameter.requires_grad = True
+    optimizer = make_optimizer(model, mode, variant, args.learning_rate) if mode == "finetune" else make_optimizer(model, mode, FINETUNE_VARIANTS["ft0_current"], args.learning_rate)
     counts = np.bincount(np.asarray(train_data.labels), minlength=classes).astype(np.float32)
     weights = np.divide(counts.sum(), classes * counts, out=np.zeros_like(counts), where=counts > 0)
     weights[weights == 0] = 1.0
@@ -115,9 +204,9 @@ def train_model(mode, model, train_data, validation_data, classes, device, args)
     validation_loader = torch.utils.data.DataLoader(validation_data, batch_size=64, shuffle=False, num_workers=0)
     best_state = None; best_metric = -1.0; best_epoch = 0; stale = 0; history = []
     for epoch in range(1, args.epochs + 1):
-        if mode == "finetune" and epoch == args.freeze_epochs + 1:
-            for parameter in model.parameters(): parameter.requires_grad = True
-            optimizer = torch.optim.AdamW(model.parameters(), lr=args.finetune_learning_rate, weight_decay=5e-4)
+        if mode == "finetune" and epoch == variant.freeze_epochs + 1 and variant.freeze_epochs > 0:
+            set_backbone_trainable(model, True)
+            optimizer = make_optimizer(model, mode, variant, args.learning_rate)
         model.train(); losses = []
         for values, labels in loader:
             values, labels = values.to(device), labels.to(device); optimizer.zero_grad(set_to_none=True)
@@ -171,6 +260,8 @@ def code_hashes() -> dict[str, str]:
 
 
 def make_run_configuration(args, identity: dict[str, object], device, checkpoint: Path | None, torch) -> dict[str, object]:
+    variant = resolve_finetune_variant(args) if args.experiment == "finetune" else None
+    names = label_vocabulary()
     return {
         "dataset_fingerprint": identity["dataset_fingerprint"],
         "derived_manifest_sha256": identity["derived_manifest_sha256"],
@@ -180,15 +271,21 @@ def make_run_configuration(args, identity: dict[str, object], device, checkpoint
         "feature_set": CONFIG,
         "model_architecture": "PoseGRU_v3_192xBiGRU160x2_attention",
         "experiment": args.experiment,
+        "finetune_variant": variant.name if variant else None,
+        "reset_classifier": variant.reset_classifier if variant else False,
+        "classifier_initialization_seed": args.seed if variant and variant.reset_classifier else None,
         "view_regime": args.view_regime,
         "fold": args.fold,
         "seed": args.seed,
         "epochs": args.epochs,
         "patience": args.patience,
-        "freeze_epochs": args.freeze_epochs,
+        "freeze_epochs": variant.freeze_epochs if variant else None,
         "batch_size": args.batch_size,
         "learning_rate": args.learning_rate,
         "finetune_learning_rate": args.finetune_learning_rate,
+        "backbone_learning_rate": variant.backbone_learning_rate if variant else None,
+        "classifier_learning_rate": variant.classifier_learning_rate if variant else None,
+        "label_vocabulary_sha256": sha256_value({"labels": names}),
         "device": str(device),
         "python": platform.python_version(),
         "torch": torch.__version__,
@@ -234,7 +331,8 @@ def run(args) -> dict[str, object]:
     identity = load_dataset_identity(args.work_dir)
     device = device_for(args.device)
     source_path = source_checkpoint(args.checkpoint, args.seed) if args.experiment in {"zero_shot", "finetune"} else None
-    run_dir = args.output_dir / args.experiment / args.view_regime / f"fold_{args.fold:02d}" / f"seed_{args.seed}"; run_dir.mkdir(parents=True, exist_ok=True)
+    run_key = args.finetune_variant if args.experiment == "finetune" else args.experiment
+    run_dir = args.output_dir / run_key / args.view_regime / f"fold_{args.fold:02d}" / f"seed_{args.seed}"; run_dir.mkdir(parents=True, exist_ok=True)
     complete = run_dir / "complete.json"
     run_configuration = make_run_configuration(args, identity, device, source_path, torch)
     run_fingerprint = sha256_value(run_configuration)
@@ -253,16 +351,20 @@ def run(args) -> dict[str, object]:
         archive = load_checkpoint(model, source_path, device); history, best_epoch = [], int(archive.get("best_epoch", 0)); best_metric = None
     else:
         history = []; best_epoch = 0; best_metric = None
-        if args.experiment == "finetune": load_checkpoint(model, source_path, device)
+        if args.experiment == "finetune":
+            load_checkpoint(model, source_path, device)
+            variant = resolve_finetune_variant(args)
+            if variant.reset_classifier:
+                reset_classifier(model, args.seed)
         history, best_epoch, best_metric = train_model(args.experiment, model, train_data, validation_data, classes, device, args)
-        torch.save({"state": model.state_dict(), "experiment": args.experiment, "view_regime": args.view_regime, "fold": args.fold, "seed": args.seed, "classes": classes, "class_names": names, "input_size": input_size, "feature_version": identity["feature_configuration"]["feature_version"], "dataset_fingerprint": identity["dataset_fingerprint"], "run_fingerprint": run_fingerprint, "best_epoch": best_epoch}, run_dir / "best.pt")
+        torch.save({"state": model.state_dict(), "experiment": args.experiment, "finetune_variant": args.finetune_variant if args.experiment == "finetune" else None, "view_regime": args.view_regime, "fold": args.fold, "seed": args.seed, "classes": classes, "class_names": names, "input_size": input_size, "feature_version": identity["feature_configuration"]["feature_version"], "dataset_fingerprint": identity["dataset_fingerprint"], "run_fingerprint": run_fingerprint, "best_epoch": best_epoch}, run_dir / "best.pt")
     test_scores = predict(model, test_data, device); test_labels = np.asarray(test_data.labels); metrics = classification_metrics(test_scores, test_labels, classes)
     metrics["by_view"] = {view: classification_metrics(test_scores[np.asarray([row["view"] == view for row in test_rows])], test_labels[np.asarray([row["view"] == view for row in test_rows])], classes) for view in sorted({row["view"] for row in test_rows})}
     metrics["by_signer"] = {signer: classification_metrics(test_scores[np.asarray([row["signer"] == signer for row in test_rows])], test_labels[np.asarray([row["signer"] == signer for row in test_rows])], classes) for signer in sorted({row["signer"] for row in test_rows})}
     save_predictions(run_dir / "test_predictions.csv", test_rows, test_labels, test_scores, names)
     write_csv(run_dir / "history.csv", history)
     write_json(run_dir / "metrics.json", metrics)
-    result = {"complete": True, "experiment": args.experiment, "view_regime": args.view_regime, "fold": args.fold, "seed": args.seed, "test_signer": test_rows[0]["test_signer"], "validation_signer": validation_rows[0]["validation_signer"], "train_samples": len(train_rows), "validation_samples": len(validation_rows), "test_samples": len(test_rows), "device": str(device), "checkpoint": str(source_path) if args.experiment == "zero_shot" else str(run_dir / "best.pt"), "source_checkpoint": str(source_path) if source_path else None, "best_epoch": best_epoch, "best_validation_macro_f1": best_metric, "metrics": metrics, "feature_version": identity["feature_configuration"]["feature_version"], "dataset_fingerprint": identity["dataset_fingerprint"], "run_configuration": run_configuration, "run_fingerprint": run_fingerprint, "python": platform.python_version(), "torch": torch.__version__, "torch_cuda": torch.version.cuda}
+    result = {"complete": True, "experiment": args.experiment, "finetune_variant": args.finetune_variant if args.experiment == "finetune" else None, "view_regime": args.view_regime, "fold": args.fold, "seed": args.seed, "test_signer": test_rows[0]["test_signer"], "validation_signer": validation_rows[0]["validation_signer"], "train_samples": len(train_rows), "validation_samples": len(validation_rows), "test_samples": len(test_rows), "device": str(device), "checkpoint": str(source_path) if args.experiment == "zero_shot" else str(run_dir / "best.pt"), "source_checkpoint": str(source_path) if source_path else None, "best_epoch": best_epoch, "best_validation_macro_f1": best_metric, "metrics": metrics, "feature_version": identity["feature_configuration"]["feature_version"], "dataset_fingerprint": identity["dataset_fingerprint"], "run_configuration": run_configuration, "run_fingerprint": run_fingerprint, "python": platform.python_version(), "torch": torch.__version__, "torch_cuda": torch.version.cuda}
     validate_completed_run(run_dir, result, run_fingerprint, args)
     write_json(complete, result); return result
 

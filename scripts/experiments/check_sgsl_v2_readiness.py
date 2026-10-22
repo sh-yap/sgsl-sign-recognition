@@ -104,7 +104,7 @@ def main() -> int:
     jobs = 3 * 2 * 8 * 3
     if jobs != 144:
         raise AssertionError(f"Expected 144 jobs, found {jobs}")
-    command = "python scripts/experiments/run_sgsl_experiments.py --work-dir dataset/features/sgsl_adaptation_v2_stride1_posefull --output-dir outputs/sgsl_adaptation_v2_stride1_posefull --experiments zero_shot scratch finetune --view-regimes front all_views --folds 1 2 3 4 5 6 7 8 --seeds 7 42 1337 --epochs 120 --patience 18 --device cuda"
+    command = "python scripts/experiments/run_sgsl_experiments.py --work-dir dataset/features/sgsl_adaptation_v2_stride1_posefull --output-dir outputs/sgsl_adaptation_v2_stride1_posefull --experiments zero_shot scratch finetune --finetune-variants ft0_current --view-regimes front all_views --folds 1 2 3 4 5 6 7 8 --seeds 7 42 1337 --epochs 120 --patience 18 --device cuda"
     if args.feature_only:
         command += " --feature-only"
     report = {

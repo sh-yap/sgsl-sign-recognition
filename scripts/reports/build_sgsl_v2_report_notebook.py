@@ -34,6 +34,11 @@ def build_notebook():
 
         This notebook documents the corrected Version 2 SgSL adaptation study using the already-completed artifacts. It **does not extract features, evaluate models, or run training**.
 
+        **Scope note:** "fine-tuning" in this notebook means the original FT0
+        recipe only. The later FT1-FT3 extension is documented in
+        `notebooks/SgSL_Fine_Tuning_FT0_FT3_Report.ipynb`, where FT2 is
+        selected as the fine-tuning baseline for future research.
+
         The study asks:
 
         1. How well does an ASL/WLASL-trained model transfer directly to SgSL?
@@ -450,15 +455,15 @@ def build_notebook():
 
         2. **The different improvement pattern is informative.** Denser, uniform landmark sampling greatly improves what a model can learn from SgSL, but it does not remove the ASL-to-SgSL language and capture-domain gap.
 
-        3. **SgSL scratch is the best tested V2 condition.** Scratch reaches 74.31% Top-1 on front clips and 61.54% across all views. Fine-tuning reaches 70.14% and 58.29%, respectively.
+        3. **SgSL scratch is the best condition in the original V2 baseline matrix.** Scratch reaches 74.31% Top-1 on front clips and 61.54% across all views. The original FT0 fine-tuning recipe reaches 70.14% and 58.29%, respectively.
 
         4. **The scratch advantage is paired and consistent.** Scratch exceeds fine-tuning by 4.17 Top-1 points for front clips and 3.24 points for all views. The saved paired bootstrap intervals do not cross zero for Top-1 or Macro-F1.
 
-        5. **Current ASL pretraining does not improve upon SgSL-only training.** This may reflect ASL/SgSL sign-form differences, feature-distribution mismatch, or a fine-tuning schedule that adapts too conservatively. The experiment does not isolate which mechanism is responsible.
+        5. **The original FT0 ASL-pretraining recipe does not improve upon SgSL-only training.** This may reflect ASL/SgSL sign-form differences, feature-distribution mismatch, or a fine-tuning schedule that adapts too conservatively. The original matrix does not isolate which mechanism is responsible.
 
         6. **Front clips remain easier than side views.** All-view performance is lower because each angle is classified independently and the side views contain less favorable hand and body geometry.
 
-        The supported conclusion is: **consistent stride-1/full-pose preprocessing substantially improves signer-independent SgSL recognition, while the current ASL-initialized fine-tuning protocol shows negative transfer relative to SgSL-only scratch training.**
+        The supported conclusion for the original matrix is: **consistent stride-1/full-pose preprocessing substantially improves signer-independent SgSL recognition, while FT0 shows negative transfer relative to SgSL-only scratch training.** See the separate FT0-FT3 report for the completed follow-up comparison and FT2 selection.
         """),
         md("""
         ## 12. Documentation and reproducibility boundary

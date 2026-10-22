@@ -1,6 +1,9 @@
-# WLASL-to-SgSL Module Feasibility Baseline
+# WLASL-to-SgSL Feasibility and SgSL Adaptation
 
-This is the standalone final submission project. It contains only the corrected 35-class experiment; exploratory and failed pilot notebooks are intentionally excluded.
+This repository contains the frozen 35-class WLASL-to-SgSL feasibility
+baseline, the corrected Version 2 SgSL adaptation study, and the completed
+FT0-FT3 fine-tuning comparison. Exploratory and failed pilot notebooks are
+intentionally excluded.
 
 ## Research question
 
@@ -29,8 +32,7 @@ It contains embedded H.264 comparison videos, so viewing it does not require the
 - `baseline/asl_to_signbank_module_v3/landmarks/`: extracted MediaPipe tensors used by the model
 - `baseline/asl_to_signbank_module_v3/checkpoints/`: saved ablation and final-seed models
 - `baseline/asl_to_signbank_module_v3/results/`: metrics, predictions, curves and confusion matrices
-- `baseline/asl_to_signbank_module_v3/notebook_media/`: six browser-compatible explanation clips
-- `baseline/asl_to_signbank_module_v3/notebook_media/`: six small private-review clips used by the executed baseline report
+- `baseline/asl_to_signbank_module_v3/notebook_media/`: six browser-compatible private-review clips used by the executed baseline report
 - `scripts/feasibility_baseline/`: frozen baseline training, verification, and notebook generation
 - `scripts/data/`: raw-video splitting and V2 feature preparation
 - `scripts/experiments/`: V2 validation, training, and experiment-matrix commands
@@ -110,9 +112,11 @@ motion intervals, versioned interval-cropped active caches, dataset
 fingerprints, and eight leave-one-signer-out folds.
 The source MP4 files are never rewritten.
 
-After `scripts/experiments/check_sgsl_v2_readiness.py` reports `ready: true`, manually run
-the complete front-view and all-view matrix. The preparation workflow itself
-does not launch evaluation or training:
+After `scripts/experiments/check_sgsl_v2_readiness.py` reports `ready: true`,
+the command below reproduces the original front-view and all-view V2 baseline
+matrix. The explicit `ft0_current` selection is required because the runner
+also supports the later FT1-FT3 variants. The preparation workflow itself does
+not launch evaluation or training:
 
 ```powershell
 .\.venv-cuda126\Scripts\Activate.ps1
@@ -120,6 +124,7 @@ python scripts/experiments/run_sgsl_experiments.py `
   --work-dir dataset/features/sgsl_adaptation_v2_stride1_posefull `
   --output-dir outputs/sgsl_adaptation_v2_stride1_posefull `
   --experiments zero_shot scratch finetune `
+  --finetune-variants ft0_current `
   --view-regimes front all_views `
   --folds 1 2 3 4 5 6 7 8 `
   --seeds 7 42 1337 `
@@ -141,7 +146,10 @@ configuration fingerprint matches. Aggregation rejects incomplete matrices and
 unexpected one-epoch histories. Version 1 remains available as provisional
 evidence under `outputs/sgsl_adaptation_v1/`.
 
-The completed V2 matrix contains 144 validated runs. The executed report is
+The completed original V2 baseline matrix contains 144 validated runs:
+zero-shot, scratch, and FT0 across both views, eight folds, and three seeds.
+The later FT1-FT3 extension contains another 144 validated runs. The executed
+original V2 report is
 `notebooks/SgSL_Adaptation_Experiment_Report_V2.ipynb`, and compact result
 tables are versioned under `reports/sgsl_v2/`. The large per-run checkpoints
 remain local under `outputs/`.
@@ -178,3 +186,41 @@ python scripts/experiments/run_sgsl_experiments.py `
 
 See `artifacts/README.md` for the feature-bundle contract and `scripts/README.md`
 for the command map.
+
+## Selected fine-tuning baseline
+
+The completed FT0–FT3 comparison selects `ft2_immediate` as the fine-tuning recipe for continued research. It is the best fine-tuning variant on the primary endpoint, all-view Top-1 (59.41%). The SgSL scratch model remains an important comparator because its all-view Top-1 is higher (61.54%); selecting FT2 does not claim that transfer learning has beaten scratch.
+
+FT2 means:
+
+- retain the seed-matched ASL classifier and backbone;
+- freeze 0 epochs, so the complete network is trainable from epoch 1;
+- use a global learning rate of `2e-4`;
+- use the existing 120-epoch and patience-18 protocol.
+
+The FT2 matrix contains 48 cross-validation checkpoints (`2 view regimes × 8 folds × 3 seeds`). These are evaluation artifacts, not one final deployment model. A later, explicitly documented final-training step is required if one checkpoint is needed for deployment.
+
+Treat `ft2_immediate` as locked. Future changes must be registered as a new variant (for example, `ft2_sideview_augmentation`) and compared against both FT2 and scratch under the same evaluation protocol. Do not modify FT2 in place.
+
+Compact per-run metrics, FT0-FT3 summaries, and signer-clustered paired
+comparisons are tracked under `reports/sgsl_v2/`. The machine-readable
+selection record is `reports/sgsl_v2/selected_finetune_baseline.json`.
+Checkpoints, histories, predictions, and private feature data remain outside
+Git; share those privately only when a collaborator needs checkpoint-level or
+per-sample error analysis.
+
+The executed fine-tuning report is `notebooks/SgSL_Fine_Tuning_FT0_FT3_Report.ipynb`. Rebuild it with `scripts/reports/build_sgsl_finetuning_report_notebook.py --execute`.
+
+### Reproduce the selected FT2 matrix
+
+From the repository root, after obtaining the private V2 feature bundle and seed-specific ASL checkpoints described in `artifacts/README.md`:
+
+```powershell
+.\.venv-cuda126\Scripts\python.exe scripts/experiments/run_sgsl_experiments.py --experiments finetune --finetune-variants ft2_immediate --work-dir dataset/features/sgsl_adaptation_v2_stride1_posefull --output-dir outputs/sgsl_adaptation_v2_finetune_variants --view-regimes front all_views --folds 1 2 3 4 5 6 7 8 --seeds 7 42 1337 --epochs 120 --patience 18 --device cuda --feature-only
+```
+
+To regenerate the tracked compact reports from completed artifacts without launching training:
+
+```powershell
+python scripts/experiments/export_sgsl_finetune_reports.py
+```

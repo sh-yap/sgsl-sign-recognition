@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "selected_variant": "ft2_immediate",
+  "selection_scope": "fine_tuning_recipe",
+  "primary_endpoint": "all_views/top1",
+  "recipe": {
+    "classifier_reset": false,
+    "freeze_epochs": 0,
+    "backbone_learning_rate": 0.0002,
+    "classifier_learning_rate": 0.0002,
+    "epochs": 120,
+    "patience": 18,
+    "batch_size": 24
+  },
+  "dataset_fingerprint": "c211a93ddaeb195ae67f5f9e3b118b16b6eeb25bb48fb8a53a71735ef318a001",
+  "evaluation_matrix": {
+    "view_regimes": [
+      "front",
+      "all_views"
+    ],
+    "folds": 8,
+    "seeds": [
+      7,
+      42,
+      1337
+    ],
+    "jobs_per_variant": 48
+  },
+  "result_files": [
+    "finetune_variant_runs.csv",
+    "finetune_variant_runs.json",
+    "finetune_variant_summary.csv",
+    "finetune_variant_summary.json",
+    "finetune_variant_pairwise.csv",
+    "finetune_variant_pairwise.json"
+  ],
+  "selection_rationale": "Highest all-view Top-1 among FT0-FT3; scratch remains the comparator.",
+  "checkpoint_policy": "The 48 fold/seed checkpoints are evaluation artifacts, not a single deployment checkpoint.",
+  "immutability_policy": "Create a new registered variant for future changes; do not alter ft2_immediate."
+}

@@ -6,8 +6,8 @@ Run commands from the repository root.
 |---|---|---|
 | `feasibility_baseline/` | Frozen WLASL-to-SgSL feasibility baseline | `train_module_v3_gru.py`, `verify_module_v3.py`, `build_module_v3_notebook.py` |
 | `data/` | Private video splitting, V2 feature preparation, and sanitized packaging | `split_recorded_views.py`, `prepare_sgsl_dataset.py`, `package_sgsl_features.py` |
-| `experiments/` | V2 readiness, one-run training, and 144-run orchestration | `check_sgsl_v2_readiness.py`, `train_sgsl_adaptation.py`, `run_sgsl_experiments.py` |
-| `reports/` | Documentation-only notebook generation | `build_sgsl_v2_report_notebook.py` |
+| `experiments/` | Original V2 readiness, variant-aware training, and configurable matrix orchestration | `check_sgsl_v2_readiness.py`, `train_sgsl_adaptation.py`, `run_sgsl_experiments.py` |
+| `reports/` | Documentation-only notebook generation | `build_sgsl_v2_report_notebook.py`, `build_sgsl_finetuning_report_notebook.py` |
 
 `experiments/sgsl_adaptation_common.py` contains shared V2 data contracts,
 metrics, cache validation, and feature extraction. It is a library module, not
@@ -21,7 +21,7 @@ Fast checks:
 
 ```powershell
 python -m unittest discover -s tests -v
-python scripts/experiments/run_sgsl_experiments.py --dry-run
+python scripts/experiments/run_sgsl_experiments.py --experiments finetune --finetune-variants ft1_head_reset ft2_immediate ft3_discriminative --dry-run
 ```
 
 Neither command trains a model.

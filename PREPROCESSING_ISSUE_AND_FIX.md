@@ -1,19 +1,33 @@
 # Preprocessing Issue and Required Fix
 
+> **Status: completed in Version 2.** This document records the issue and the
+> corrective work. The original 144-run V2 baseline matrix (zero-shot,
+> scratch, and FT0) passed the checks below; FT1-FT3 were evaluated later in a
+> separate 144-run extension.
+
 ## Executive summary
 
-The current experiment has a **real preprocessing consistency issue**. The model can still train and produce accuracy values, but not every video is represented using the same temporal sampling process:
+Version 1 had a **real preprocessing consistency issue**. The model could still
+train and produce accuracy values, but not every video was represented using
+the same temporal sampling process:
 
 - **831 landmark files** contain **18–33 sampled frames**, and three contain 35 frames.
 - **30 landmark files** contain **more than 80 frames**.
 - All 30 high-frame-count files belong to **`signer_01`** and cover the first ten classes, with all three camera views.
 - Every sequence is later resampled to **64 model-input frames**.
 
-This means most clips are heavily interpolated from a small number of observations, while the 30 affected clips are downsampled from much denser observations. Their final tensor shapes are identical, but their information content and motion characteristics are not.
+This meant most clips were heavily interpolated from a small number of
+observations, while the 30 affected clips were downsampled from much denser
+observations. Their final tensor shapes were identical, but their information
+content and motion characteristics were not.
 
-There is also a separate experiment-reuse issue: two front-view results were inherited from one-epoch smoke tests and were treated as completed runs.
+There was also a separate experiment-reuse issue: two front-view results were
+inherited from one-epoch smoke tests and were treated as completed runs.
 
-The existing results should therefore be retained as a **provisional Version 1 experiment**, not presented as the final clean baseline. The preprocessing should be corrected, the features regenerated into a new versioned directory, and the three baseline conditions rerun once under identical inputs.
+Those results are therefore retained as a **provisional Version 1 experiment**,
+not presented as the final clean baseline. Version 2 corrected the
+preprocessing, regenerated the features in a new versioned directory, and
+reran the three baseline conditions under identical inputs.
 
 ## Experiment context
 
@@ -253,7 +267,8 @@ Because the model inputs will change, rerun:
 
 This is a one-time exception to the plan of focusing only on fine-tuning. Zero-shot and scratch must use the same corrected inputs as fine-tuning for the comparison to remain scientifically fair.
 
-After this clean rerun, freeze zero-shot and scratch as controls. Subsequent improvement experiments can focus on the ASL-to-SgSL fine-tuning condition unless a later change alters the dataset, preprocessing, split, or evaluation protocol again.
+After the clean rerun, zero-shot and scratch were frozen as controls.
+Subsequent improvement experiments focused on ASL-to-SgSL fine-tuning.
 
 ### 10. Validate every completed run before aggregation
 
@@ -270,19 +285,21 @@ Before generating the final summary:
 
 The issue can be considered fixed when all items below are true:
 
-- [ ] Frame stride is explicit and saved in extraction metadata.
-- [ ] A new feature-version identifier is used.
-- [ ] All 864 landmark caches have been force-regenerated.
-- [ ] No mixed effective sampling rates are detected.
-- [ ] Active intervals and tensors pass validation.
-- [ ] Derived manifests and signer-disjoint splits reference only the new cache.
-- [ ] New results are written outside `outputs/sgsl_adaptation_v1`.
-- [ ] Run reuse requires a matching configuration fingerprint.
-- [ ] Zero-shot, scratch, and fine-tuning are rerun on exactly the same corrected inputs.
-- [ ] No unintended one-epoch training runs enter the aggregate.
-- [ ] The final metrics are recomputed from validated runs only.
+- [x] Frame stride is explicit and saved in extraction metadata.
+- [x] A new feature-version identifier is used.
+- [x] All 864 landmark caches have been force-regenerated.
+- [x] No mixed effective sampling rates are detected.
+- [x] Active intervals and tensors pass validation.
+- [x] Derived manifests and signer-disjoint splits reference only the new cache.
+- [x] New results are written outside `outputs/sgsl_adaptation_v1`.
+- [x] Run reuse requires a matching configuration fingerprint.
+- [x] Zero-shot, scratch, and FT0 are rerun on exactly the same corrected inputs.
+- [x] No unintended one-epoch training runs enter the aggregate.
+- [x] The final metrics are recomputed from validated runs only.
 
-## Recommended order of work
+## Completed order of work
+
+The following sequence records the work that was completed.
 
 1. Parameterize frame sampling and correct sampling metadata.
 2. Add feature-cache and run-configuration validation.
