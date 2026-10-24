@@ -1,8 +1,8 @@
-# Side-View Robustness Experiments
+# Side-View Robustness and Reject-Option Experiments
 
 Follow-up to `FINE_TUNING_NEXT_STEPS.md` §9 ("a controlled side-view robustness experiment"). FT2 (`ft2_immediate`) is unchanged; every new idea is a new registered variant, evaluated with the same V2 protocol.
 
-Branch: `skyler-model-ood`. Compact results: [`reports/sgsl_v2_side_view/`](reports/sgsl_v2_side_view/).
+Branch: `skyler-model-ood`. Compact results: [`reports/sgsl_v2_side_view/`](reports/sgsl_v2_side_view/) and [`reports/sgsl_v2_ood/`](reports/sgsl_v2_ood/).
 
 ## TL;DR
 
@@ -12,6 +12,7 @@ Branch: `skyler-model-ood`. Compact results: [`reports/sgsl_v2_side_view/`](repo
 | **`ft2_hand_dropout` beats scratch**, the first FT variant to do so | 62.7% vs 59.6% | +3.1 pts, CI95 [+0.8, +5.4] |
 | **Ensemble: scratch + hand dropout (3 seeds each)** | **68.6%** (Top-3 87.0%, front 80.9%) | +9.1 pts vs scratch, CI95 [+7.5, +10.8], all 8 signers |
 | `ft2_rotation_aug` (camera rotation) | 60.1% vs 61.0% | −0.9 pts, CI95 [−3.9, +2.1], no effect (1-seed screen) |
+| **Reject rule (kNN + max probability) on the ensemble** | answers 84.9% of signs at **74.9%** accuracy | rejects **70.1%** of "no sign" clips (current demo: 0%) |
 
 All-views, 8 held-out signers. CIs are signer-level bootstrap (`paired_comparison`). The hand-dropout results use seeds 7, 42 and 1337.
 
@@ -116,7 +117,76 @@ Most of these are fine from the front and fail from the side.
 
 **`full` has two recorded versions under one class.** On the seed-42 screen, Full V1 was 46% correct and Full V2 only 17%.
 
-## 7. Limitations
+## 7. Saying "I don't know" (OOD / reject option)
+
+The classifier has no "unknown" output, so it always names one of the 35 signs, even for wrong guesses or when nobody is signing. This section tests scores that let it decline to answer.
+
+Everything here uses the finished runs above. No new training was needed.
+
+### Questions
+
+- **A. Wrong-answer detection:** on the unseen test signer's real signs, do the scores rank wrong answers below right ones?
+- **B. "No sign" detection:** can the scores reject clips where the signer is standing with hands up but not signing?
+  - These "no sign" clips are the frames before and after each sign (≥ 16 frames).
+  - Only clips that pass the webcam demo's tracking check are used (a hand in ≥ 20% of frames, both shoulders in ≥ 50%), because the demo refuses everything else already.
+  - That gives 341 clips, from all 8 signers.
+- **C. Unknown signs** (real signs outside the 35) are not covered yet. That needs training with some classes held out.
+
+### Scores compared
+
+`scripts/ood/ood_scores.py`; higher = more confident:
+- **From the class probabilities:** max probability (msp), margin, entropy, energy, and ensemble agreement.
+- **From the model's 640-d clip embedding:**
+  - Mahalanobis (Ledoit-Wolf covariance)
+  - kNN cosine distance (k = 10)
+
+### Leak safety
+
+These rules are enforced by assertions in `scripts/ood/evaluate_ood.py`:
+- Mahalanobis and kNN are fitted on the **training** signers only.
+- Thresholds are chosen on the **validation** signer only.
+- Everything is measured once on the **test** signer.
+- The "no sign" clips also come from the test signer only.
+
+### Results
+
+All views, 3 seeds, 861 real test signs; 3 real signs fail the tracking check.
+
+| System | Accuracy | A: best AUROC (msp) | A: accuracy if 20% least sure skipped | B: best AUROC (kNN) | B: "no sign" rejected, keeping ~90% of real signs (kNN) |
+|---|---:|---:|---:|---:|---:|
+| ft2_hand_dropout, 1 seed | 62.2% | 81.5% | 70.9% | 62.5% | 35.5% |
+| ft2_hand_dropout, 3 seeds | 66.1% | 83.9% | 75.2% | 78.9% | 46.1% |
+| **scratch + ft2_hand_dropout (6 models)** | **68.8%** | **84.1%** | **77.7%** | **87.3%** | **75.4%** |
+
+How the scores compare on the 6-model ensemble:
+
+| Score | A: AUROC | B: AUROC | B: FPR@95%TPR |
+|---|---:|---:|---:|
+| msp | 84.1% | 69.4% | 85.0% |
+| entropy | 83.5% | 73.7% | 82.8% |
+| energy | 81.5% | 76.9% | 69.7% |
+| agreement | 75.3% | 61.6% | 98.6% |
+| Mahalanobis | 68.4% | 54.4% | 78.9% |
+| **kNN** | 67.2% | **87.3%** | **35.3%** |
+
+- **Different scores win the two tasks.**
+  - Max probability is best at spotting wrong answers.
+  - kNN is clearly best at spotting "no sign".
+  - The probability scores are often *confidently* wrong on idle clips.
+- **Mahalanobis barely beats chance on "no sign"** (54%), despite being a standard method.
+
+### Two-check rule (proposed for the demo)
+
+Answer only if the kNN score **and** the max probability each pass a threshold that keeps 95% of the validation signer's real signs:
+
+| 6-model ensemble | Real signs answered | Accuracy when answering | "No sign" rejected |
+|---|---:|---:|---:|
+| No rule (current demo) | 100% | 68.8% | 0% |
+| **kNN + msp rule** | 84.9% | **74.9%** | **70.1%** |
+
+Results: [`reports/sgsl_v2_ood/`](reports/sgsl_v2_ood/).
+
+## 8. Limitations
 
 - **Hardware.** All runs used an RTX 5050 Laptop GPU with PyTorch 2.14.0+cu130 (`.venv-cuda130`), not the registered RTX 3060 Ti / cu126 setup. FT2 and scratch were therefore retrained on the same machine and seeds, and every comparison uses only same-machine runs.
   - Reproduced baselines: scratch 59.6% (registered 61.5%), FT2 60.1% (registered 59.4%).
@@ -124,8 +194,10 @@ Most of these are fine from the front and fail from the side.
 - **Views covered.** Only the all-views regime was run. The front-only regime of the protocol hasn't been run for the new variants yet.
 - **Rotation evidence.** `ft2_rotation_aug` was screened with seed 42 only.
 - **Not a deployment model.** These are cross-validation models, not one model ready for the website; that needs a final training step.
+- **OOD thresholds shift for new people.** Thresholds set to keep 90% of the validation signer's real signs kept only about 84% on new signers. Expect to re-tune on webcam data.
+- **"No sign" scope.** "No sign" here means idle moments inside recordings. Other webcam negatives (scratching, walking past, partial signs) and unknown signs (case C) are not tested yet.
 
-## 8. Reproduce
+## 9. Reproduce
 
 ```powershell
 # Train (8 folds x seeds; finished runs are reused, so a stopped run can be restarted)
@@ -136,27 +208,36 @@ Most of these are fine from the front and fail from the side.
 
 # Ensembles + error analysis (CPU, read-only)
 .\.venv\Scripts\python.exe scripts\experiments\analyze_runs.py --run-dirs outputs/team_experiments/<name> --methods scratch ft2_immediate ft2_hand_dropout --ensembles scratch+ft2_hand_dropout --confusion-method ft2_hand_dropout --output-dir outputs/analysis/<name>
+
+# OOD / reject option (CPU, read-only)
+.\.venv\Scripts\python.exe scripts\ood\evaluate_ood.py --run-dirs outputs/team_experiments/<name> --systems ft2_hand_dropout scratch+ft2_hand_dropout --output-dir outputs/analysis/ood
 ```
 
 **Faster training.** Runs can be split across parallel processes by fold (e.g. four PowerShell windows with `--folds 1 2`, `3 4`, `5 6`, `7 8`). Each run is unchanged, so this only saves wall time (48 runs in about 1.5–2 h instead of about 6 h on the RTX 5050).
 
-## 9. Code changes
+## 10. Code changes
 
 | File | Change |
 |---|---|
 | `scripts/experiments/view_augmentation.py` (new) | `yaw_rotate`, `drop_hand_stretches`, and `ViewAugmentedDataset` (training split only) |
 | `scripts/experiments/train_sgsl_adaptation.py` | registers `ft2_rotation_aug` and `ft2_hand_dropout`; augmentation settings and `view_augmentation.py` are part of the run fingerprint |
 | `scripts/experiments/run_sgsl_experiments.py` | baselines are taken from one source only (this matrix, else the reference results), never mixed; also compares against FT2 |
-| `scripts/experiments/compare_runs.py` (new) | signer-paired comparison across output folders, with protocol/software/fold checks |
+| `scripts/experiments/compare_runs.py` (new) | signer-paired comparison across output folders, with protocol/software/fold checks; shared `load_run_model` |
 | `scripts/experiments/analyze_runs.py` (new) | reloads `best.pt`, re-scores and verifies against saved predictions; ensembles and error analysis |
-| `tests/test_view_augmentation.py`, `tests/test_compare_runs.py`, `tests/test_analyze_runs.py` (new) | 43 tests |
+| `scripts/ood/ood_scores.py` (new) | reject-option scores (msp, margin, entropy, energy, agreement, Mahalanobis, kNN) and metrics (AUROC, FPR@95TPR, risk-coverage) |
+| `scripts/ood/evaluate_ood.py` (new) | wrong-answer and "no sign" evaluation, validation-calibrated thresholds, two-check rule |
+| `tests/test_view_augmentation.py`, `test_compare_runs.py`, `test_analyze_runs.py`, `test_ood.py` (new) | 54 tests (the whole suite: 69 tests, 67 passing; the 2 failures are pre-existing `S:`-path manifest tests) |
 
 Not changed: FT0–FT3, `scripts/feasibility_baseline/`, `demo/`, `reports/sgsl_v2/`.
 
-## 10. Next steps
+A clean-up pass (commit `a8d0ee0`) removed duplicated code and made the OOD evaluation about 3× faster. All results were re-checked afterwards and are unchanged (0 of 323 analysis numbers differ; OOD numbers agree to 1e-16).
+
+## 11. Next steps
 
 1. Run the front-only regime for `ft2_hand_dropout` to complete the protocol.
 2. Split `full` into V1/V2 during training and merge them at prediction.
 3. Combine hand dropout and rotation (`ft2_hand_dropout_rotation`).
-4. Final training on all 8 signers for a deployable scratch + hand-dropout ensemble for the webcam demo.
-5. Improve side-view landmark extraction (fewer lost hands), which addresses the root cause directly.
+4. Final training on all 8 signers for a deployable scratch + hand-dropout ensemble for the webcam demo, with the kNN + msp reject rule (with Xav).
+5. OOD case C: hold out a few signs during training and test whether they are rejected as unknown.
+6. Collect webcam "no sign" clips to re-tune and validate the reject thresholds.
+7. Improve side-view landmark extraction (fewer lost hands), which addresses the root cause directly.
