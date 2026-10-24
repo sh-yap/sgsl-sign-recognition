@@ -389,8 +389,7 @@ def run(args) -> dict[str, object]:
         history = []; best_epoch = 0; best_metric = None
         if args.experiment == "finetune":
             load_checkpoint(model, source_path, device)
-            variant = resolve_finetune_variant(args)
-            if variant.reset_classifier:
+            if variant.reset_classifier:  # variant was resolved once, above
                 reset_classifier(model, args.seed)
         history, best_epoch, best_metric = train_model(args.experiment, model, train_data, validation_data, classes, device, args)
         torch.save({"state": model.state_dict(), "experiment": args.experiment, "finetune_variant": args.finetune_variant if args.experiment == "finetune" else None, "view_regime": args.view_regime, "fold": args.fold, "seed": args.seed, "classes": classes, "class_names": names, "input_size": input_size, "feature_version": identity["feature_configuration"]["feature_version"], "dataset_fingerprint": identity["dataset_fingerprint"], "run_fingerprint": run_fingerprint, "best_epoch": best_epoch}, run_dir / "best.pt")

@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "experiments"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import train_sgsl_adaptation as training  # noqa: E402
-from compare_runs import check_same_protocol, load_runs, method_name  # noqa: E402
+from compare_runs import check_same_protocol, load_run_model, load_runs, method_name  # noqa: E402
 from ood_scores import (KnnScorer, MahalanobisScorer, agreement_score, auroc, energy_score, entropy_score,  # noqa: E402
                         fpr_at_tpr, margin_score, msp_score, risk_coverage, softmax, threshold_for_accuracy)
 from sgsl_adaptation_common import label_vocabulary, landmark_cache_path, load_rows_for_fold, read_csv, read_feature_archive  # noqa: E402
@@ -80,17 +80,14 @@ class ClipSet:
 
 
 def real_clips(rows: list[dict], work_dir: Path, gate: bool) -> ClipSet:
-    """The active (signing) part of each clip, exactly as training/testing uses it."""
+    """The active (signing) part of each clip, loaded by the baseline dataset
+    itself, so preprocessing is exactly what training and testing use."""
     rows = training.active_cache_rows(rows, work_dir)
-    items, labels, meta = [], [], []
-    for row in rows:
-        raw, _ = read_feature_archive(Path(row["landmark_file_full"]))
-        if gate and not passes_demo_gate(raw):
-            continue
-        items.append(BASELINE.preprocess(raw, training.FRAMES))
-        labels.append(int(row["class_index"]))
-        meta.append({"sample_id": row["sample_id"], "signer": row["signer"], "view": row["view"]})
-    return ClipSet(items, labels, meta)
+    if gate:
+        rows = [row for row in rows if passes_demo_gate(read_feature_archive(Path(row["landmark_file_full"]))[0])]
+    dataset = BASELINE.LandmarkDataset(rows, training.CONFIG, frames=training.FRAMES, augment=False)
+    meta = [{"sample_id": row["sample_id"], "signer": row["signer"], "view": row["view"]} for row in rows]
+    return ClipSet(dataset.values, dataset.labels, meta)
 
 
 def no_sign_clips(rows: list[dict], work_dir: Path) -> ClipSet:
@@ -111,31 +108,23 @@ def no_sign_clips(rows: list[dict], work_dir: Path) -> ClipSet:
 # --------------------------------------------------------------------------
 
 def model_outputs(model, clips: ClipSet, device) -> tuple[np.ndarray, np.ndarray]:
-    """Logits and the 640-number clip embedding (the input of the final layer)."""
+    """Logits and the 640-number clip embedding (the input of the final layer).
+
+    The embedding is captured with a hook on the classifier head, so the real
+    PoseGRU.forward runs unchanged (no copy of the model code to keep in sync).
+    """
     import torch
     values = torch.from_numpy(clips.features())
-    logits, embeddings = [], []
-    model.eval()
-    with torch.no_grad():
-        for start in range(0, len(values), 64):
-            batch = values[start:start + 64].to(device)
-            sequence, _ = model.gru(model.embedding(batch))
-            weights = torch.softmax(model.attention(sequence).squeeze(-1), dim=1)
-            pooled = torch.cat((torch.sum(sequence * weights[:, :, None], dim=1), sequence.max(dim=1).values), dim=1)
-            embeddings.append(pooled.cpu().numpy())
-            logits.append(model.head(pooled).cpu().numpy())
+    embeddings, logits = [], []
+    hook = model.head.register_forward_pre_hook(lambda module, inputs: embeddings.append(inputs[0].cpu().numpy()))
+    try:
+        model.eval()
+        with torch.no_grad():
+            for start in range(0, len(values), 64):
+                logits.append(model(values[start:start + 64].to(device)).cpu().numpy())
+    finally:
+        hook.remove()
     return np.concatenate(logits), np.concatenate(embeddings)
-
-
-def load_model(result: dict, names: list[str], device):
-    import torch
-    run_dir = Path(result["_path"]).parent
-    archive = torch.load(run_dir / "best.pt", map_location=device, weights_only=True)
-    if archive.get("run_fingerprint") != result["run_fingerprint"] or archive.get("class_names") != names:
-        raise ValueError(f"best.pt does not match its run: {run_dir}")
-    model = BASELINE.PoseGRU(int(archive["input_size"]), len(names))
-    model.load_state_dict(archive["state"])
-    return model.to(device)
 
 
 # --------------------------------------------------------------------------
@@ -149,6 +138,21 @@ def parse_system(spec: str) -> list[tuple[str, int | None]]:
         method, _, seed = part.partition("@")
         members.append((method, int(seed) if seed else None))
     return members
+
+
+def member_keys(members: list[tuple[str, int | None]], available) -> list[tuple[str, int]]:
+    """Expand a system's members into (method, seed) runs of one fold.
+
+    A member without "@seed" means every seed of that method in the fold.
+    """
+    keys = []
+    for method, seed in members:
+        seeds = [seed] if seed is not None else sorted(s for m, s in available if m == method)
+        missing = [s for s in seeds if (method, s) not in available]
+        if not seeds or missing:
+            raise ValueError(f"Missing runs for {method} (seeds {missing or 'any'})")
+        keys += [(method, s) for s in seeds]
+    return keys
 
 
 def system_scores(members: list[dict], partition: str) -> dict[str, np.ndarray]:
@@ -293,12 +297,10 @@ def main() -> int:
 
         # Fit and score every model needed in this fold once.
         outputs = {}
-        for key in sorted({(method, seed) for members in systems.values() for method, seed in members
-                           for seed in ([seed] if seed is not None else sorted(s for m, s in by_fold[fold] if m == method))}):
-            if key not in by_fold[fold]:
-                raise ValueError(f"Missing run {key} in fold {fold}")
+        system_keys = {spec: member_keys(members, by_fold[fold]) for spec, members in systems.items()}
+        for key in sorted({key for keys in system_keys.values() for key in keys}):
             result = by_fold[fold][key]
-            model = load_model(result, names, device)
+            model = load_run_model(result, names, device)
             parts = {name: dict(zip(("logits", "embeddings"), model_outputs(model, clips, device)))
                      for name, clips in (("train", train), ("val", val), ("test", test), ("idle", idle))}
             # Sanity check: ungated test accuracy must match the saved run.
@@ -317,9 +319,7 @@ def main() -> int:
                     parts[p][f"{name}_z"] = (raw[p] - mean) / std
             outputs[key] = parts
 
-        for spec, members in systems.items():
-            keys = [(method, seed) for method, seed in members
-                    for seed in ([seed] if seed is not None else sorted(s for m, s in by_fold[fold] if m == method))]
+        for spec, keys in system_keys.items():
             fold_results[spec].append(evaluate_fold([outputs[key] for key in keys], val, test, idle))
         print(f"fold {fold} done: test signer {sorted(signers['test'])[0]}, {len(test)} real signs, {len(idle)} 'no sign' clips", flush=True)
 

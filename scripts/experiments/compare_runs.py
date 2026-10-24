@@ -70,6 +70,21 @@ def load_runs(run_dirs: list[Path]) -> list[dict]:
     return runs
 
 
+def load_run_model(result: dict, class_names: list[str], device):
+    """Load a finished run's best.pt into a PoseGRU, after checking it belongs to that run."""
+    import torch
+    from sgsl_adaptation_common import import_baseline
+    run_dir = Path(result["_path"]).parent
+    archive = torch.load(run_dir / "best.pt", map_location=device, weights_only=True)
+    if archive.get("run_fingerprint") != result["run_fingerprint"]:
+        raise ValueError(f"best.pt does not belong to this run: {run_dir}")
+    if archive.get("class_names") != class_names:
+        raise ValueError(f"Class order differs from the label vocabulary: {run_dir}")
+    model = import_baseline().PoseGRU(int(archive["input_size"]), len(class_names))
+    model.load_state_dict(archive["state"])
+    return model.to(device).eval()
+
+
 def check_same_protocol(runs: list[dict]) -> None:
     """Stop if any run was trained under different settings or software."""
     reference = runs[0]["run_configuration"]

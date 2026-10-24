@@ -82,10 +82,16 @@ class MahalanobisScorer:
         # Ledoit-Wolf shrinkage: ~650 training clips for 640 dimensions makes a
         # plain covariance unstable, so it is shrunk towards a simple diagonal.
         self.precision = LedoitWolf().fit(centred).precision_
+        # precision = L @ L.T, so the Mahalanobis distance is a plain Euclidean
+        # distance after multiplying by L. Transforming once is ~5x faster than
+        # evaluating the quadratic form for every (clip, class) pair.
+        self.transform = np.linalg.cholesky(self.precision)
+        self.transformed_centres = self.centres @ self.transform
 
     def score(self, embeddings: np.ndarray) -> np.ndarray:
-        differences = embeddings[:, None, :] - self.centres[None, :, :]       # (clips, classes, dims)
-        distances = np.einsum("ncd,de,nce->nc", differences, self.precision, differences)
+        transformed = embeddings @ self.transform
+        differences = transformed[:, None, :] - self.transformed_centres[None, :, :]   # (clips, classes, dims)
+        distances = np.sum(differences ** 2, axis=2)
         return -distances.min(axis=1)
 
 
@@ -117,24 +123,12 @@ def auroc(positive_scores: np.ndarray, negative_scores: np.ndarray) -> float:
 
     1.0 = perfect separation, 0.5 = no better than guessing. Ties count half.
     """
+    from sklearn.metrics import roc_auc_score
     positive_scores, negative_scores = np.asarray(positive_scores, float), np.asarray(negative_scores, float)
     if not len(positive_scores) or not len(negative_scores):
         raise ValueError("auroc needs at least one positive and one negative")
-    values = np.concatenate([positive_scores, negative_scores])
-    order = values.argsort(kind="mergesort")
-    ranks = np.empty(len(values))
-    sorted_values = values[order]
-    # average ranks for ties
-    start = 0
-    while start < len(values):
-        end = start
-        while end + 1 < len(values) and sorted_values[end + 1] == sorted_values[start]:
-            end += 1
-        ranks[order[start:end + 1]] = (start + end) / 2 + 1
-        start = end + 1
-    positive_rank_sum = ranks[:len(positive_scores)].sum()
-    n_pos, n_neg = len(positive_scores), len(negative_scores)
-    return float((positive_rank_sum - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
+    labels = np.concatenate([np.ones(len(positive_scores)), np.zeros(len(negative_scores))])
+    return float(roc_auc_score(labels, np.concatenate([positive_scores, negative_scores])))
 
 
 def fpr_at_tpr(positive_scores: np.ndarray, negative_scores: np.ndarray, tpr: float = 0.95) -> float:

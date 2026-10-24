@@ -33,7 +33,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import train_sgsl_adaptation as training  # noqa: E402
-from compare_runs import check_same_protocol, load_runs, method_name  # noqa: E402
+from compare_runs import check_same_protocol, load_run_model, load_runs, method_name  # noqa: E402
 from run_sgsl_experiments import paired_comparison  # noqa: E402
 from sgsl_adaptation_common import classification_metrics, label_vocabulary, load_rows_for_fold, read_csv  # noqa: E402
 
@@ -88,18 +88,9 @@ class TestSplits:
 
 def rescore(result: dict, splits: TestSplits, names: list[str], device) -> dict:
     """Reload one run's best.pt and return full test probabilities + checks."""
-    import torch
     run_dir = Path(result["_path"]).parent
-    archive = torch.load(run_dir / "best.pt", map_location=device, weights_only=True)
-    if archive.get("run_fingerprint") != result["run_fingerprint"]:
-        raise ValueError(f"best.pt does not belong to this run: {run_dir}")
-    if archive.get("class_names") != names:
-        raise ValueError(f"Class order differs from the label vocabulary: {run_dir}")
-
     rows, dataset = splits.get(int(result["fold"]), result["view_regime"])
-    model = training.BASELINE.PoseGRU(int(archive["input_size"]), len(names))
-    model.load_state_dict(archive["state"])
-    model.to(device)
+    model = load_run_model(result, names, device)
     probabilities = training.predict(model, dataset, device)
     labels = np.asarray(dataset.labels)
 
@@ -147,8 +138,11 @@ def build_scores(scored: list[dict], methods: list[str], ensembles: list[list[st
             first = next(iter(runs.values()))
             # Single model: average of each seed's own score (not an ensemble).
             singles = [score_row(method, fold, first["test_signer"], r["probabilities"], r["labels"], r["views"], classes) for r in runs.values()]
-            scores[method].append({key: (np.mean([s[key] for s in singles]) if key in {"top1", "top3", "macro_f1"} else singles[0][key]) for key in singles[0]}
-                                  | {"by_view": {v: float(np.mean([s["by_view"][v] for s in singles])) for v in singles[0]["by_view"]}})
+            row = dict(singles[0])
+            for key in ("top1", "top3", "macro_f1"):
+                row[key] = np.mean([single[key] for single in singles])
+            row["by_view"] = {view: float(np.mean([single["by_view"][view] for single in singles])) for view in singles[0]["by_view"]}
+            scores[method].append(row)
             if len(runs) > 1:
                 averaged = average_probabilities([r["probabilities"] for r in runs.values()])
                 scores[f"{method} (seed ensemble)"].append(score_row(method, fold, first["test_signer"], averaged, first["labels"], first["views"], classes))
