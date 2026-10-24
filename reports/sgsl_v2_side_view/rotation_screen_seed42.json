@@ -1,0 +1,137 @@
+{
+  "summary": {
+    "ft2_rotation_aug / all_views": {
+      "runs": 8,
+      "top1_mean": 0.6006944444444444,
+      "macro_f1_mean": 0.5881229881229881,
+      "top1_by_camera_view": {
+        "front": 0.7118055555555556,
+        "left": 0.4965277777777778,
+        "right": 0.59375
+      }
+    },
+    "scratch / all_views": {
+      "runs": 8,
+      "top1_mean": 0.6238425925925926,
+      "macro_f1_mean": 0.6048232917875775,
+      "top1_by_camera_view": {
+        "front": 0.7118055555555556,
+        "left": 0.5381944444444444,
+        "right": 0.6215277777777778
+      }
+    },
+    "ft2_immediate / all_views": {
+      "runs": 8,
+      "top1_mean": 0.6099537037037037,
+      "macro_f1_mean": 0.6015221088435374,
+      "top1_by_camera_view": {
+        "front": 0.7326388888888888,
+        "left": 0.4895833333333333,
+        "right": 0.6076388888888888
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "view_regime": "all_views",
+      "target": "ft2_rotation_aug",
+      "baseline": "scratch",
+      "metric": "top1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": -0.02314814814814816,
+      "std_delta": 0.04833475235606735,
+      "bootstrap_ci95": [
+        -0.05671296296296295,
+        0.010416666666666644
+      ],
+      "signer_deltas": {
+        "signer_01": -0.1018518518518518,
+        "signer_02": 0.00925925925925919,
+        "signer_03": -0.07407407407407407,
+        "signer_04": -0.05555555555555558,
+        "signer_05": 0.05555555555555558,
+        "signer_06": 0.00925925925925919,
+        "signer_07": 0.0,
+        "signer_08": -0.02777777777777779
+      }
+    },
+    {
+      "view_regime": "all_views",
+      "target": "ft2_rotation_aug",
+      "baseline": "scratch",
+      "metric": "macro_f1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": -0.016700303664589425,
+      "std_delta": 0.056144765898443715,
+      "bootstrap_ci95": [
+        -0.05572136197136198,
+        0.021450850736564962
+      ],
+      "signer_deltas": {
+        "signer_01": -0.10897483468912045,
+        "signer_02": 0.013174603174603172,
+        "signer_03": -0.056883751169465535,
+        "signer_04": -0.0786394557823129,
+        "signer_05": 0.07407750979179534,
+        "signer_06": 0.021631701631701694,
+        "signer_07": 0.0043702329416616115,
+        "signer_08": -0.002358435215578325
+      }
+    },
+    {
+      "view_regime": "all_views",
+      "target": "ft2_rotation_aug",
+      "baseline": "ft2_immediate",
+      "metric": "top1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": -0.00925925925925928,
+      "std_delta": 0.04440584743808073,
+      "bootstrap_ci95": [
+        -0.03938078703703705,
+        0.020833333333333315
+      ],
+      "signer_deltas": {
+        "signer_01": -0.08333333333333331,
+        "signer_02": 0.01851851851851849,
+        "signer_03": 0.03703703703703698,
+        "signer_04": -0.04629629629629628,
+        "signer_05": 0.04629629629629628,
+        "signer_06": -0.03703703703703709,
+        "signer_07": 0.02777777777777779,
+        "signer_08": -0.03703703703703709
+      }
+    },
+    {
+      "view_regime": "all_views",
+      "target": "ft2_rotation_aug",
+      "baseline": "ft2_immediate",
+      "metric": "macro_f1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": -0.013399120720549322,
+      "std_delta": 0.04640823701318192,
+      "bootstrap_ci95": [
+        -0.04584231244945533,
+        0.017437280477459054
+      ],
+      "signer_deltas": {
+        "signer_01": -0.09596102310388027,
+        "signer_02": 0.00927231498660075,
+        "signer_03": 0.03300540729112167,
+        "signer_04": -0.06510204081632653,
+        "signer_05": 0.04550401978973384,
+        "signer_06": -0.034286665715237086,
+        "signer_07": 0.020158730158730154,
+        "signer_08": -0.019783708355137097
+      }
+    }
+  ],
+  "code_versions": {
+    "outputs\\team_experiments\\rotation_quick": [
+      "{\"sgsl_adaptation_common.py\": \"a7e797feaa7e37742cb0cb9c75d1bd5c09dd67ad33ec6b8b6584d06da3e51379\", \"train_module_v3_gru.py\": \"5764832e13de4aa9b0d76d093b361a82503f9e2fd31423c3dc7e35fffb3a04cb\", \"train_sgsl_adaptation.py\": \"2b29dcbdd65e4031eb1e1409afa348043ad81394c277d4a2ca32c8cd827a59ad\"}"
+    ]
+  }
+}
