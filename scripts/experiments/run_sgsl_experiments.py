@@ -155,6 +155,22 @@ def load_reference_results(path: Path):
     return output
 
 
+def select_baseline_rows(current_rows, reference_rows, experiment, variant, view):
+    """Pick baseline runs from ONE source only.
+
+    If this matrix trained the baseline itself (same machine, same code), use
+    those runs. Otherwise fall back to the tracked reference results. The two
+    are never mixed: mixing would count each signer twice and blend results
+    from different GPUs/CUDA builds into one baseline.
+    """
+    def matching(rows):
+        return [row for row in rows if row["experiment"] == experiment and row["finetune_variant"] == variant and row["view_regime"] == view]
+    current = matching(current_rows)
+    if current:
+        return current, "this_matrix"
+    return matching(reference_rows), "reference_results"
+
+
 def aggregate(results, output_dir, reference_path=ROOT / "reports" / "sgsl_v2" / "run_results.csv"):
     rows = []
     for result in results:
@@ -189,18 +205,20 @@ def aggregate(results, output_dir, reference_path=ROOT / "reports" / "sgsl_v2" /
             "macro_f1_std": (sum((x - sum(macro) / len(macro)) ** 2 for x in macro) / len(macro)) ** .5,
         })
     reference = load_reference_results(reference_path)
-    all_rows = rows + reference
     comparisons = []
     target_variants = sorted({row["finetune_variant"] for row in rows if row["experiment"] == "finetune"})
+    baselines = (("scratch", "scratch", None), ("ft0_current", "finetune", "ft0_current"), ("ft2_immediate", "finetune", "ft2_immediate"))
     for view in VIEW_REGIMES:
-        scratch = [row for row in all_rows if row["experiment"] == "scratch" and row["view_regime"] == view]
-        ft0 = [row for row in all_rows if row["experiment"] == "finetune" and row["finetune_variant"] == "ft0_current" and row["view_regime"] == view]
         for variant in target_variants:
             target = [row for row in rows if row["experiment"] == "finetune" and row["finetune_variant"] == variant and row["view_regime"] == view]
-            for baseline_name, baseline in (("scratch", scratch), ("ft0_current", ft0)):
+            for baseline_name, experiment, baseline_variant in baselines:
+                if baseline_variant == variant:
+                    continue  # never compare a variant with itself
+                baseline, source = select_baseline_rows(rows, reference, experiment, baseline_variant, view)
                 for metric in ("top1", "macro_f1"):
                     comparison = paired_comparison(target, baseline, view, variant, baseline_name, metric)
                     if comparison:
+                        comparison["baseline_source"] = source
                         comparisons.append(comparison)
     write_csv(output_dir / "comparison_summary.csv", summary_rows)
     write_json(output_dir / "comparison_summary.json", {

@@ -15,7 +15,7 @@ import math
 import os
 import platform
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +26,7 @@ from sgsl_adaptation_common import DEFAULT_CHECKPOINT, DEFAULT_WORK, DETERMINIST
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 BASELINE = import_baseline()
+from view_augmentation import RotationAugmentedDataset, rotation_enabled, validate_rotation_settings
 CONFIG = "coords_velocity_handlocal_bbox20"
 FRAMES = 64
 DEFAULT_OUTPUT = ROOT / "outputs" / "sgsl_adaptation_v2_stride1_posefull"
@@ -38,6 +39,10 @@ class FinetuneVariant:
     freeze_epochs: int
     backbone_learning_rate: float
     classifier_learning_rate: float
+    # Camera-angle augmentation (see view_augmentation.py). Defaults are "off",
+    # so FT0-FT3 behave exactly as before.
+    rotation_max_degrees: float = 0.0
+    rotation_probability: float = 0.0
 
 
 FINETUNE_VARIANTS = {
@@ -45,6 +50,11 @@ FINETUNE_VARIANTS = {
     "ft1_head_reset": FinetuneVariant("ft1_head_reset", True, 5, 7e-5, 7e-5),
     "ft2_immediate": FinetuneVariant("ft2_immediate", False, 0, 2e-4, 2e-4),
     "ft3_discriminative": FinetuneVariant("ft3_discriminative", True, 0, 1e-4, 7e-4),
+    # FT2's exact recipe + random camera rotation on training clips only.
+    # Rotating front clips best matches the real side clips at about -45 deg
+    # (left) and +55 deg (right), so angles up to 60 deg are sampled. Only half
+    # the clips are rotated, so the model still sees unrotated data too.
+    "ft2_rotation_aug": FinetuneVariant("ft2_rotation_aug", False, 0, 2e-4, 2e-4, rotation_max_degrees=60.0, rotation_probability=0.5),
 }
 NEW_FINETUNE_VARIANTS = ("ft1_head_reset", "ft2_immediate", "ft3_discriminative")
 
@@ -110,7 +120,10 @@ def resolve_finetune_variant(args) -> FinetuneVariant:
         raise ValueError("freeze_epochs must be non-negative")
     if backbone_lr <= 0 or classifier_lr <= 0:
         raise ValueError("fine-tuning learning rates must be positive")
-    return FinetuneVariant(base.name, base.reset_classifier, freeze_epochs, backbone_lr, classifier_lr)
+    validate_rotation_settings(base.rotation_max_degrees, base.rotation_probability)
+    # replace() keeps every other field (including the rotation settings) from
+    # the registered variant, so new fields can never be silently dropped.
+    return replace(base, freeze_epochs=freeze_epochs, backbone_learning_rate=backbone_lr, classifier_learning_rate=classifier_lr)
 
 
 def reset_classifier(model, seed: int) -> None:
@@ -165,11 +178,16 @@ def make_optimizer(model, mode: str, variant: FinetuneVariant, scratch_learning_
     return torch.optim.AdamW(optimizer_parameter_groups(model, mode, variant, scratch_learning_rate), weight_decay=5e-4)
 
 
-def make_datasets(train_rows, validation_rows, test_rows, work_dir):
+def make_datasets(train_rows, validation_rows, test_rows, work_dir, variant: FinetuneVariant | None = None):
     train_rows = active_cache_rows(train_rows, work_dir)
     validation_rows = active_cache_rows(validation_rows, work_dir)
     test_rows = active_cache_rows(test_rows, work_dir)
-    train = BASELINE.LandmarkDataset(train_rows, CONFIG, frames=FRAMES, augment=True)
+    if variant is not None and rotation_enabled(variant.rotation_max_degrees, variant.rotation_probability):
+        # Camera rotation is added to the TRAINING split only.
+        train = RotationAugmentedDataset(train_rows, CONFIG, frames=FRAMES, max_degrees=variant.rotation_max_degrees, probability=variant.rotation_probability)
+    else:
+        train = BASELINE.LandmarkDataset(train_rows, CONFIG, frames=FRAMES, augment=True)
+    # Validation and test are always the plain, un-augmented baseline dataset.
     validation = BASELINE.LandmarkDataset(validation_rows, CONFIG, frames=FRAMES, augment=False)
     test = BASELINE.LandmarkDataset(test_rows, CONFIG, frames=FRAMES, augment=False)
     input_size = BASELINE.make_features(*validation.values[0], CONFIG).shape[1]
@@ -285,6 +303,10 @@ def make_run_configuration(args, identity: dict[str, object], device, checkpoint
         "finetune_learning_rate": args.finetune_learning_rate,
         "backbone_learning_rate": variant.backbone_learning_rate if variant else None,
         "classifier_learning_rate": variant.classifier_learning_rate if variant else None,
+        # Part of the fingerprint, so a saved run is never reused for
+        # different rotation settings.
+        "rotation_max_degrees": variant.rotation_max_degrees if variant else 0.0,
+        "rotation_probability": variant.rotation_probability if variant else 0.0,
         "label_vocabulary_sha256": sha256_value({"labels": names}),
         "device": str(device),
         "python": platform.python_version(),
@@ -341,7 +363,8 @@ def run(args) -> dict[str, object]:
         validate_completed_run(run_dir, result, run_fingerprint, args)
         return result
     split_rows = read_csv(splits); train_rows, validation_rows, test_rows = load_rows_for_fold(split_rows, args.fold, args.view_regime)
-    names = label_vocabulary(); classes = len(names); train_data, validation_data, test_data, input_size = make_datasets(train_rows, validation_rows, test_rows, args.work_dir)
+    variant = resolve_finetune_variant(args) if args.experiment == "finetune" else None
+    names = label_vocabulary(); classes = len(names); train_data, validation_data, test_data, input_size = make_datasets(train_rows, validation_rows, test_rows, args.work_dir, variant)
     # Place every model on the selected device before either loading a
     # checkpoint or entering evaluation/training.  Previously train_model()
     # moved scratch/fine-tune models, but zero-shot bypassed that function and
