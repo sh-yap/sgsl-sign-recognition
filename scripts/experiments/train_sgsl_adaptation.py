@@ -26,7 +26,8 @@ from sgsl_adaptation_common import DEFAULT_CHECKPOINT, DEFAULT_WORK, DETERMINIST
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 BASELINE = import_baseline()
-from view_augmentation import RotationAugmentedDataset, rotation_enabled, validate_rotation_settings
+import view_augmentation
+from view_augmentation import ViewAugmentedDataset, augmentation_enabled, validate_dropout_settings, validate_rotation_settings
 CONFIG = "coords_velocity_handlocal_bbox20"
 FRAMES = 64
 DEFAULT_OUTPUT = ROOT / "outputs" / "sgsl_adaptation_v2_stride1_posefull"
@@ -43,6 +44,9 @@ class FinetuneVariant:
     # so FT0-FT3 behave exactly as before.
     rotation_max_degrees: float = 0.0
     rotation_probability: float = 0.0
+    # Hand-occlusion augmentation: share of training clips whose hands are
+    # hidden for short stretches (see view_augmentation.drop_hand_stretches).
+    hand_dropout_probability: float = 0.0
 
 
 FINETUNE_VARIANTS = {
@@ -55,6 +59,10 @@ FINETUNE_VARIANTS = {
     # (left) and +55 deg (right), so angles up to 60 deg are sampled. Only half
     # the clips are rotated, so the model still sees unrotated data too.
     "ft2_rotation_aug": FinetuneVariant("ft2_rotation_aug", False, 0, 2e-4, 2e-4, rotation_max_degrees=60.0, rotation_probability=0.5),
+    # FT2's exact recipe + hidden-hand stretches on training clips only.
+    # Side views mainly lose hands (both visible in 34% of left-view frames vs
+    # 58% front), so half the clips get side-view-like hand occlusion.
+    "ft2_hand_dropout": FinetuneVariant("ft2_hand_dropout", False, 0, 2e-4, 2e-4, hand_dropout_probability=0.5),
 }
 NEW_FINETUNE_VARIANTS = ("ft1_head_reset", "ft2_immediate", "ft3_discriminative")
 
@@ -121,6 +129,7 @@ def resolve_finetune_variant(args) -> FinetuneVariant:
     if backbone_lr <= 0 or classifier_lr <= 0:
         raise ValueError("fine-tuning learning rates must be positive")
     validate_rotation_settings(base.rotation_max_degrees, base.rotation_probability)
+    validate_dropout_settings(base.hand_dropout_probability)
     # replace() keeps every other field (including the rotation settings) from
     # the registered variant, so new fields can never be silently dropped.
     return replace(base, freeze_epochs=freeze_epochs, backbone_learning_rate=backbone_lr, classifier_learning_rate=classifier_lr)
@@ -182,9 +191,9 @@ def make_datasets(train_rows, validation_rows, test_rows, work_dir, variant: Fin
     train_rows = active_cache_rows(train_rows, work_dir)
     validation_rows = active_cache_rows(validation_rows, work_dir)
     test_rows = active_cache_rows(test_rows, work_dir)
-    if variant is not None and rotation_enabled(variant.rotation_max_degrees, variant.rotation_probability):
-        # Camera rotation is added to the TRAINING split only.
-        train = RotationAugmentedDataset(train_rows, CONFIG, frames=FRAMES, max_degrees=variant.rotation_max_degrees, probability=variant.rotation_probability)
+    if augmentation_enabled(variant):
+        # Side-view augmentation is added to the TRAINING split only.
+        train = ViewAugmentedDataset(train_rows, CONFIG, frames=FRAMES, rotation_max_degrees=variant.rotation_max_degrees, rotation_probability=variant.rotation_probability, dropout_probability=variant.hand_dropout_probability)
     else:
         train = BASELINE.LandmarkDataset(train_rows, CONFIG, frames=FRAMES, augment=True)
     # Validation and test are always the plain, un-augmented baseline dataset.
@@ -273,6 +282,9 @@ def code_hashes() -> dict[str, str]:
         Path(__file__),
         Path(__file__).with_name("sgsl_adaptation_common.py"),
         Path(BASELINE.__file__),
+        # The augmentation code and its DROPOUT_* settings change training, so
+        # editing that file must also invalidate saved runs.
+        Path(view_augmentation.__file__),
     )
     return {path.name: sha256_file(path) for path in files}
 
@@ -307,6 +319,7 @@ def make_run_configuration(args, identity: dict[str, object], device, checkpoint
         # different rotation settings.
         "rotation_max_degrees": variant.rotation_max_degrees if variant else 0.0,
         "rotation_probability": variant.rotation_probability if variant else 0.0,
+        "hand_dropout_probability": variant.hand_dropout_probability if variant else 0.0,
         "label_vocabulary_sha256": sha256_value({"labels": names}),
         "device": str(device),
         "python": platform.python_version(),

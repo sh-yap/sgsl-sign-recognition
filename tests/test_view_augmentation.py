@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Tests for camera-angle (yaw) augmentation and the ft2_rotation_aug variant.
+"""Tests for the side-view augmentations (camera rotation, hand dropout) and
+the ft2_rotation_aug / ft2_hand_dropout variants.
 
-Fast (no dataset or GPU needed). They check that the rotation maths is
-correct, that it only ever touches training data, and that FT0-FT3 are
+Fast (no dataset or GPU needed). They check that the maths is correct, that
+the augmentations only ever touch training data, and that FT0-FT3 are
 unchanged.
 """
 from __future__ import annotations
@@ -21,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "experiments"))
 import train_sgsl_adaptation as training  # noqa: E402
 from run_sgsl_experiments import select_baseline_rows  # noqa: E402
-from view_augmentation import BASELINE, HANDS, RotationAugmentedDataset, rotation_enabled, validate_rotation_settings, yaw_rotate  # noqa: E402
+import view_augmentation  # noqa: E402
+from view_augmentation import BASELINE, DROPOUT_EXTRA_SHARE, DROPOUT_STRETCH_FRAMES, HANDS, ViewAugmentedDataset, augmentation_enabled, drop_hand_stretches, rotation_enabled, validate_dropout_settings, validate_rotation_settings, yaw_rotate  # noqa: E402
 
 FRAMES = 6
 
@@ -153,7 +155,7 @@ class RotationDatasetTests(unittest.TestCase):
 
     def test_probability_zero_matches_the_baseline_exactly(self):
         baseline = BASELINE.LandmarkDataset(self.rows, training.CONFIG, frames=64, augment=True)
-        rotation = RotationAugmentedDataset(self.rows, training.CONFIG, frames=64, max_degrees=45, probability=0)
+        rotation = ViewAugmentedDataset(self.rows, training.CONFIG, frames=64, rotation_max_degrees=45, rotation_probability=0, dropout_probability=0)
         np.random.seed(7)
         expected = [baseline[i][0].numpy() for i in range(len(self.rows))]
         np.random.seed(7)
@@ -162,7 +164,7 @@ class RotationDatasetTests(unittest.TestCase):
             np.testing.assert_array_equal(left, right)
 
     def test_stored_data_is_never_changed_between_epochs(self):
-        dataset = RotationAugmentedDataset(self.rows, training.CONFIG, frames=64, max_degrees=45, probability=1)
+        dataset = ViewAugmentedDataset(self.rows, training.CONFIG, frames=64, rotation_max_degrees=45, rotation_probability=1)
         snapshot = [(base.copy(), local.copy()) for base, local in dataset.values]
         np.random.seed(3)
         for _ in range(5):
@@ -177,7 +179,7 @@ class RotationDatasetTests(unittest.TestCase):
 
     def test_rotation_actually_changes_training_samples(self):
         baseline = BASELINE.LandmarkDataset(self.rows, training.CONFIG, frames=64, augment=True)
-        rotation = RotationAugmentedDataset(self.rows, training.CONFIG, frames=64, max_degrees=45, probability=1)
+        rotation = ViewAugmentedDataset(self.rows, training.CONFIG, frames=64, rotation_max_degrees=45, rotation_probability=1)
         np.random.seed(11)
         plain = baseline[0][0].numpy()
         np.random.seed(11)
@@ -185,24 +187,27 @@ class RotationDatasetTests(unittest.TestCase):
         self.assertFalse(np.allclose(plain, rotated))
 
     def test_rotation_is_reproducible_from_the_seed(self):
-        dataset = RotationAugmentedDataset(self.rows, training.CONFIG, frames=64, max_degrees=45, probability=1)
+        dataset = ViewAugmentedDataset(self.rows, training.CONFIG, frames=64, rotation_max_degrees=45, rotation_probability=1)
         np.random.seed(5)
         first = dataset[1][0].numpy()
         np.random.seed(5)
         second = dataset[1][0].numpy()
         np.testing.assert_array_equal(first, second)
 
-    def test_only_the_training_split_is_rotated(self):
+    def test_only_the_training_split_is_augmented(self):
         original = training.active_cache_rows
         training.active_cache_rows = lambda rows, work_dir: rows  # skip on-disk cache step
         try:
-            rotated_variant = training.FINETUNE_VARIANTS["ft2_rotation_aug"]
-            train, validation, test, input_size = training.make_datasets(self.rows, self.rows, self.rows, Path("."), rotated_variant)
-            self.assertIsInstance(train, RotationAugmentedDataset)
-            for split in (validation, test):
-                self.assertIs(type(split), BASELINE.LandmarkDataset)
-                self.assertFalse(split.augment)
-            self.assertEqual(input_size, 651)
+            for name in ("ft2_rotation_aug", "ft2_hand_dropout"):
+                variant = training.FINETUNE_VARIANTS[name]
+                train, validation, test, input_size = training.make_datasets(self.rows, self.rows, self.rows, Path("."), variant)
+                self.assertIsInstance(train, ViewAugmentedDataset, name)
+                self.assertEqual(train.rotation_probability, variant.rotation_probability)
+                self.assertEqual(train.dropout_probability, variant.hand_dropout_probability)
+                for split in (validation, test):
+                    self.assertIs(type(split), BASELINE.LandmarkDataset)
+                    self.assertFalse(split.augment)
+                self.assertEqual(input_size, 651)
 
             # FT2 (and scratch, which passes no variant) keep the plain dataset.
             for variant in (training.FINETUNE_VARIANTS["ft2_immediate"], None):
@@ -212,31 +217,144 @@ class RotationDatasetTests(unittest.TestCase):
         finally:
             training.active_cache_rows = original
 
+    def test_hand_dropout_dataset_keeps_stored_data_and_is_reproducible(self):
+        dataset = ViewAugmentedDataset(self.rows, training.CONFIG, frames=64, dropout_probability=1)
+        snapshot = [(base.copy(), local.copy()) for base, local in dataset.values]
+        np.random.seed(4)
+        first = [dataset[i][0].numpy() for i in range(len(dataset))]
+        np.random.seed(4)
+        second = [dataset[i][0].numpy() for i in range(len(dataset))]
+        for left, right in zip(first, second):
+            np.testing.assert_array_equal(left, right)
+            self.assertTrue(np.isfinite(left).all())
+        for (base, local), (saved_base, saved_local) in zip(dataset.values, snapshot):
+            np.testing.assert_array_equal(base, saved_base)
+            np.testing.assert_array_equal(local, saved_local)
+
+    def test_disabled_dropout_does_not_change_rotation_behaviour(self):
+        # Adding hand dropout must not change what ft2_rotation_aug does:
+        # with dropout off, no extra random numbers are drawn.
+        dataset = ViewAugmentedDataset(self.rows, training.CONFIG, frames=64, rotation_max_degrees=60, rotation_probability=1)
+        np.random.seed(21)
+        actual = dataset[0][0].numpy()
+        np.random.seed(21)
+        self.assertLess(np.random.random(), 1.0)      # the rotation coin flip
+        angle = float(np.random.uniform(-60, 60))     # the rotation angle
+        rotated = yaw_rotate(dataset.values[0][0], angle)
+        original = dataset.values[0]
+        dataset.values[0] = (rotated, BASELINE.hand_local(rotated))
+        try:
+            expected = BASELINE.LandmarkDataset.__getitem__(dataset, 0)[0].numpy()
+        finally:
+            dataset.values[0] = original
+        np.testing.assert_array_equal(actual, expected)
+
+
+class HandDropoutTests(unittest.TestCase):
+    def test_input_is_never_modified(self):
+        base = synthetic_sequence()
+        before = base.copy()
+        drop_hand_stretches(base, np.random.default_rng(0))
+        np.testing.assert_array_equal(base, before)
+
+    def test_only_one_hand_is_hidden_and_the_body_is_untouched(self):
+        base = synthetic_sequence()
+        for seed in range(50):
+            out = drop_hand_stretches(base, np.random.default_rng(seed))
+            np.testing.assert_array_equal(out[:, :BASELINE.POSE], base[:, :BASELINE.POSE])
+            changed = [not np.array_equal(out[:, s:s + BASELINE.HAND], base[:, s:s + BASELINE.HAND]) for s, _ in HANDS]
+            self.assertLessEqual(sum(changed), 1)
+
+    def test_hidden_points_look_like_real_missing_points(self):
+        # A hand MediaPipe did not find is all zeros (coordinates AND confidence),
+        # and a hand is hidden as a whole, never point by point.
+        base = synthetic_sequence()
+        for seed in range(50):
+            out = drop_hand_stretches(base, np.random.default_rng(seed))
+            for start, _ in HANDS:
+                hand = out[:, start:start + BASELINE.HAND]
+                hidden_frames = hand[:, :, 3] <= 0
+                self.assertTrue(np.all(hand[hidden_frames] == 0))
+                self.assertTrue(np.all(hidden_frames.all(axis=1) == hidden_frames.any(axis=1)))
+
+    def test_hidden_share_and_stretch_lengths_follow_the_settings(self):
+        frames = 64
+        base = np.repeat(synthetic_sequence()[:1], frames, axis=0)
+        shortest, longest = DROPOUT_STRETCH_FRAMES
+        low, high = DROPOUT_EXTRA_SHARE
+        shares = []
+        for seed in range(300):
+            out = drop_hand_stretches(base, np.random.default_rng(seed))
+            hidden = np.zeros(frames, dtype=bool)
+            for start, _ in HANDS:
+                hidden |= out[:, start, 3] <= 0
+            shares.append(hidden.mean())
+            # every hidden stretch is at least the shortest allowed length
+            runs, length = [], 0
+            for value in hidden:
+                if value:
+                    length += 1
+                elif length:
+                    runs.append(length)
+                    length = 0
+            if length:
+                runs.append(length)
+            self.assertTrue(all(run >= shortest for run in runs), runs)
+        # Stretches can overlap or overshoot a little, so allow one stretch of slack.
+        self.assertGreaterEqual(min(shares), low - 1e-9)
+        self.assertLessEqual(max(shares), high + longest / frames)
+
+    def test_hands_that_are_never_visible_are_left_alone(self):
+        base = synthetic_sequence()
+        base[:, BASELINE.POSE:] = 0
+        np.testing.assert_array_equal(drop_hand_stretches(base, np.random.default_rng(0)), base)
+
+    def test_short_clip_and_bad_input(self):
+        short = synthetic_sequence()[:3]
+        self.assertEqual(drop_hand_stretches(short, np.random.default_rng(0)).shape, short.shape)
+        with self.assertRaises(ValueError):
+            drop_hand_stretches(np.zeros((4, 75, 3), dtype=np.float32), np.random.default_rng(0))
+
+    def test_settings_validation(self):
+        validate_dropout_settings(0.5)
+        for probability in (-0.1, 1.1, float("nan")):
+            with self.assertRaises(ValueError):
+                validate_dropout_settings(probability)
+
 
 class VariantRegistrationTests(unittest.TestCase):
     def resolve(self, name):
         args = SimpleNamespace(finetune_variant=name, freeze_epochs=None, backbone_learning_rate=None, classifier_learning_rate=None, finetune_learning_rate=None)
         return training.resolve_finetune_variant(args)
 
-    def test_existing_variants_have_rotation_switched_off(self):
+    def test_existing_variants_have_augmentation_switched_off(self):
         for name in ("ft0_current", "ft1_head_reset", "ft2_immediate", "ft3_discriminative"):
             variant = self.resolve(name)
             self.assertEqual(variant.rotation_max_degrees, 0.0)
             self.assertEqual(variant.rotation_probability, 0.0)
+            self.assertEqual(variant.hand_dropout_probability, 0.0)
+            self.assertFalse(augmentation_enabled(variant))
 
-    def test_rotation_variant_is_ft2_plus_rotation_only(self):
+    def test_new_variants_are_ft2_plus_one_change_only(self):
         ft2 = self.resolve("ft2_immediate")
-        rotation = self.resolve("ft2_rotation_aug")
-        self.assertEqual((rotation.rotation_max_degrees, rotation.rotation_probability), (60.0, 0.5))
-        for field in fields(ft2):
-            if field.name not in {"name", "rotation_max_degrees", "rotation_probability"}:
-                self.assertEqual(getattr(rotation, field.name), getattr(ft2, field.name), field.name)
+        expected = {
+            "ft2_rotation_aug": {"rotation_max_degrees": 60.0, "rotation_probability": 0.5},
+            "ft2_hand_dropout": {"hand_dropout_probability": 0.5},
+        }
+        for name, changes in expected.items():
+            variant = self.resolve(name)
+            self.assertTrue(augmentation_enabled(variant))
+            for field in fields(ft2):
+                if field.name == "name":
+                    continue
+                wanted = changes.get(field.name, getattr(ft2, field.name))
+                self.assertEqual(getattr(variant, field.name), wanted, f"{name}.{field.name}")
 
     def test_default_runner_variants_are_unchanged(self):
         # Running the runner without --finetune-variants must not start new work.
         self.assertEqual(training.NEW_FINETUNE_VARIANTS, ("ft1_head_reset", "ft2_immediate", "ft3_discriminative"))
 
-    def test_rotation_settings_are_part_of_the_run_fingerprint(self):
+    def test_augmentation_settings_and_code_are_part_of_the_run_fingerprint(self):
         import torch
         identity = {"dataset_fingerprint": "d", "derived_manifest_sha256": "m", "loso_splits_sha256": "s", "feature_configuration": {}}
 
@@ -246,10 +364,13 @@ class VariantRegistrationTests(unittest.TestCase):
                                    seed=42, epochs=120, patience=18, batch_size=24, learning_rate=7e-4)
             return training.make_run_configuration(args, identity, "cpu", None, torch)
 
-        ft2, rotation = configuration("ft2_immediate"), configuration("ft2_rotation_aug")
-        self.assertEqual((ft2["rotation_max_degrees"], ft2["rotation_probability"]), (0.0, 0.0))
+        ft2, rotation, dropout = configuration("ft2_immediate"), configuration("ft2_rotation_aug"), configuration("ft2_hand_dropout")
+        self.assertEqual((ft2["rotation_max_degrees"], ft2["rotation_probability"], ft2["hand_dropout_probability"]), (0.0, 0.0, 0.0))
         self.assertEqual((rotation["rotation_max_degrees"], rotation["rotation_probability"]), (60.0, 0.5))
-        self.assertNotEqual(training.sha256_value(ft2), training.sha256_value(rotation))
+        self.assertEqual(dropout["hand_dropout_probability"], 0.5)
+        self.assertEqual(len({training.sha256_value(c) for c in (ft2, rotation, dropout)}), 3)
+        # Editing the augmentation file (e.g. its DROPOUT_* settings) must invalidate saved runs.
+        self.assertIn(Path(view_augmentation.__file__).name, ft2["code_sha256"])
 
 
 class BaselineSelectionTests(unittest.TestCase):

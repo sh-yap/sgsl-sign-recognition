@@ -1,23 +1,33 @@
 #!/usr/bin/env python3
-"""Camera-angle (yaw) augmentation for SgSL landmark sequences.
+"""Side-view augmentations for SgSL landmark sequences.
 
 Why this exists
 ---------------
 Accuracy drops by about 13 points when the left/right camera views are
 included. The existing training augmentation (time crop, left/right mirror,
-noise, point dropout) never shows the model a body seen from another angle.
-This module rotates the 3D landmarks around the body's vertical axis during
-training, as if the camera had moved around the signer.
+noise, 1% point dropout) never shows the model what side views look like.
+This module adds two training-only augmentations:
 
-Checked on the V2 dataset: for every one of the 288 recordings, rotating the
-front clip moves its average posture about 20% closer to the real side clip
-of the same recording. The best-matching angle is about -45 degrees for left
-clips and +55 degrees for right clips (most between 30 and 75 degrees).
+1. Camera rotation (``yaw_rotate``): rotates the 3D landmarks around the
+   body's vertical axis, as if the camera had moved.
+   Checked on the V2 dataset: for every one of the 288 recordings, rotating
+   the front clip moves its average posture about 20% closer to the real side
+   clip. The best-matching angle is about -45 degrees for left clips and +55
+   degrees for right clips. Result (ft2_rotation_aug, quick screen): no
+   detectable gain, because the side-view gap is mostly hidden hands.
+
+2. Hand occlusion (``drop_hand_stretches``): hides a hand for short stretches
+   of frames, the way MediaPipe loses a hand that is turned away or behind the
+   body. Measured on the 64-frame model input: both hands are visible in 58%
+   of front-view frames but only 34% of left-view frames, and missing
+   stretches are short (usually 5-12 frames), almost never a whole clip.
+   Front clips + this dropout match the real side views closely (both hands
+   visible 42% vs 41%).
 
 Leak safety
 -----------
-Rotation is applied ONLY to the training split, on the fly, inside
-``RotationAugmentedDataset``. Validation and test data are never rotated, and
+Both augmentations are applied ONLY to the training split, on the fly, inside
+``ViewAugmentedDataset``. Validation and test data are never changed, and
 nothing is written to disk.
 """
 from __future__ import annotations
@@ -44,6 +54,12 @@ MIN_WIDTH_RATIO = 0.3
 MAX_WIDTH_RATIO = 1.5
 # Same coordinate limit as the baseline preprocessing.
 COORDINATE_LIMIT = 6.0
+
+# Hand-occlusion settings, tuned so that front clips + dropout match the real
+# side views (both hands visible 42% vs 41% real, more-hidden hand missing 51%
+# vs 50%, other hand 20% vs 18%). Hiding only ONE hand matched best.
+DROPOUT_STRETCH_FRAMES = (5, 12)       # length of each hidden stretch, in frames
+DROPOUT_EXTRA_SHARE = (0.05, 0.25)     # extra share of frames hidden for that hand
 
 
 def _masked_mean(values: np.ndarray, mask: np.ndarray) -> np.ndarray:
@@ -162,40 +178,96 @@ def yaw_rotate(base: np.ndarray, degrees: float) -> np.ndarray:
     return out
 
 
-class RotationAugmentedDataset(BASELINE.LandmarkDataset):
-    """Training-only dataset: baseline augmentation + random camera rotation.
 
-    For each sample, with probability ``probability``, the sequence is rotated
-    by a random angle in [-max_degrees, +max_degrees] and its hand-local
-    features are recomputed. Then the unchanged baseline augmentation (time
-    crop, mirror, noise, dropout) runs exactly as for FT2, so the rotation is
-    the ONLY difference from FT2.
+def drop_hand_stretches(base: np.ndarray, rng=np.random) -> np.ndarray:
+    """Hide one hand for short stretches of frames, like side-view occlusion.
+
+    One hand (chosen at random) loses an extra 5-25% of its frames, in
+    stretches of 5-12 frames (see the DROPOUT_* settings). The other hand and
+    the body are untouched. Hidden points are set to all zeros, exactly how a
+    hand that MediaPipe did not find looks after the baseline preprocessing.
+
+    Args:
+        base: (frames, 75, 4) array from the baseline ``preprocess()``.
+        rng: random source with ``random()`` and ``uniform()``. Defaults to
+            NumPy's global generator so training stays seed-reproducible.
+
+    Returns:
+        A new array. The input is never modified.
+    """
+    if base.ndim != 3 or base.shape[1:] != (BASELINE.NODES, 4):
+        raise ValueError(f"Expected (frames, {BASELINE.NODES}, 4), got {base.shape}")
+    out = base.astype(np.float32, copy=True)
+    frames = len(out)
+    shortest, longest = DROPOUT_STRETCH_FRAMES
+
+    start, _ = HANDS[0] if rng.random() < 0.5 else HANDS[1]  # which hand to hide
+    low, high = DROPOUT_EXTRA_SHARE
+    target = int(round(float(rng.uniform(low, high)) * frames))
+    visible = (out[:, start:start + HAND, 3] > 0).any(axis=1)
+    if target <= 0 or not visible.any():
+        return out
+
+    hidden = np.zeros(frames, dtype=bool)
+    # Add random stretches until enough VISIBLE frames are newly hidden.
+    # The attempt limit guarantees the loop always ends, even for clips where
+    # the hand is visible in only a few frames.
+    for _ in range(50):
+        if (hidden & visible).sum() >= target:
+            break
+        length = min(frames, int(rng.uniform(shortest, longest + 1)))
+        first = int(rng.uniform(0, frames - length + 1))
+        hidden[first:first + length] = True
+    out[hidden, start:start + HAND, :] = 0
+    return out
+
+
+class ViewAugmentedDataset(BASELINE.LandmarkDataset):
+    """Training-only dataset: baseline augmentation + side-view augmentations.
+
+    For each sample:
+      1. with probability ``rotation_probability``, rotate by a random angle in
+         [-rotation_max_degrees, +rotation_max_degrees];
+      2. with probability ``dropout_probability``, hide one hand for short
+         stretches (``drop_hand_stretches``);
+      3. recompute the hand-local features, then run the unchanged baseline
+         augmentation (time crop, mirror, noise, point dropout) exactly as for
+         FT2. So these steps are the ONLY difference from FT2.
+
+    A step whose probability is 0 is skipped and draws no random numbers, so
+    turning one augmentation on never changes how the other behaves.
 
     There is deliberately no ``augment=False`` option: this class must never
     be used for validation or test data.
     """
 
-    def __init__(self, rows, config: str, frames: int, max_degrees: float, probability: float):
-        validate_rotation_settings(max_degrees, probability)
+    def __init__(self, rows, config: str, frames: int, rotation_max_degrees: float = 0.0,
+                 rotation_probability: float = 0.0, dropout_probability: float = 0.0):
+        validate_rotation_settings(rotation_max_degrees, rotation_probability)
+        validate_dropout_settings(dropout_probability)
         super().__init__(rows, config, frames=frames, augment=True)
-        self.max_degrees = float(max_degrees)
-        self.probability = float(probability)
+        self.rotation_max_degrees = float(rotation_max_degrees)
+        self.rotation_probability = float(rotation_probability)
+        self.dropout_probability = float(dropout_probability)
 
     def __getitem__(self, index: int):
         # Uses NumPy's global random generator, like the baseline augmentation,
         # so runs stay reproducible from the training seed.
-        if self.probability <= 0 or np.random.random() >= self.probability:
-            return super().__getitem__(index)
-        angle = float(np.random.uniform(-self.max_degrees, self.max_degrees))
         base, _ = self.values[index]
-        rotated = yaw_rotate(base, angle)
-        rotated_sample = (rotated, BASELINE.hand_local(rotated))
+        sample, changed = base, False
+        if rotation_enabled(self.rotation_max_degrees, self.rotation_probability) and np.random.random() < self.rotation_probability:
+            angle = float(np.random.uniform(-self.rotation_max_degrees, self.rotation_max_degrees))
+            sample, changed = yaw_rotate(sample, angle), True
+        if self.dropout_probability > 0 and np.random.random() < self.dropout_probability:
+            sample, changed = drop_hand_stretches(sample), True
+        if not changed:
+            return super().__getitem__(index)
 
-        # The baseline __getitem__ reads self.values[index]. Swap in the rotated
+        # The baseline __getitem__ reads self.values[index]. Swap in the changed
         # sample just for this call, then always restore the original, so the
         # stored data is never changed between epochs.
         original = self.values[index]
-        self.values[index] = rotated_sample
+        self.values[index] = (sample, BASELINE.hand_local(sample))
         try:
             return super().__getitem__(index)
         finally:
@@ -203,13 +275,27 @@ class RotationAugmentedDataset(BASELINE.LandmarkDataset):
 
 
 def validate_rotation_settings(max_degrees: float, probability: float) -> None:
-    """Reject settings that make no physical sense."""
+    """Reject rotation settings that make no physical sense."""
     if not (math.isfinite(max_degrees) and 0 <= max_degrees <= 90):
         raise ValueError(f"rotation max_degrees must be between 0 and 90, got {max_degrees}")
     if not (math.isfinite(probability) and 0 <= probability <= 1):
         raise ValueError(f"rotation probability must be between 0 and 1, got {probability}")
 
 
+def validate_dropout_settings(probability: float) -> None:
+    """Reject hand-dropout settings outside [0, 1]."""
+    if not (math.isfinite(probability) and 0 <= probability <= 1):
+        raise ValueError(f"hand dropout probability must be between 0 and 1, got {probability}")
+
+
 def rotation_enabled(max_degrees: float, probability: float) -> bool:
     """True only when the settings would actually rotate something."""
     return max_degrees > 0 and probability > 0
+
+
+def augmentation_enabled(variant) -> bool:
+    """True when a fine-tuning variant uses any side-view augmentation."""
+    return variant is not None and (
+        rotation_enabled(variant.rotation_max_degrees, variant.rotation_probability)
+        or variant.hand_dropout_probability > 0
+    )
