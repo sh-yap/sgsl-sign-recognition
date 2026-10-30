@@ -237,7 +237,21 @@ def main() -> int:
     if args.dry_run:
         print(json.dumps({"dry_run": True, "jobs": len(jobs), "matrix": jobs}, indent=2))
         return 0
-    validate_feature_cache(args.work_dir, 864, 1, "full", verify_source_hashes=not args.feature_only)
+    # V2 remains the default.  A selected V3 bundle declares its hand
+    # extraction descriptor in feature_config.json; validate that descriptor
+    # rather than silently treating the bundle as historical V2.
+    config_path = args.work_dir / "feature_config.json"
+    hand_extraction = None
+    if config_path.exists():
+        hand_extraction = json.loads(config_path.read_text(encoding="utf-8")).get("hand_extraction")
+    validate_feature_cache(
+        args.work_dir,
+        864,
+        1,
+        "full",
+        verify_source_hashes=not args.feature_only,
+        expected_hand_extraction=hand_extraction,
+    )
     args.output_dir.mkdir(parents=True, exist_ok=True)
     results = []
     for job in jobs:

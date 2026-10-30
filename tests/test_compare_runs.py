@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "experiments"))
-from compare_runs import check_same_protocol, compare, load_runs  # noqa: E402
+from compare_runs import check_same_protocol, compare, compare_feature_sets, load_runs  # noqa: E402
 
 SIGNERS = [f"signer_{number:02d}" for number in range(1, 9)]
 
@@ -26,7 +26,7 @@ def write_run(folder: Path, method: str, fold: int, seed: int, top1: float, **co
         "run_configuration": config, "run_fingerprint": json.dumps([method, fold, seed, config], sort_keys=True),
     }
     path = folder / method / "all_views" / f"fold_{fold:02d}" / f"seed_{seed}" / "complete.json"
-    path.parent.mkdir(parents=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result), encoding="utf-8")
 
 
@@ -73,6 +73,28 @@ class CompareRunsTests(unittest.TestCase):
     def test_missing_folder_is_refused(self):
         with self.assertRaises(FileNotFoundError):
             load_runs([Path(self.temporary.name) / "does_not_exist"])
+
+    def test_feature_difference_requires_explicit_opt_in(self):
+        write_run(self.new, "ft2_hand_dropout", 1, 42, 0.65, dataset_fingerprint="selected", feature_configuration={"hand_extraction": "v3"})
+        runs = load_runs([self.old, self.new])
+        with self.assertRaises(ValueError):
+            check_same_protocol(runs)
+        check_same_protocol(runs, allow_feature_difference=True)
+
+    def test_same_recipe_is_paired_across_feature_folders(self):
+        baseline = Path(self.temporary.name) / "feature_control"
+        target = Path(self.temporary.name) / "feature_selected"
+        for fold in range(1, 9):
+            write_run(baseline, "scratch", fold, 42, 0.50, dataset_fingerprint="v2", feature_configuration={"hands": "v2"})
+            write_run(target, "scratch", fold, 42, 0.56, dataset_fingerprint="v3", feature_configuration={"hands": "v3"})
+        with self.assertRaises(ValueError):
+            load_runs([baseline, target])
+        runs = load_runs([baseline, target], allow_feature_difference=True)
+        check_same_protocol(runs, allow_feature_difference=True)
+        report = compare_feature_sets(runs, ["scratch"], ["all_views"], baseline, target)
+        top1 = next(item for item in report["comparisons"] if item["metric"] == "top1")
+        self.assertEqual(top1["pairs"], 8)
+        self.assertAlmostEqual(top1["mean_delta"], 0.06)
 
 
 if __name__ == "__main__":

@@ -141,8 +141,22 @@ def resample(sequence: np.ndarray, frames: int) -> np.ndarray:
     return result
 
 
-def preprocess(raw: np.ndarray, frames: int) -> tuple[np.ndarray, np.ndarray]:
-    base = resample(motion_trim(shoulder_normalize(raw)), frames)
+def preprocess(raw: np.ndarray, frames: int, fixed_trim_bounds: tuple[int, int] | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Prepare one sequence, optionally using frozen reference trim bounds.
+
+    The default path is unchanged for historical V2 experiments.  Selected
+    hand-extraction bundles pass bounds computed from the V2 reference hands so
+    candidate detection quality cannot silently change the presented segment.
+    """
+    prepared = shoulder_normalize(raw)
+    if fixed_trim_bounds is None:
+        prepared = motion_trim(prepared)
+    else:
+        start, end = fixed_trim_bounds
+        if start < 0 or end < start or end >= len(prepared):
+            raise ValueError(f"Invalid fixed trim bounds [{start}, {end}] for {len(prepared)} frames")
+        prepared = prepared[start:end + 1]
+    base = resample(prepared, frames)
     base[:, :, :3][base[:, :, 3] <= 0] = 0
     return base, hand_local(base)
 
@@ -165,7 +179,11 @@ class LandmarkDataset(Dataset):
         self.values: list[tuple[np.ndarray, np.ndarray]] = []; self.labels: list[int] = []
         for row in rows:
             with np.load(Path(row[column])) as archive: raw = archive["landmarks"]
-            self.values.append(preprocess(raw, frames)); self.labels.append(int(row["class_index"]))
+            fixed_trim = None
+            if row.get("reference_trim_start_frame") not in (None, "") and row.get("reference_trim_end_frame") not in (None, ""):
+                active_start = int(row.get("active_start_frame") or 0)
+                fixed_trim = (int(row["reference_trim_start_frame"]) - active_start, int(row["reference_trim_end_frame"]) - active_start)
+            self.values.append(preprocess(raw, frames, fixed_trim)); self.labels.append(int(row["class_index"]))
 
     def __len__(self): return len(self.values)
 

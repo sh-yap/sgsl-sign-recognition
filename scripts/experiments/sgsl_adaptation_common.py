@@ -98,13 +98,17 @@ def sha256_array(value: np.ndarray) -> str:
     return digest.hexdigest()
 
 
-def feature_configuration(frame_stride: int = 1, pose_model: str = "full") -> dict[str, object]:
+def feature_configuration(
+    frame_stride: int = 1,
+    pose_model: str = "full",
+    hand_extraction: dict[str, object] | None = None,
+) -> dict[str, object]:
     if frame_stride < 1:
         raise ValueError("frame_stride must be at least 1")
     if pose_model not in POSE_MODELS:
         raise ValueError(f"Unknown pose model {pose_model!r}; choose from {sorted(POSE_MODELS)}")
     pose = POSE_MODELS[pose_model]
-    return {
+    config = {
         "feature_version": f"sgsl_adaptation_v2_stride{frame_stride}_pose{pose_model}_tasks_v1",
         "extractor_version": EXTRACTOR_VERSION,
         "frame_stride": frame_stride,
@@ -116,6 +120,12 @@ def feature_configuration(frame_stride: int = 1, pose_model: str = "full") -> di
         "motion_interval_version": MOTION_INTERVAL_VERSION,
         "landmark_shape": [75, 4],
     }
+    # Keep the historical V2 configuration byte-for-byte compatible when no
+    # hand-extraction descriptor is requested.  Selected V3 bundles add this
+    # explicit descriptor so loaders can validate the intended experiment.
+    if hand_extraction is not None:
+        config["hand_extraction"] = hand_extraction
+    return config
 
 
 def seed_all(seed: int) -> None:
@@ -606,8 +616,14 @@ def validate_feature_cache(
     expected_frame_stride: int = 1,
     expected_pose_model: str = "full",
     verify_source_hashes: bool = True,
+    expected_hand_extraction: dict[str, object] | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
-    """Validate every V2 tensor, its provenance, and the LOSO dataset identity."""
+    """Validate every feature tensor and its LOSO dataset identity.
+
+    ``expected_hand_extraction`` is intentionally opt-in.  Omitting it keeps
+    legacy V2 validation unchanged; selected V3 bundles pass their pinned
+    descriptor explicitly.
+    """
     manifest_path = output_dir / "derived_manifest.csv"
     splits_path = output_dir / "loso_splits.csv"
     config_path = output_dir / "feature_config.json"
@@ -618,7 +634,7 @@ def validate_feature_cache(
     rows = read_csv(manifest_path)
     split_rows = read_csv(splits_path)
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    expected_config = feature_configuration(expected_frame_stride, expected_pose_model)
+    expected_config = feature_configuration(expected_frame_stride, expected_pose_model, expected_hand_extraction)
     errors: list[str] = []
     if config != expected_config:
         errors.append(f"feature configuration mismatch: expected {expected_config}, found {config}")

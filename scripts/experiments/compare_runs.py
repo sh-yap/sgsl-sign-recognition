@@ -18,6 +18,13 @@ Fairness checks (the script stops with an error if any fails):
 Runs from different folders may come from different code versions (adding a
 variant edits the training script). That is reported, not blocked: adding a
 variant does not change how existing variants train, which the tests check.
+
+For the hand-extraction experiment, pass ``--allow-feature-difference`` only
+when exactly two run folders are the intended matched V2/V3 comparison. The
+first folder is the feature baseline and the second is the feature target;
+``--targets`` lists the recipes to pair across those folders. This relaxes
+feature identity keys only; model recipes, folds, seeds, labels and runtime
+must still match.
 """
 from __future__ import annotations
 
@@ -38,6 +45,9 @@ PROTOCOL_KEYS = (
     "learning_rate", "label_vocabulary_sha256", "device", "torch", "torch_cuda", "cudnn",
     "cudnn_enabled", "deterministic_algorithms", "cublas_workspace_config",
 )
+FEATURE_DIFFERENCE_KEYS = {
+    "dataset_fingerprint", "derived_manifest_sha256", "loso_splits_sha256", "feature_configuration",
+}
 
 
 def method_name(result: dict) -> str:
@@ -45,7 +55,7 @@ def method_name(result: dict) -> str:
     return result["finetune_variant"] if result["experiment"] == "finetune" else result["experiment"]
 
 
-def load_runs(run_dirs: list[Path]) -> list[dict]:
+def load_runs(run_dirs: list[Path], allow_feature_difference: bool = False) -> list[dict]:
     """Read every finished run (complete.json) from the given folders."""
     runs, seen = [], {}
     for run_dir in run_dirs:
@@ -55,7 +65,8 @@ def load_runs(run_dirs: list[Path]) -> list[dict]:
             result = json.loads(path.read_text(encoding="utf-8"))
             if not result.get("complete"):
                 raise ValueError(f"Unfinished run: {path}")
-            key = (method_name(result), result["view_regime"], int(result["fold"]), int(result["seed"]))
+            job = (method_name(result), result["view_regime"], int(result["fold"]), int(result["seed"]))
+            key = (str(run_dir), *job) if allow_feature_difference else job
             if key in seen:
                 # The same run in two folders is only fine if it is the identical run.
                 if seen[key]["run_fingerprint"] != result["run_fingerprint"]:
@@ -85,12 +96,19 @@ def load_run_model(result: dict, class_names: list[str], device):
     return model.to(device).eval()
 
 
-def check_same_protocol(runs: list[dict]) -> None:
-    """Stop if any run was trained under different settings or software."""
+def check_same_protocol(runs: list[dict], allow_feature_difference: bool = False) -> None:
+    """Stop if runs differ in training/runtime settings.
+
+    V2 versus selected V3 comparisons may explicitly allow the four feature
+    identity keys above.  All model, fold, seed, label, and runtime settings
+    remain mandatory matches; the caller still gets the exact fold/seed pairing
+    check in :func:`compare`.
+    """
     reference = runs[0]["run_configuration"]
     for result in runs[1:]:
         config = result["run_configuration"]
-        different = [key for key in PROTOCOL_KEYS if config.get(key) != reference.get(key)]
+        keys = [key for key in PROTOCOL_KEYS if not (allow_feature_difference and key in FEATURE_DIFFERENCE_KEYS)]
+        different = [key for key in keys if config.get(key) != reference.get(key)]
         if different:
             raise ValueError(f"Not comparable: {result['_path']} differs in {different} from {runs[0]['_path']}")
 
@@ -104,10 +122,11 @@ def code_versions(runs: list[dict]) -> dict[str, list[str]]:
     return {folder: sorted(values) for folder, values in versions.items()}
 
 
-def as_rows(runs: list[dict], method: str, view: str) -> list[dict]:
+def as_rows(runs: list[dict], method: str, view: str, folder: Path | str | None = None) -> list[dict]:
     rows = []
+    expected_folder = str(folder) if folder is not None else None
     for result in runs:
-        if method_name(result) == method and result["view_regime"] == view:
+        if method_name(result) == method and result["view_regime"] == view and (expected_folder is None or result["_folder"] == expected_folder):
             metrics = result["metrics"]
             rows.append({
                 "fold": int(result["fold"]), "seed": int(result["seed"]), "test_signer": result["test_signer"],
@@ -155,6 +174,47 @@ def compare(runs: list[dict], targets: list[str], baselines: list[str], views: l
     return report
 
 
+def compare_feature_sets(
+    runs: list[dict], methods: list[str], views: list[str], baseline_folder: Path, target_folder: Path,
+) -> dict:
+    """Pair identical recipes across two intentionally different feature sets."""
+    report = {
+        "summary": {},
+        "comparisons": [],
+        "code_versions": code_versions(runs),
+        "feature_comparison": {
+            "baseline_folder": str(baseline_folder),
+            "target_folder": str(target_folder),
+        },
+    }
+    for view in views:
+        for method in methods:
+            baseline_rows = as_rows(runs, method, view, baseline_folder)
+            target_rows = as_rows(runs, method, view, target_folder)
+            if not baseline_rows or not target_rows:
+                raise ValueError(
+                    f"Missing matched feature runs for {method} / {view}: "
+                    f"baseline={len(baseline_rows)}, target={len(target_rows)}"
+                )
+            baseline_name = f"{Path(baseline_folder).name}:{method}"
+            target_name = f"{Path(target_folder).name}:{method}"
+            report["summary"][f"{baseline_name} / {view}"] = summarise(baseline_rows)
+            report["summary"][f"{target_name} / {view}"] = summarise(target_rows)
+            baseline_jobs = {(row["fold"], row["seed"], row["test_signer"]) for row in baseline_rows}
+            target_jobs = {(row["fold"], row["seed"], row["test_signer"]) for row in target_rows}
+            if target_jobs != baseline_jobs:
+                raise ValueError(
+                    f"Feature sets for {method} / {view} cover different fold/seed/signer jobs: "
+                    f"only target: {sorted(target_jobs - baseline_jobs)}, "
+                    f"only baseline: {sorted(baseline_jobs - target_jobs)}"
+                )
+            for metric in ("top1", "macro_f1"):
+                result = paired_comparison(target_rows, baseline_rows, view, target_name, baseline_name, metric)
+                if result:
+                    report["comparisons"].append(result)
+    return report
+
+
 def print_report(report: dict) -> None:
     print("\nAccuracy (Top-1)")
     print(f"  {'method / view':34s} {'runs':>4s} {'top1':>7s} {'macro-F1':>9s}   by camera view")
@@ -178,15 +238,21 @@ def print_report(report: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run-dirs", nargs="+", type=Path, required=True, help="Output folders that contain finished runs")
-    parser.add_argument("--targets", nargs="+", required=True, help="Methods to evaluate, e.g. ft2_hand_dropout")
+    parser.add_argument("--targets", nargs="+", required=True, help="Methods to evaluate; in feature-comparison mode, recipes to pair across the two folders")
     parser.add_argument("--baselines", nargs="+", default=["scratch", "ft2_immediate"])
     parser.add_argument("--view-regimes", nargs="+", default=["all_views"], choices=("front", "all_views"))
     parser.add_argument("--save", type=Path, help="Optional JSON file to save the full report")
+    parser.add_argument("--allow-feature-difference", action="store_true", help="Compare identical recipes from exactly two ordered V2/V3 folders while retaining all non-feature checks")
     args = parser.parse_args()
 
-    runs = load_runs(args.run_dirs)
-    check_same_protocol(runs)
-    report = compare(runs, args.targets, args.baselines, args.view_regimes)
+    if args.allow_feature_difference and len(args.run_dirs) != 2:
+        parser.error("--allow-feature-difference requires exactly two --run-dirs: baseline first, target second")
+    runs = load_runs(args.run_dirs, allow_feature_difference=args.allow_feature_difference)
+    check_same_protocol(runs, allow_feature_difference=args.allow_feature_difference)
+    if args.allow_feature_difference:
+        report = compare_feature_sets(runs, args.targets, args.view_regimes, args.run_dirs[0], args.run_dirs[1])
+    else:
+        report = compare(runs, args.targets, args.baselines, args.view_regimes)
     print_report(report)
     if args.save:
         args.save.parent.mkdir(parents=True, exist_ok=True)
