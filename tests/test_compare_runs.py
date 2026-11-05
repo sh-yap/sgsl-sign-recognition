@@ -96,6 +96,35 @@ class CompareRunsTests(unittest.TestCase):
         self.assertEqual(top1["pairs"], 8)
         self.assertAlmostEqual(top1["mean_delta"], 0.06)
 
+    def test_baseline_spread_over_several_folders(self):
+        # V2 runs trained at different times live in different folders.
+        seed42, seeds_7_1337 = Path(self.temporary.name) / "v2_seed42", Path(self.temporary.name) / "v2_more_seeds"
+        target = Path(self.temporary.name) / "v3"
+        for fold in range(1, 9):
+            write_run(seed42, "scratch", fold, 42, 0.50, dataset_fingerprint="v2")
+            write_run(seeds_7_1337, "scratch", fold, 7, 0.50, dataset_fingerprint="v2")
+            for seed in (7, 42):
+                write_run(target, "scratch", fold, seed, 0.60, dataset_fingerprint="v3")
+        runs = load_runs([seed42, seeds_7_1337, target], allow_feature_difference=True)
+        report = compare_feature_sets(runs, ["scratch"], ["all_views"], [seed42, seeds_7_1337], [target], labels=("V2", "V3"))
+        top1 = next(item for item in report["comparisons"] if item["metric"] == "top1")
+        self.assertEqual(top1["pairs"], 8)
+        self.assertAlmostEqual(top1["mean_delta"], 0.10)
+        self.assertIn("V3:scratch / all_views", report["summary"])
+
+    def test_same_job_in_two_baseline_folders_is_refused(self):
+        first, second = Path(self.temporary.name) / "v2_a", Path(self.temporary.name) / "v2_b"
+        target = Path(self.temporary.name) / "v3"
+        for fold in range(1, 9):
+            write_run(first, "scratch", fold, 42, 0.50, dataset_fingerprint="v2")
+            write_run(second, "scratch", fold, 42, 0.52, dataset_fingerprint="v2")  # counted twice
+            write_run(target, "scratch", fold, 42, 0.60, dataset_fingerprint="v3")
+        runs = load_runs([first, second, target], allow_feature_difference=True)
+        with self.assertRaises(ValueError):
+            compare_feature_sets(runs, ["scratch"], ["all_views"], [first, second], [target])
+        with self.assertRaises(ValueError):  # a folder cannot be on both sides
+            compare_feature_sets(runs, ["scratch"], ["all_views"], [first, target], [target])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
