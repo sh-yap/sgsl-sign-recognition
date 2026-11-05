@@ -18,3 +18,5 @@ Source folders (local, not in Git):
 - `outputs/team_experiments/rotation_quick`: seed 42 for scratch, ft2_immediate and ft2_rotation_aug
 - `outputs/team_experiments/hand_dropout_quick`: seed 42 for ft2_hand_dropout
 - `outputs/team_experiments/hand_dropout_seeds`: seeds 7 and 1337 for scratch, ft2_immediate and ft2_hand_dropout
+
+V3 hand-extraction results: `reports/sgsl_v3_hand_extraction/`.

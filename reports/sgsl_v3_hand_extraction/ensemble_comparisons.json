@@ -1,0 +1,152 @@
+{
+  "comparisons": [
+    {
+      "view_regime": "all_views",
+      "target": "scratch (seed ensemble)",
+      "baseline": "scratch",
+      "metric": "top1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": 0.038580246913580266,
+      "std_delta": 0.019397847361074902,
+      "bootstrap_ci95": [
+        0.02430555555555554,
+        0.05054012345679011
+      ],
+      "signer_deltas": {
+        "signer_01": 0.058641975308642014,
+        "signer_02": 0.0493827160493826,
+        "signer_03": 0.02777777777777779,
+        "signer_04": 0.058641975308642014,
+        "signer_05": 0.0277777777777779,
+        "signer_06": 0.049382716049382824,
+        "signer_07": -0.0030864197530864335,
+        "signer_08": 0.04012345679012341
+      }
+    },
+    {
+      "view_regime": "all_views",
+      "target": "ft2_hand_dropout (seed ensemble)",
+      "baseline": "ft2_hand_dropout",
+      "metric": "top1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": 0.04128086419753084,
+      "std_delta": 0.011746402274412295,
+      "bootstrap_ci95": [
+        0.03317901234567902,
+        0.04938271604938273
+      ],
+      "signer_deltas": {
+        "signer_01": 0.03703703703703698,
+        "signer_02": 0.04629629629629628,
+        "signer_03": 0.06172839506172845,
+        "signer_04": 0.021604938271605034,
+        "signer_05": 0.030864197530864113,
+        "signer_06": 0.05246913580246915,
+        "signer_07": 0.043209876543209735,
+        "signer_08": 0.03703703703703698
+      }
+    },
+    {
+      "view_regime": "all_views",
+      "target": "scratch+ft2_hand_dropout (3 seeds)",
+      "baseline": "scratch",
+      "metric": "top1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": 0.07214506172839508,
+      "std_delta": 0.022038069061493405,
+      "bootstrap_ci95": [
+        0.05671296296296298,
+        0.08719135802469137
+      ],
+      "signer_deltas": {
+        "signer_01": 0.04938271604938271,
+        "signer_02": 0.08641975308641969,
+        "signer_03": 0.09259259259259256,
+        "signer_04": 0.0956790123456791,
+        "signer_05": 0.03703703703703709,
+        "signer_06": 0.0956790123456791,
+        "signer_07": 0.05246913580246915,
+        "signer_08": 0.0679012345679012
+      }
+    },
+    {
+      "view_regime": "all_views",
+      "target": "scratch+ft2_hand_dropout (3 seeds)",
+      "baseline": "ft2_hand_dropout",
+      "metric": "top1",
+      "unit": "held_out_signer",
+      "pairs": 8,
+      "mean_delta": 0.0505401234567901,
+      "std_delta": 0.018385420613339247,
+      "bootstrap_ci95": [
+        0.03780864197530864,
+        0.06327160493827157
+      ],
+      "signer_deltas": {
+        "signer_01": 0.06481481481481477,
+        "signer_02": 0.07407407407407407,
+        "signer_03": 0.03395061728395066,
+        "signer_04": 0.021604938271605034,
+        "signer_05": 0.0493827160493826,
+        "signer_06": 0.05246913580246915,
+        "signer_07": 0.033950617283950546,
+        "signer_08": 0.07407407407407396
+      }
+    }
+  ],
+  "summary": [
+    {
+      "method": "scratch",
+      "folds": 8,
+      "top1": 0.6975308641975309,
+      "top3": 0.8804012345679012,
+      "macro_f1": 0.6813669168133454,
+      "top1_front": 0.806712962962963,
+      "top1_left": 0.6412037037037036,
+      "top1_right": 0.6446759259259259
+    },
+    {
+      "method": "scratch (seed ensemble)",
+      "folds": 8,
+      "top1": 0.7361111111111112,
+      "top3": 0.9050925925925926,
+      "macro_f1": 0.7204370232941661,
+      "top1_front": 0.8472222222222223,
+      "top1_left": 0.6875,
+      "top1_right": 0.6736111111111112
+    },
+    {
+      "method": "ft2_hand_dropout",
+      "folds": 8,
+      "top1": 0.7191358024691359,
+      "top3": 0.8854166666666666,
+      "macro_f1": 0.7114670619607595,
+      "top1_front": 0.8703703703703705,
+      "top1_left": 0.6307870370370371,
+      "top1_right": 0.65625
+    },
+    {
+      "method": "ft2_hand_dropout (seed ensemble)",
+      "folds": 8,
+      "top1": 0.7604166666666667,
+      "top3": 0.9085648148148149,
+      "macro_f1": 0.7565643681715111,
+      "top1_front": 0.8958333333333333,
+      "top1_left": 0.6840277777777778,
+      "top1_right": 0.7013888888888888
+    },
+    {
+      "method": "scratch+ft2_hand_dropout (3 seeds)",
+      "folds": 8,
+      "top1": 0.7696759259259259,
+      "top3": 0.9236111111111112,
+      "macro_f1": 0.7609369796869797,
+      "top1_front": 0.8854166666666666,
+      "top1_left": 0.7083333333333334,
+      "top1_right": 0.7152777777777778
+    }
+  ]
+}
