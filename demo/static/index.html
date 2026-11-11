@@ -3,51 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A live webcam demonstration of the 35-class WLASL-to-SgSL recognition baseline.">
-  <title>SgSL · Baseline studio</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1726'/%3E%3Cpath d='M8 21V11h5v10m6 0V11h5v10' fill='none' stroke='%2369f0c0' stroke-width='3'/%3E%3C/svg%3E">
+  <meta name="description" content="Practise isolated signs and explore SgSL and ASL recognition in a local research demo.">
+  <title>Sign studio · SgSL &amp; ASL</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2369f0c0'/%3E%3Cpath d='M22 9H14a4 4 0 000 8h4a4 4 0 010 8H10' fill='none' stroke='%230d1726' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
   <script type="module" src="/static/app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#studio">Skip to recognition</a>
   <div class="shell">
-    <header>
-      <a class="brand" href="/" aria-label="SgSL Baseline studio home"><span class="brand-mark">S</span><span>SgSL <span class="brand-light">/ Baseline studio</span></span></a>
-      <span class="badge">RESEARCH DEMO</span>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Sign studio home"><span class="brand-mark" aria-hidden="true">s.</span><span>sign<span class="brand-light">studio</span></span></a>
+      <nav aria-label="Main navigation"><a href="#studio" aria-current="page">Studio</a><a href="#vocabulary">Vocabulary</a><a href="#model-info">About the models</a></nav>
+      <span class="badge research-badge"><span class="dot" aria-hidden="true"></span> RESEARCH DEMO</span>
     </header>
     <main>
-      <div class="intro"><div><p class="eyebrow">SINGAPORE SIGN LANGUAGE</p><h1>See your sign in motion.</h1><p class="muted">Face and hand tracking, with predictions from our 35-sign baseline.</p></div><div class="model-status" id="model-status" role="status">Loading baseline…</div></div>
-      <div class="workspace">
-        <section class="camera-panel" aria-label="Camera and tracking">
-          <div class="panel-heading"><h2>Live camera</h2><span id="camera-status">Camera off</span></div>
-          <div class="camera-controls"><button class="primary" id="start" disabled>Start camera</button><button id="capture" disabled>Capture one sign</button><button class="quiet" id="stop" disabled>Stop camera</button></div>
-          <div class="viewport" id="viewport">
-            <video id="video" autoplay muted playsinline aria-label="Webcam preview"></video>
-            <canvas id="overlay" aria-label="Live face, body and hand landmarks"></canvas>
-            <div class="camera-empty" id="camera-empty"><span class="viewfinder" aria-hidden="true">＋</span><h3>Your signing space</h3><p>Keep your face, shoulders and hands in view.<br>Use good lighting and a clear background.</p></div>
-            <div class="capture-banner" id="capture-banner" hidden></div>
-            <div class="viewport-bottom"><span id="fps">— fps</span><span>Preview mirrored · model input unmirrored</span></div>
-          </div>
-          <div class="tracking" aria-label="Detected landmarks"><span id="track-face">Face <b>—</b></span><span id="track-left">Left hand <b>—</b></span><span id="track-right">Right hand <b>—</b></span><span id="track-body">Shoulders <b>—</b></span></div>
-          <div class="options"><label><input id="live" type="checkbox" checked> Live predictions</label><label><input id="show-face" type="checkbox" checked> Face mesh</label><label><input id="show-hands" type="checkbox" checked> Hands &amp; body</label></div>
-          <p class="camera-note">Video stays in your browser. Only body and hand coordinates go to the local model. Nothing is recorded or saved.</p>
-        </section>
-        <aside class="prediction-panel" aria-label="Sign predictions">
-          <div class="panel-heading"><h2>Recognition</h2><span class="badge subtle">35 SIGNS</span></div>
-          <div class="prediction-body">
-            <p class="eyebrow">TOP MATCH</p><div id="prediction" aria-live="polite"><h3 id="top-label">Ready when you are</h3><p id="prediction-note">Start the camera and perform one sign at a time.</p></div>
-            <div class="buffer-label"><span id="buffer-label">Waiting for camera</span><span id="buffer-value">0 / 3 s</span></div><progress id="buffer" max="3" value="0" aria-label="Sign window collected"></progress>
-            <div id="scores" class="scores" aria-label="Top three model scores"></div>
-            <p class="inference-info" id="inference-info">Predictions use the most recent 3 seconds.</p>
-            <div class="how-to"><h3>One complete sign.</h3><p>Sign naturally, then pause. For a clear start and end, turn off live predictions and choose <strong>Capture one sign</strong>.</p></div>
-          </div>
-          <div class="baseline-note"><strong>An ASL-trained baseline, exploring SgSL.</strong><p>Scored <span id="sgsl-accuracy">48.6%</span> on 35 saved SgSL examples. Live webcam accuracy has not been measured. Scores rank these 35 signs; they are not a guarantee of correctness.</p></div>
-        </aside>
+      <div class="intro">
+        <div><p class="eyebrow">TWO LANGUAGES. ONE SPACE TO EXPLORE.</p><h1>Your signs, in motion<span>.</span></h1><p class="muted">Practise one gesture at a time. See what the models recognise.</p></div>
+        <div class="intro-aside"><strong>35</strong><span>shared meanings<br>SgSL &amp; ASL</span></div>
       </div>
-      <p class="notice" id="notice" role="status" hidden></p>
-      <section class="vocabulary" aria-labelledby="vocabulary-heading"><div class="vocabulary-heading"><h2 id="vocabulary-heading">The 35 signs</h2><span>Try any of these meanings</span></div><div id="signs" class="signs"></div><p class="muted">Help means the verb; year means a calendar year. Face mesh is displayed for tracking only—the classifier uses body and hand landmarks.</p></section>
+      <section id="studio" class="studio" aria-label="Sign recognition studio">
+        <div class="mode-controls">
+          <label for="language"><span class="control-label">01 <span>Choose a model</span></span><select id="language"><option value="sgsl">SgSL · Singapore Sign Language</option><option value="asl">ASL · American Sign Language</option><option value="compare">Compare both · same gesture</option></select></label>
+          <label for="capture-mode"><span class="control-label">02 <span>Recognition mode</span></span><select id="capture-mode"><option value="live">Live · automatic capture</option><option value="manual">Manual · capture one sign</option></select></label>
+          <div class="model-readiness"><div class="model-status" id="model-status" role="status">Loading models…</div><p id="mode-help">Sign, pause, then wait for your result.</p></div>
+        </div>
+        <div class="practice-bar"><span class="practice-symbol" aria-hidden="true">◎</span><span><span class="muted">Practice target</span> <strong id="practice-target" role="status">Free practice</strong></span><button id="clear-target" class="text-button" hidden>Clear target</button><a href="#vocabulary">Choose a sign <span aria-hidden="true">↗</span></a></div>
+        <p class="notice" id="notice" role="status" hidden></p>
+        <div class="workspace" id="workspace">
+          <section class="camera-panel" aria-label="Camera and tracking">
+            <div class="panel-heading"><h2><span class="camera-icon" aria-hidden="true"></span> Your signing space</h2><span id="camera-status">Camera off</span></div>
+            <div class="camera-controls"><button class="primary" id="start" disabled>Start camera</button><button class="primary" id="capture" disabled>Capture one sign</button><button class="quiet" id="cancel" disabled>Pause live</button><button class="quiet" id="stop" disabled>Stop camera</button></div>
+            <div class="viewport" id="viewport">
+              <video id="video" hidden autoplay muted playsinline aria-label="Webcam preview"></video>
+              <canvas id="overlay" aria-label="Preview face, body and hand landmarks"></canvas>
+              <div class="camera-empty" id="camera-empty">
+                <svg class="signing-guide" viewBox="0 0 240 184" fill="none" aria-hidden="true"><path class="guide-corners" d="M16 48V18h30m148 0h30v30M16 136v30h30m148 0h30v-30"/><circle cx="120" cy="56" r="23"/><path d="M100 91c-24 1-34 14-34 35v27m74-62c24 1 34 14 34 35v27M100 91c2 19 38 19 40 0M84 153v-33m72 33v-33M66 137l-25-25V87m133 50 25-25V87"/><path d="M31 88V71m7 17V63m7 25V65m7 26V75m147 13V63m-7 25V71m14 17V65m7 26V75"/><circle class="guide-point" cx="84" cy="109" r="3"/><circle class="guide-point" cx="156" cy="109" r="3"/><circle class="guide-point" cx="41" cy="101" r="3"/><circle class="guide-point" cx="199" cy="101" r="3"/><path class="guide-line" d="m41 101 43 8h72l43-8"/></svg>
+                <h3>A little space. A clear view.</h3><p>Keep your shoulders and both hands in frame.<br>Start your camera when you’re ready.</p>
+              </div>
+              <div class="capture-banner" id="capture-banner" hidden></div>
+              <div class="viewport-bottom"><span id="fps">— fps</span><span>Mirrored preview · no audio</span></div>
+            </div>
+            <div class="capture-feedback"><div class="buffer-label"><span id="buffer-label" role="status">Waiting for camera</span><span id="buffer-value">0 / 4.8 s</span></div><progress id="buffer" max="4.8" value="0" aria-label="Sign window collected"></progress></div>
+            <div class="tracking" aria-label="Live tracking status"><span id="track-face">Face <b>—</b></span><span id="track-left">Left hand <b>—</b></span><span id="track-right">Right hand <b>—</b></span><span id="track-body">Shoulders <b>—</b></span></div>
+            <div class="options"><span class="preview-label">Show landmarks</span><label><input id="show-face" type="checkbox"> Face</label><label><input id="show-hands" type="checkbox" checked> Hands &amp; body</label></div>
+          </section>
+          <aside class="prediction-panel" aria-label="Sign predictions">
+            <div class="panel-heading"><h2>Recognition</h2><span class="session-state" id="session-state" role="status">Camera off</span></div>
+            <div class="prediction-body">
+              <div class="results-grid">
+                <section class="result-card" id="primary-result" aria-label="Selected model result" data-state="empty">
+                  <div class="result-heading"><p class="eyebrow" id="result-language">SgSL MODEL</p><span class="result-tag" id="result-tag">Waiting</span></div>
+                  <div id="prediction" aria-live="polite"><h3 id="top-label">Ready when you are</h3><p id="prediction-note">Start the camera and perform one sign at a time.</p></div>
+                  <div id="scores" class="scores" aria-label="Top three model scores"></div>
+                </section>
+                <section class="result-card" id="comparison-result" aria-label="ASL comparison result" data-state="empty" hidden>
+                  <div class="result-heading"><p class="eyebrow">ASL MODEL</p><span class="result-tag" id="asl-result-tag">Waiting</span></div>
+                  <div aria-live="polite"><h3 id="asl-top-label">Ready when you are</h3><p id="asl-prediction-note">The same gesture, evaluated by the ASL baseline.</p></div>
+                  <div id="asl-scores" class="scores" aria-label="Top three ASL model scores"></div>
+                </section>
+              </div>
+              <p class="comparison-note" id="comparison-note" hidden>Same gesture, two models. Their scores aren’t directly comparable. Shared meanings may have different signs in ASL and SgSL.</p>
+              <p class="inference-info" id="inference-info">Your top three matches will appear here.</p>
+              <p class="score-note">Model scores rank possible matches; they aren’t a measure of signing correctness.</p>
+            </div>
+            <div class="how-to"><h3>Find your rhythm.</h3><ol class="steps"><li id="step-prepare"><span>1</span>Get ready</li><li id="step-sign"><span>2</span>Make a sign</li><li id="step-result"><span>3</span>Pause &amp; see</li></ol><p id="capture-help">Hold still until Ready appears. Perform one short sign, then pause for the result. Wait for Ready before signing again.</p><p class="experimental-note">Live gesture detection is experimental. Try Manual mode if it misses your sign.</p></div>
+          </aside>
+        </div>
+        <p class="camera-note"><span class="privacy-mark" aria-hidden="true">◇</span><span><strong>Processed locally. Never saved.</strong> Each captured gesture goes to this local server: video for SgSL, landmarks for ASL, or both in Compare. Captures stay in memory and are discarded. Live mode sends gestures automatically. No audio.</span></p>
+      </section>
+      <div class="explore-grid">
+        <section class="vocabulary" id="vocabulary" aria-labelledby="vocabulary-heading">
+          <div class="section-heading"><div><p class="eyebrow">PICK YOUR NEXT SIGN</p><h2 id="vocabulary-heading">The vocabulary</h2></div><span class="count-badge" id="vocabulary-count">35 meanings</span></div>
+          <label class="search-box" for="sign-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="sign-search" type="search" placeholder="Find a sign…" autocomplete="off"><span class="sr-only">Search vocabulary</span></label>
+          <div id="signs" class="signs"></div><p class="no-signs" id="no-signs" hidden>No matching signs. Try another word.</p>
+          <p class="section-note">Choose a word to set a practice target. It won’t change the model’s prediction. These are shared meanings, not identical signs in both languages.</p>
+        </section>
+        <section class="history-panel" aria-labelledby="history-heading">
+          <div class="section-heading"><div><p class="eyebrow">THIS SESSION</p><h2 id="history-heading">Recent results</h2></div><button id="clear-history" class="text-button" disabled>Clear</button></div>
+          <div class="history-empty" id="history-empty"><span aria-hidden="true">↳</span><h3>Your practice starts here.</h3><p>Completed predictions appear here.<br>Only the latest six are kept, until you reload.</p></div>
+          <ol id="history-list" class="history-list" aria-label="Recent recognition results"></ol>
+        </section>
+      </div>
+      <details class="model-info" id="model-info"><summary><span><span class="detail-symbol" aria-hidden="true">i</span> About the models &amp; evaluation</span><span class="details-action">View details <span aria-hidden="true">＋</span></span></summary><div class="model-info-body"><div><p class="eyebrow">CURRENTLY LOADED</p><h3 id="model-heading">SgSL fine-tuned model</h3><p id="model-detail">Loading checkpoint…</p><p id="evaluation-note">Loading evaluation information…</p></div><div><p class="eyebrow">HOW TO READ THIS DEMO</p><p id="pipeline-note">Checking the configured SgSL pipeline…</p><p>ASL uses browser Holistic landmarks; SgSL extracts its configured landmarks from the clip. This is an exploratory comparison, not a controlled accuracy benchmark or sentence translator. The practice target is only a reminder. The research OOD thresholds are not enabled in this demo; low-score hints are not calibrated rejection.</p><p>Face mesh is a preview aid. Neither model uses face landmarks. Help means the verb; year means a calendar year.</p></div></div></details>
     </main>
-    <footer><span>WLASL → SgSL · Module feasibility baseline</span><span>Isolated signs · experimental live recognition</span></footer>
+    <footer><a class="brand footer-brand" href="#studio">sign<span class="brand-light">studio</span></a><span>SgSL + ASL · Isolated sign recognition</span><span>A computer vision research project</span></footer>
   </div>
 </body>
 </html>
