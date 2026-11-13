@@ -130,6 +130,32 @@ class V3Predictor:
             model = PoseGRU(651, 35)
             model.load_state_dict(archive['state'], strict=True)
             self.models.append(model.eval()); self.runs.append(run); self.digests.append(digest)
+        self.evaluation = None
+        if os.environ.get('SGSL_EVALUATION_REPORT'):
+            report = json.loads(Path(os.environ['SGSL_EVALUATION_REPORT']).expanduser().read_text(encoding='utf-8-sig'))
+            self.evaluation = self.validate_evaluation(report)
+
+    def validate_evaluation(self, report):
+        """Attach measured ensemble metrics only to the exact evaluated weights."""
+        first = self.runs[0]
+        if (report.get('valid') is not True or report.get('pipeline') != 'v3'
+                or any(report.get(k) != first.get(k) for k in ('dataset_fingerprint', 'fold', 'test_signer', 'validation_signer'))
+                or sorted(m.get('checkpoint_sha256', '') for m in report.get('members', [])) != sorted(self.digests)
+                or report.get('ensemble_method') != 'mean_probabilities'):
+            raise ValueError('V3 evaluation report does not match the loaded ensemble weights, fold or dataset.')
+        metrics = report.get('ensemble_metrics', {})
+        total, correct = metrics.get('total'), metrics.get('correct')
+        top1 = metrics.get('top1')
+        if (not isinstance(total, int) or total < 1 or total != first['metrics']['total']
+                or total != report.get('held_out_clips') or not isinstance(correct, int) or not 0 <= correct <= total
+                or not isinstance(top1, (int, float)) or not np.isfinite(top1)
+                or abs(top1 - correct / total) > 1e-10):
+            raise ValueError('V3 evaluation report has invalid held-out metrics.')
+        confusion = np.asarray(metrics.get('confusion_matrix', []))
+        if (confusion.shape != (35, 35) or confusion.dtype.kind not in 'iu'
+                or (confusion < 0).any() or int(confusion.sum()) != total or int(np.trace(confusion)) != correct):
+            raise ValueError('V3 evaluation confusion matrix disagrees with its metrics.')
+        return metrics
 
     def metadata(self):
         first = self.runs[0]
@@ -141,7 +167,8 @@ class V3Predictor:
                 'model_count': len(members), 'members': members, 'view_regime': first['view_regime'],
                 'fold': first['fold'], 'seed': first['seed'] if len(members) == 1 else None,
                 'seeds': [m['seed'] for m in members], 'dataset_fingerprint': V3_DATASET_FINGERPRINT,
-                'test_top1': first['metrics']['top1'] if len(members) == 1 else None,
+                'test_top1': self.evaluation['top1'] if self.evaluation else first['metrics']['top1'] if len(members) == 1 else None,
+                'evaluation_source': 'local_held_out_landmarks' if self.evaluation else 'individual_run_metadata' if len(members) == 1 else None,
                 'test_clips': first['metrics']['total'],
                 'evaluation_scope': 'One held-out signer; ensemble accuracy is not inferred from member scores. Webcam accuracy is unmeasured.',
                 'feature_version': V3_API_VERSION, 'training_feature_version': V3_FEATURE_CONFIG['feature_version'],

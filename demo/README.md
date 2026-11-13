@@ -1,9 +1,9 @@
-# Sign studio: live SgSL and ASL comparison
+# AAI3001 · Group 7: Sign Language Studio
 
-A local research demo for 35 shared meanings, with **SgSL**, **ASL**, and
-**Compare both** options. SgSL defaults to the V3 configuration-D capture pipeline and requires V3-trained weights;
-ASL uses the original WLASL-trained three-seed baseline ensemble. Live mode
-automatically captures isolated gestures; manual three-second capture remains available.
+A local research demo centred on Singapore Sign Language. **Explore SgSL** is the
+default; **Other sign languages** offers a dropdown containing ASL for now.
+Both use the same continuously running live studio. The 35 shared meanings come
+from the project's SgSL and ASL datasets. Manual capture remains a separate option.
 
 ## Start
 
@@ -28,7 +28,7 @@ The server needs local private model artifacts, not the entire video dataset:
 - `best.pt` **and its adjacent `complete.json`**, by default from
   `outputs/team_experiments/hand_extraction_v3_selected/ft2_hand_dropout/all_views/fold_01/seed_42/`.
   These trained files are private and are **not supplied by the Git push**.
-  Until they are provided, SgSL/Compare recognition shows unavailable; ASL can still
+  Until they are provided, SgSL recognition shows unavailable; the ASL take can still
   be selected. **Start camera remains available** for live preview and landmarks.
 - `pose_landmarker_full.task` and `hand_landmarker.task`, by default from
   `dataset/features/sgsl_adaptation_v2_stride1_posefull/models/`.
@@ -63,6 +63,14 @@ For example, with privately shared run folders:
 SGSL_CHECKPOINTS='["/private/seed_7/best.pt","/private/seed_42/best.pt","/private/seed_1337/best.pt"]' .venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
 ```
 
+An optional `SGSL_EVALUATION_REPORT` can attach a locally measured held-out
+ensemble score to the UI. This JSON report must identify the exact checkpoint
+SHA-256 values, dataset fingerprint, fold and held-out/validation signers, use
+`ensemble_method: "mean_probabilities"`, and include the measured confusion matrix,
+correct/total counts and Top-1. The loader rejects reports for different weights
+or inconsistent counts. This score remains a held-out landmark result; webcam
+accuracy is not implied. Without a report, no ensemble accuracy is invented.
+
 Get the matching `test_predictions.csv` files and the V3/V2 landmark bundles for
 verification, although they are not required just to start inference. No raw videos
 are needed to verify cached predictions. Do not edit metadata or relabel V2 weights
@@ -70,108 +78,112 @@ to bypass a contract mismatch. An explicit `SGSL_PIPELINE=v2` is retained solely
 for historical demos/regression tests; V3 is the default and never falls back.
 
 
-## Studio interface
+## Studio identity and local assets
 
-The camera works independently of model readiness. If the selected weights are
-missing (or model metadata cannot load), Start camera enables **Preview only**:
-live video and landmark overlays, with no recordings or prediction requests.
-Manual capture stays disabled. Switching to an available model enables recognition
-without reopening the camera; switching to an unavailable model cancels pending
-recognition and keeps the camera preview running. Stop camera releases it.
+The interface identifies the project as **AAI3001 · Computer Vision · Group 7**,
+with the SIT logo in the header and footer. The presentation uses SIT-red accents,
+a charcoal landmark illustration and a locally served Manrope font. The hero
+illustration is decorative, not a reference sign or active camera feed. Asset
+sources and font licensing are in `demo/static/assets/README.md`.
 
-- Capture progress is directly below the camera; the recognition status and three
-  steps show when to get ready, sign, and wait for processing.
-- Search **The vocabulary** and select a word to set a practice target. This is
-  only a reminder: it never enters a model request and never grades your signing.
-- **Recent results** holds the latest six completed predictions, labelled by model
-  and the target at capture time. It lives only in browser memory. Clear removes
-  the history; reloading removes both history and the selected target. Camera and
-  model changes retain the history, with each result's original model label.
-- SgSL and ASL results have separate colours and explicit uncertain-match labels.
-  The 40% hint remains an unvalidated heuristic, not an OOD rejection threshold.
-- **About the models & evaluation** expands to show the loaded checkpoint's metrics
-  and identify the actual pipeline. Missing V3 artifacts show setup instructions;
-  the aggregate research metrics are never displayed as live webcam accuracy.
-- Face overlay starts off; hands/body overlay starts on. Overlays can be toggled
-  without affecting recognition. Desktop and mobile layouts share the same controls.
+## Studio interface and language selection
 
-## Live recognition and comparison
+The studio uses a desktop controls column with three groups: Language,
+Recognition mode and optional Practice word. Narrow screens move these controls
+above the recognition workspace. Model readiness sits beside the active language,
+and recent accepted recognitions appear directly below the camera/results. The
+studio expands beyond the introduction’s reading width, prioritising a large camera
+preview with a compact results column. Signing tips expand inside the results card.
 
-1. Select **SgSL**, **ASL**, or **Compare both · same gesture**.
-2. Leave Recognition on **Live · automatic capture**, start the camera and allow access.
-3. Keep shoulders visible and hold still until **Ready · perform one sign** appears.
-4. Perform one short gesture, then pause. The system captures it automatically and
-   shows the top three matches after the gesture finishes and processing completes.
-5. Wait for Ready before the next sign. **Pause live** cancels and switches to manual;
-   **Stop camera** releases the camera. Changing model or mode clears old results
-   and invalidates pending responses. Hiding the tab stops the camera.
 
-Compare mode evaluates the **same time window** through both pipelines and displays
-separate results. It does not identify which language you are signing or translate
-between ASL and SgSL. Shared labels represent meanings, not identical gestures.
-The models' scores are uncalibrated and cannot be compared as confidence in which
-model is right. Different saved test sets also prevent ranking their accuracy:
-SgSL displays its loaded run's saved held-out score (or no ensemble score when
-not separately verified); the ASL ensemble's saved result is 80% on 35 WLASL
-clips. Neither number is webcam accuracy.
+- **Explore SgSL** selects the SgSL recogniser and keeps the Singapore project focus.
+- **Other sign languages** opens one language dropdown: American Sign Language
+  (ASL). There is no paired-take or comparison workflow.
+- Switching languages keeps the camera on, closes the old recognition stream and
+  opens a new one for the selected model. Late messages from the old stream are ignored.
+- The camera preview works even if the selected model is missing or metadata
+  cannot load. In preview-only mode, no recognition frames are sent.
+- Search the vocabulary and choose a meaning as a reminder. It never enters an
+  inference request or biases the model. Changing it does not restart live mode.
+- The notebook keeps the last six accepted predictions in browser memory. Unknown
+  and stabilizing results are never added. An unchanged live label is deduplicated
+  until it changes or recognition is rejected / hands leave the frame.
+- Clear history removes notebook entries without stopping the live camera.
+- Research notes identify the loaded weights and their actual saved/verified
+  held-out score. Offline dataset metrics do not measure continuous live accuracy.
 
-### Gesture boundaries
+## Continuous live recognition
 
-`demo/static/motion.js` measures hand landmark motion relative to the shoulders.
-It requires 700 ms of quiet tracking before arming, at least 160 ms above the
-start threshold (0.25 shoulder-widths/second), then ends a gesture after a 700 ms
-pause below the continuation threshold (0.12), with at least 1.4 seconds after
-onset. Changing hand visibility alone does not trigger movement.
+1. Select SgSL, or choose ASL under Other sign languages.
+2. Leave Recognition mode on **Live · always on** and start the camera.
+3. Keep your shoulders and hands visible, and sign. Recognition updates continuously
+   from recent movement; only accepted words and their top-three scores are shown. There is no countdown, recording
+   button, gesture-ending pause requirement or gesture-duration limit.
+4. **Pause live** pauses recognition while leaving the camera preview on.
+   **Resume live** reconnects it. **Stop camera** closes both camera and stream.
+5. Hiding or leaving the tab stops the camera as before. Reopen it when you return.
 
-The browser rotates independent idle recordings about once per second and discards
-them locally. On movement it keeps the current recording, including up to roughly
-one second of pre-roll, and submits only after the ending pause. Rotation introduces
-a short gap between recordings, so boundary timing is approximate. A capture that
-reaches 4.8 seconds without finishing is discarded, rather than classifying a
-truncated sign. Only one inference is active at a time; signs made while processing
-are not queued. After each result the quiet period is required again, preventing
-repeated classification of a held pose. Tracking failure pauses automatic capture.
+Live mode never constructs a MediaRecorder. It uses a WebSocket with one acknowledged
+frame at a time, so slow processing does not queue stale camera frames:
 
-These are **untuned heuristics**, not learned gesture boundaries or an unknown-sign
-model. They can mistake unrelated hand movement for signing and can miss very slow,
-short or static signs. Manual capture is the fallback. Live recognition means
-predictions after each gesture, not per-frame labels or continuous sentence translation.
+```text
+SgSL: webcam → unmirrored JPEG frame (at most width 640) → local /api/live
+       → V2 reference pose/hands IMAGE at width 320
+       → V3 VIDEO hands at width 640, tracked continuously for this connection
+       → recent selected + reference landmark histories
+       → original V3 reference-derived trimming / 64-frame preprocessing / ensemble
+ASL:  browser Holistic → raw 75×4 body/hand landmark frame → local /api/live
+       → recent landmark history → original ASL preprocessing / 3-seed ensemble
+```
+
+The server retains approximately three seconds of landmarks, with at least 16
+samples for the classifier and a strict maximum of 180. It evaluates at most once
+every 500 ms of input time; actual cadence also depends on frame extraction and
+computer speed. Recent frames roll out as new ones arrive. There is no maximum
+session duration. Three consecutive frames without adequate shoulder/hand tracking
+clear stale context and display a waiting-for-hands state instead of a class label.
+
+The client waits for an acknowledgement before sending another frame. Stop, pause,
+mode changes and language changes close the connection; the server releases its
+VIDEO tracker and landmark history. SgSL live inference works even if the optional
+browser overlay fails. ASL needs browser Holistic because that is its model input.
+WebSocket/frame errors leave the preview on and offer Resume live to reconnect.
+
+**Streaming is a runtime adaptation:** V3 training/manual capture reset VIDEO hand
+tracking for every isolated clip. Continuous live mode keeps that tracking state
+across frames, and classifies rolling history rather than a complete isolated clip.
+Assets, thresholds, sizes, packing and feature preprocessing remain the V3 contract,
+but the saved clip accuracy does not validate this streaming profile. It still has
+35 closed-set meanings, no trained background/unknown class, and does not translate
+sentences. Empty-frame tracking gates and score hints are heuristics.
 
 ## Manual capture one sign
 
-1. Select **Manual · capture one sign** and start the camera. Keep shoulders and hands visible.
-2. Choose **Capture one sign**. Wait for the two-second countdown.
-3. Perform one complete gesture during the three-second capture window.
-4. Wait for the top three predictions, then capture again if needed.
-5. **Cancel capture** cancels the countdown, recording or pending result. **Stop camera**
-   also releases the camera. Hiding or leaving the tab stops it automatically.
+Select **Manual · capture one sign** to use a separate 2-second countdown and
+3-second capture. This retains the original per-clip extraction and bounded HTTP
+inference path. Cancel capture invalidates pending results without closing the
+camera. The manual progress bar is hidden entirely in live mode.
 
-The preview is mirrored; the captured camera stream and classifier input are not.
-Browser Holistic tracking provides the overlays, automatic gesture boundaries, and
-ASL landmarks. It is **not** the input to the SgSL classifier, which re-extracts V2
-reference and V3 landmarks from the video. Live mode and ASL need the tracker; manual SgSL capture
-works if tracking assets fail to load. Internet access is needed to download the
-pinned Holistic assets from jsDelivr; model inference and both extraction passes are local.
+The preview is mirrored; all classifier inputs remain unmirrored. Face mesh is a
+preview aid and never enters either recogniser. Browser overlays use pinned Holistic
+assets from jsDelivr; trained models and Python extraction assets are local.
 
-## Video handling
+## Image and landmark handling
 
-For SgSL (including Compare mode), **the browser sends a short video without audio
-to the local Python server**, which decodes it and extracts landmarks in memory.
-ASL-only mode sends body/hand landmarks, not video; its temporary browser recording
-is discarded. Live mode sends each detected gesture automatically; idle buffers
-are discarded without an inference request. The application
-does not write captures, images or extracted landmarks to disk or log their contents.
-The original video bytes are discarded after processing. No dataset files or
-checkpoints are served as static assets. Face landmarks are preview-only.
+Live SgSL sends individual JPEG camera frames, not video recordings. Live ASL sends
+body/hand landmarks. The server keeps only a bounded recent landmark history in
+memory and clears it when the stream closes. Images are discarded after extraction.
+Manual SgSL sends a bounded WebM/MP4 clip; manual ASL sends the collected Holistic
+landmarks. Captures, images and landmarks are never written to disk or logged.
+No audio is captured. No private dataset or model folders are served as static assets.
 
-Bind the server to `127.0.0.1` for local use. This is not a hardened hosted service.
-If hosted elsewhere, the captured video would go to that host; the local-only UI
-wording and deployment safeguards must be updated before such a deployment.
-Cancellation ignores late results; already-started server extraction may finish
-before its memory is released. Captures are limited to 12 MB, 180 decoded frames,
-six seconds, 1080p resolution and one active capture per server worker.
+Bind to 127.0.0.1 for this local demo. If deployed remotely, camera data would go to
+that host and the local-only wording and deployment safeguards must be updated.
+Manual capture limits remain 12 MB, 180 frames, six seconds and 1080p. Live frames
+have a 2 MB encoded limit and 32–1280 pixels per side; ASL frame JSON is limited
+to 32 KB. Slow inference is handled by backpressure, rather than a recording timeout.
 
-## Matching the V3 training pipeline
+## Matching the V3 manual-capture training pipeline
 
 ```text
 Raw camera stream → bounded WebM/MP4 gesture clip → local Python server
@@ -215,8 +227,8 @@ preprocessing and 651-feature representation, and averages its three seed output
 This preserves the baseline's classifier and feature preprocessing, but browser
 Holistic uses a full webcam view and approximately 12.5 fps tracking; the offline
 ASL data used its original extraction/cropping setup (`bbox20`). It is not an exact
-reproduction of offline feature extraction. SgSL re-extracts every video frame with
-its V2-reference/V3-hand pipeline, while ASL uses tracked samples from the same capture window. Compare mode is a
+reproduction of offline feature extraction. Manual SgSL re-extracts every video frame with
+its V2-reference/V3-hand pipeline, while ASL uses browser-tracked samples from its own capture window. The language menu is a
 qualitative demo of model responses, **not a controlled benchmark of transfer**.
 A fair quantitative comparison needs both models evaluated with a defined protocol
 on the same held-out recordings and verified preprocessing.
@@ -233,14 +245,63 @@ included in the code push, and missing files leave SgSL disabled.
 This is an evaluation checkpoint, not a final model trained on every participant.
 It has no learned unknown or idle class, does not translate sentences and does not
 assess whether signing is linguistically correct. Model scores are not calibrated
-probabilities of correctness. The 40% low-score hint and hand/shoulder tracking
-gates are heuristics, not validated acceptance thresholds. Actual webcam accuracy
-still needs evaluation with new recordings and people excluded from training.
-The research OOD/reject-option thresholds are not enabled here: deploying them
-requires matching calibration artifacts and a validated runtime decision rule.
+probabilities of correctness. The demo rejection policy and hand/shoulder tracking
+gates are heuristics, not validated detection of unknown signs. Actual webcam accuracy
+and rejection performance still need evaluation. The separate research OOD methods
+(kNN, Mahalanobis, etc.) are not enabled by this prototype policy.
+
+## Unknown / no confident match
+
+The existing weights and 35-way model outputs are unchanged. A separate backend
+acceptance policy adds `decision` to all prediction responses, for SgSL and ASL:
+
+- Highest model score must be **at least 0.50**.
+- Its lead over second place must be **at least 0.20** (20 percentage points).
+  This rejects close calls even when the highest score reaches 50%.
+- In live mode the same label must pass **3 consecutive prediction updates**.
+  This is usually about 1 second after the first qualifying update, depending on
+  processing speed. It does not record a clip, stop the camera or impose a gesture limit.
+- Manual capture checks each completed clip once, without the live stability rule.
+- A failing score or margin immediately returns `decision.state="unknown"` with
+  `decision.label=null`, clears the previous displayed word/scores/highlight, and
+  resets the live candidate. Tracking failures have their own prompt. A qualifying
+  candidate awaiting stability displays "Reading your sign…".
+- Only `decision.state="accepted"` and its `decision.label` may enter the recognised
+  word UI or history. Raw `top3` remains available in the API for research and is
+  not an acceptance decision. Missing decisions fail closed in the browser.
+- Each live connection has independent state. Pause/resume, a new connection,
+  missing tracking or a gap over 2.5 seconds between predictions resets stability.
+
+These are **provisional, uncalibrated defaults**. A high-scoring unsupported sign
+can still pass; a difficult supported sign can be rejected. "Unknown" means
+"no confident match", not proof that the sign lies outside the vocabulary. There
+is no new learned 36th class, no retraining, and no claim of improved dataset accuracy.
+The former 0.70 cutoff was too restrictive for the demo; 0.50 is a more permissive
+prototype setting, not a threshold calibrated on held-out test data. It may accept
+more incorrect or unsupported gestures. Unknown messages show the failing score
+or lead requirement without presenting the raw candidate as a recognised word.
+
+Override the defaults before starting the server (values are fractions, not percentages):
+
+```sh
+SGSL_ACCEPT_SCORE=0.50 SGSL_ACCEPT_MARGIN=0.20 SGSL_STABLE_UPDATES=3 \
+ASL_ACCEPT_SCORE=0.50 ASL_ACCEPT_MARGIN=0.20 ASL_STABLE_UPDATES=3 \
+.venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
+```
+
+The `ASL_*` settings are independent of `SGSL_*`; they currently share defaults,
+not separately tuned thresholds. `/api/models`, `/api/model`, the WebSocket ready
+message and Research notes expose the active policy. Model score and margin must
+be finite values in [0,1]; stable updates must be an integer from 1 to 10.
 
 ## API and verification
 
+- `WS /api/live?language=sgsl|asl`: continuous recognition. The ready message names
+  the expected input. SgSL frames are an 8-byte little-endian float64 timestamp in
+  milliseconds followed by JPEG bytes. ASL sends `{"timestamp_ms":123,"frame":[...]}`
+  with one 75×4 frame. Each input gets one response (`warming_up`, `tracking`,
+  `idle`, or `prediction`); wait for it before sending the next. Invalid inputs
+  receive an error and close. Results include processing time and streaming profile.
 - `GET /api/models`: independent readiness and metadata for both models. A missing
   SgSL checkpoint does not disable ASL; an unavailable ASL baseline does not disable SgSL.
 - `GET /api/model`: SgSL checkpoint identity, vocabulary and actual run metrics.
@@ -255,10 +316,10 @@ requires matching calibration artifacts and a validated runtime decision rule.
 
 ```sh
 .venv-demo/bin/python -m pip install -r demo/requirements-test.txt
-.venv-demo/bin/python -m unittest demo.test_v3 demo.test_demo -v
+.venv-demo/bin/python -m unittest demo.test_recognition demo.test_live demo.test_v3 demo.test_demo -v
 .venv-demo/bin/python -m pip install -r demo/requirements-browser.txt
 .venv-demo/bin/python -m playwright install chromium
-.venv-demo/bin/python -m unittest demo.test_v3_browser -v
+.venv-demo/bin/python -m unittest demo.test_studio demo.test_v3_browser -v
 # Historical browser suite: start an explicit V2 server on 8013 in another terminal:
 # SGSL_PIPELINE=v2 SGSL_CHECKPOINT=outputs/xavier_cv_pilot/baselines/ft2_immediate/all_views/fold_01/seed_42/best.pt .venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8013
 SGSL_DEMO_URL=http://127.0.0.1:8013 .venv-demo/bin/python -m unittest demo.test_browser -v
@@ -276,9 +337,9 @@ and checkpoint; video parity also needs the processed reference clip.
 Browser tests use a video-backed fake camera, never a real webcam. They cover
 recording, real inference, countdown/capture cancellation, stale responses,
 stop/restart, tab hiding, missing models, denied permission and responsive layout.
-Additional checks exercise real ASL and comparison requests, deterministic motion
-boundaries, idle suppression, repeated gestures, long-gesture rejection, tracking
-failure and language switching while a response is pending. Synthetic tracker
+Additional checks exercise the live WebSocket, bounded rolling history, empty-frame
+handling, transport backpressure, continuous predictions beyond the old gesture
+limit, pause/resume, stale results, model switching and manual capture. Synthetic tracker
 fixtures verify lifecycle behaviour only; they do not measure webcam recognition accuracy.
 
 References: [MediaRecorder](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder),
@@ -299,3 +360,13 @@ landmark hashes, and recorded accuracy. It needs the V3 selected landmark bundle
 and its V2 reference bundle under `dataset/features/`, or explicit `--work-dir`
 and `--reference-work-dir` paths. It performs inference only and writes nothing.
 It does not infer an ensemble accuracy from member results or validate webcam accuracy.
+
+## Language context
+
+- [SADeaf: sign languages and systems used in Singapore](https://sadeaf.org.sg/about-deafness/about-sign-language/)
+- [NAD: learning American Sign Language](https://nad.org/knowledge-hub/american-sign-language/learning-american-sign-language/)
+
+The studio tests use test-only live responses to verify backpressure, continuous
+updates, deduplicated history, language selection and responsive layout. Backend
+streaming tests check bounds and cleanup. Real-model smoke checks use explicit
+video fixtures, never a real webcam; they do not establish live recognition accuracy.

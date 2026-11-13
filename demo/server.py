@@ -4,7 +4,7 @@ import json
 import logging
 import os
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 from demo.inference import ROOT, BaselinePredictor
 from demo.sgsl import FEATURE_CONFIG, SgSLPredictor
 from demo.v3 import V3_API_VERSION, V3Predictor
+from demo.recognition import AcceptancePolicy
 
 STATIC = ROOT / 'demo/static'
 MAX_BODY_BYTES = 2_000_000
@@ -20,6 +21,7 @@ MAX_VIDEO_BYTES = 12_000_000
 
 @asynccontextmanager
 async def lifespan(app):
+    app.state.acceptance = {code: AcceptancePolicy.from_env(code) for code in ('sgsl', 'asl')}
     app.state.predictor = app.state.extractor = None
     app.state.startup_error = None
     app.state.capture_busy = False
@@ -58,6 +60,49 @@ app = FastAPI(title='Sign studio · V3', lifespan=lifespan)
 app.mount('/static', StaticFiles(directory=STATIC), name='static')
 
 
+@app.websocket('/api/live')
+async def live(websocket: WebSocket, language: str = 'sgsl'):
+    """One acknowledged frame at a time; no recording duration or frame queue."""
+    await websocket.accept()
+    session = None
+    try:
+        state = websocket.app.state
+        if language not in ('sgsl', 'asl'):
+            raise ValueError('Choose SgSL or ASL for live recognition.')
+        if language == 'sgsl' and (state.startup_error or not state.predictor or not state.extractor):
+            raise ValueError(state.startup_error or 'SgSL recognition is unavailable.')
+        if language == 'asl' and not state.asl_predictor:
+            raise ValueError(state.asl_error or 'ASL recognition is unavailable.')
+        from demo.live import LiveSession
+        session = await run_in_threadpool(LiveSession, language,
+            state.predictor if language == 'sgsl' else state.asl_predictor,
+            state.extractor if language == 'sgsl' else None, state.pipeline, state.acceptance[language])
+        await websocket.send_json({'type':'ready', 'language':language,
+                                   'input':'jpeg' if language == 'sgsl' else 'landmarks',
+                                   'acceptance_policy': state.acceptance[language].metadata()})
+        while True:
+            message = await websocket.receive()
+            if message['type'] == 'websocket.disconnect': break
+            content = message.get('bytes') if language == 'sgsl' else message.get('text')
+            result = await run_in_threadpool(session.process, content)
+            await websocket.send_json(result)
+    except WebSocketDisconnect:
+        pass
+    except (ValueError, TypeError, UnicodeDecodeError) as exc:
+        try:
+            await websocket.send_json({'type':'error', 'message':str(exc)})
+            await websocket.close(code=1008)
+        except (WebSocketDisconnect, RuntimeError): pass
+    except Exception:
+        logging.exception('Live recognition failed')
+        try:
+            await websocket.send_json({'type':'error', 'message':'Live recognition stopped. Resume live to reconnect.'})
+            await websocket.close(code=1011)
+        except (WebSocketDisconnect, RuntimeError): pass
+    finally:
+        if session: await run_in_threadpool(session.close)
+
+
 @app.get('/')
 def index():
     return FileResponse(STATIC / 'index.html')
@@ -71,7 +116,8 @@ def require_ready(request):
 
 @app.get('/api/model')
 def model(request: Request):
-    return {**require_ready(request).metadata(), 'pipeline': request.app.state.pipeline}
+    return {**require_ready(request).metadata(), 'pipeline': request.app.state.pipeline,
+            'acceptance_policy': request.app.state.acceptance['sgsl'].metadata()}
 
 
 @app.get('/api/models')
@@ -84,7 +130,8 @@ def models(request: Request):
             'model_name': 'ASL baseline · 3-seed ensemble', 'max_video_bytes': MAX_VIDEO_BYTES,
             'feature_version': 'holistic_browser_v1'}
            if state.asl_predictor else {'ready': False, 'language': 'asl', 'error': state.asl_error})
-    return {'sgsl': sgsl, 'asl': asl}
+    return {code: {**metadata, 'acceptance_policy': state.acceptance[code].metadata()}
+            for code, metadata in (('sgsl', sgsl), ('asl', asl))}
 
 
 @app.post('/api/predict/asl')
@@ -99,7 +146,7 @@ async def predict_asl(request: Request):
                 or payload.get('landmark_stage') != 'raw' or 'frames' not in payload):
             raise ValueError('ASL requires raw Holistic landmarks with feature_version="holistic_browser_v1".')
         result = await run_in_threadpool(predictor.predict, payload['frames'])
-        return {**result, 'language': 'asl'}
+        return request.app.state.acceptance['asl'].apply({**result, 'language': 'asl'})
     except (ValueError, TypeError, UnicodeDecodeError) as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -127,8 +174,10 @@ async def predict(request: Request):
         if is_v3:
             if 'reference_frames' not in payload:
                 raise ValueError('V3 prediction needs the aligned raw V2 reference_frames for both trimming stages.')
-            return await run_in_threadpool(predictor.predict, payload['frames'], payload['reference_frames'])
-        return await run_in_threadpool(predictor.predict, payload['frames'])
+            result = await run_in_threadpool(predictor.predict, payload['frames'], payload['reference_frames'])
+        else:
+            result = await run_in_threadpool(predictor.predict, payload['frames'])
+        return request.app.state.acceptance['sgsl'].apply(result)
     except (ValueError, TypeError, UnicodeDecodeError) as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -151,7 +200,8 @@ async def capture(request: Request):
     state.capture_busy = True
     try:
         content = await bounded_body(request, MAX_VIDEO_BYTES)
-        return await run_in_threadpool(process_capture, state, content)
+        result = await run_in_threadpool(process_capture, state, content)
+        return state.acceptance['sgsl'].apply(result)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     finally:

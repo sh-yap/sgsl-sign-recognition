@@ -117,6 +117,26 @@ class V3ContractTests(unittest.TestCase):
         empty=np.zeros_like(raw)
         self.assertEqual(model.predict(empty,empty)['status'],'insufficient_tracking')
 
+    def test_ensemble_evaluation_matches_exact_loaded_members(self):
+        second=fixture_run(self.temp.name,seed=42)
+        model=V3Predictor([self.path,second])
+        confusion=np.zeros((35,35),dtype=int);confusion[0,0]=54;confusion[0,1]=54
+        report={**{k:model.runs[0][k] for k in ('dataset_fingerprint','fold','test_signer','validation_signer')},
+                'valid':True,'pipeline':'v3','ensemble_method':'mean_probabilities','held_out_clips':108,
+                'members':[{'checkpoint_sha256':d} for d in model.digests],
+                'ensemble_metrics':{'total':108,'correct':54,'top1':.5,'confusion_matrix':confusion.tolist()}}
+        path=Path(self.temp.name)/'evaluation.json';path.write_text(json.dumps(report))
+        with patch.dict(os.environ,{'SGSL_EVALUATION_REPORT':str(path)}):
+            metadata=V3Predictor([self.path,second]).metadata()
+        self.assertEqual(metadata['test_top1'],.5)
+        self.assertEqual(metadata['evaluation_source'],'local_held_out_landmarks')
+        wrong=copy.deepcopy(report);wrong['members'][0]['checkpoint_sha256']='a'*64
+        with self.assertRaisesRegex(ValueError,'loaded ensemble'):model.validate_evaluation(wrong)
+        wrong=copy.deepcopy(report);wrong['ensemble_metrics']['correct']=53
+        with self.assertRaisesRegex(ValueError,'invalid held-out'):model.validate_evaluation(wrong)
+        wrong=copy.deepcopy(report);wrong['ensemble_metrics']['top1']=float('nan')
+        with self.assertRaisesRegex(ValueError,'invalid held-out'):model.validate_evaluation(wrong)
+
     def test_default_missing_v3_stays_unavailable_but_asl_works(self):
         with patch.dict(os.environ, {'SGSL_PIPELINE':'v3','SGSL_CHECKPOINT':str(Path(self.temp.name)/'missing.pt'),'SGSL_CHECKPOINTS':''}):
             with TestClient(app) as client:

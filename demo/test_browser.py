@@ -42,9 +42,9 @@ class BrowserTests(unittest.TestCase):
 
     def test_layout_and_metadata(self):
         page=self.page;page.goto(URL)
-        page.get_by_text('SgSL model ready',exact=True).wait_for()
+        page.get_by_text('SgSL recognition ready',exact=True).wait_for()
         self.assertEqual(page.locator('.sign-chip').count(),35)
-        self.assertIn('47.22%',page.locator('#evaluation-note').text_content())
+        self.assertIn('held-out clips',page.locator('#evaluation-note').text_content())
         self.assertIn('memory',page.locator('.camera-note').inner_text())
         self.assertEqual(page.locator('#live').count(),0)
         for width in (390,768,1440):
@@ -55,8 +55,15 @@ class BrowserTests(unittest.TestCase):
         self.fake_camera();page=self.page
         requests=[]
         page.on('request',lambda r:requests.append(r) if r.url.endswith('/api/capture') else None)
-        page.goto(URL);page.locator('#capture-mode').select_option('manual');page.locator('#start').click();page.locator('#capture').click()
-        page.wait_for_function("document.querySelectorAll('.score-row').length===3",timeout=60000)
+        page.goto(URL);page.locator('#mode-manual').check();page.locator('#start').click()
+        with page.expect_response('**/api/capture',timeout=60000) as response:
+            page.locator('#capture').click()
+        result=response.value.json()
+        self.assertEqual(result['status'],'ok')
+        accepted=result['decision']['state']=='accepted'
+        label=result['decision']['label'].capitalize() if accepted else 'Unknown'
+        page.wait_for_function("label=>document.getElementById('top-label').textContent===label",arg=label)
+        self.assertEqual(page.locator('.score-row').count(),3 if accepted else 0)
         self.assertEqual(len(requests),1)
         self.assertTrue(requests[0].headers['content-type'].startswith('video/'))
         self.assertIn('active',page.locator('#inference-info').inner_text())
@@ -74,7 +81,7 @@ class BrowserTests(unittest.TestCase):
         self.fake_camera(overlays=False);page=self.page
         requests=[]
         page.on('request',lambda r:requests.append(r) if r.url.endswith('/api/capture') else None)
-        page.goto(URL);page.locator('#capture-mode').select_option('manual');page.locator('#start').click();page.locator('#capture').click()
+        page.goto(URL);page.locator('#mode-manual').check();page.locator('#start').click();page.locator('#capture').click()
         page.locator('#cancel').click();page.wait_for_timeout(2300)
         self.assertEqual(requests,[])
         page.locator('#capture').click()
@@ -92,7 +99,7 @@ class BrowserTests(unittest.TestCase):
               top3:[{label:'apple',score:.9}],quality:{frames:70},active_interval:{frames:40},extraction_ms:10,inference_ms:10}),
               {status:200,headers:{'Content-Type':'application/json'}}));
           }) : originalFetch(url,options);''')
-        page.goto(URL);page.locator('#capture-mode').select_option('manual');page.locator('#start').click();page.locator('#capture').click()
+        page.goto(URL);page.locator('#mode-manual').check();page.locator('#start').click();page.locator('#capture').click()
         page.wait_for_function('typeof window.finishLateCapture === "function"',timeout=15000)
         page.locator('#cancel').click();page.evaluate('window.finishLateCapture()')
         page.wait_for_timeout(100)
@@ -102,7 +109,7 @@ class BrowserTests(unittest.TestCase):
     def test_denied_camera_and_missing_model(self):
         page=self.page
         page.add_init_script("navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')}")
-        page.goto(URL);page.locator('#capture-mode').select_option('manual');page.locator('#start').click()
+        page.goto(URL);page.locator('#mode-manual').check();page.locator('#start').click()
         page.get_by_text('Camera permission was denied.',exact=False).wait_for()
         self.assertTrue(page.locator('#start').is_enabled())
         page.route('**/api/models',lambda route:route.fulfill(status=503,body='unavailable'))
@@ -123,123 +130,21 @@ class BrowserTests(unittest.TestCase):
           }
         };''')
 
-    def test_motion_boundaries_idle_occlusion_and_rearm(self):
-        page=self.page;page.goto(URL)
-        result=page.evaluate('''async()=>{
-          const {MotionGate,packHolistic}=await import('/static/motion.js');
-          const gate=new MotionGate(),events=[];let now=0;
-          const pose=Array.from({length:33},()=>({x:.5,y:.5,z:0,visibility:1}));pose[11].x=.35;pose[12].x=.65;
-          function tick(x,visible=true){now+=80;const r={poseLandmarks:pose,leftHandLandmarks:visible?Array.from({length:21},()=>({x,y:.5,z:0})):undefined};const e=gate.sample(r,now);if(e)events.push(e);return r;}
-          for(let i=0;i<40;i++)tick(.5+(i%2)*.0001);
-          const idle=[...events];
-          for(let i=0;i<8;i++)tick(.8,false);for(let i=0;i<8;i++)tick(.8);
-          const occlusion=[...events];
-          for(let i=0;i<10;i++)tick(.8+i*.015);
-          for(let i=0;i<40;i++)tick(.935);
-          const once=[...events];
-          for(let i=0;i<40;i++)tick(.935);
-          const held=[...events];
-          gate.reset();for(let i=0;i<12;i++)tick(.5);for(let i=0;i<10;i++)tick(.5+i*.015);for(let i=0;i<30;i++)tick(.635);
-          const packed=packHolistic(tick(.5));
-          return {idle,occlusion,once,held,events,packing:[packed.length,packed[11][3],packed[33][3],packed[54][3]]};
-        }''')
-        self.assertEqual(result['idle'],['ready'])
-        self.assertEqual(result['occlusion'],['ready'])
-        self.assertEqual(result['once'],['ready','start','finish'])
-        self.assertEqual(result['held'],result['once'])
-        self.assertEqual(result['events'],['ready','start','finish']*2)
-        self.assertEqual(result['packing'],[75,1,1,0])
-
-    def test_live_idle_sign_pause_and_second_sign(self):
-        self.fake_camera();self.synthetic_tracker();page=self.page
-        requests=[]
-        page.route('**/api/capture',lambda route:(requests.append(route.request),route.fulfill(json={
-            'language':'sgsl','status':'ok','top3':[{'label':'apple','score':.9},{'label':'bird','score':.05},{'label':'dog','score':.02}],
-            'quality':{'frames':60},'active_interval':{'frames':40}})))
-        page.goto(URL);page.locator('#start').click()
-        page.get_by_text('Ready · perform one sign',exact=True).wait_for()
-        page.wait_for_timeout(1500);self.assertEqual(requests,[])
-        for count in (1,2):
-            page.evaluate("window.motionMode='move'")
-            page.get_by_text('Signing · pause when finished',exact=True).wait_for()
-            page.wait_for_timeout(700);page.evaluate("window.motionMode='still'")
-            page.wait_for_function("document.getElementById('top-label').textContent==='Apple'",timeout=10000)
-            self.assertEqual(len(requests),count)
-            page.get_by_text('Ready · perform one sign',exact=True).wait_for()
-            page.wait_for_timeout(1200);self.assertEqual(len(requests),count)
-        page.locator('#cancel').click()
-        self.assertEqual(page.locator('#capture-mode').input_value(),'manual')
-        page.evaluate("window.motionMode='move'");page.wait_for_timeout(1500)
-        self.assertEqual(len(requests),2)
-
-    def test_asl_only_and_compare_real_endpoints(self):
-        self.fake_camera();page=self.page;requests=[]
-        page.on('request',lambda r:requests.append(r.url) if '/api/capture' in r.url or '/api/predict/asl' in r.url else None)
-        page.goto(URL);page.locator('#capture-mode').select_option('manual')
-        page.locator('#language').select_option('asl');page.locator('#start').click()
-        page.locator('#capture').click();page.wait_for_function("document.querySelectorAll('#scores .score-row').length===3",timeout=60000)
-        self.assertTrue(any('/api/predict/asl' in r for r in requests))
-        self.assertFalse(any('/api/capture' in r for r in requests))
-        page.locator('#language').select_option('compare')
-        self.assertEqual(page.locator('.score-row').count(),0)
-        page.locator('#capture').click();page.wait_for_function("document.querySelectorAll('.score-row').length===6",timeout=60000)
-        self.assertTrue(any('/api/capture' in r for r in requests))
-        self.assertEqual(page.locator('#result-language').inner_text(),'SgSL MODEL')
-        self.assertIn('Different test sets',page.locator('#evaluation-note').text_content())
-        for width in (390,768,1440):
-            page.set_viewport_size({'width':width,'height':900})
-            self.assertFalse(page.evaluate('document.documentElement.scrollWidth > innerWidth'))
-
     def test_model_switch_ignores_late_prediction(self):
         self.fake_camera();self.synthetic_tracker();page=self.page
         page.add_init_script('''const original=fetch.bind(window);window.fetch=(url,options)=>url==='/api/capture'?new Promise(resolve=>{
           window.resolveOld=()=>resolve(new Response(JSON.stringify({language:'sgsl',status:'ok',quality:{frames:60},top3:[{label:'apple',score:.99}]}),{status:200}));
         }):original(url,options);''')
-        page.goto(URL);page.locator('#capture-mode').select_option('manual');page.locator('#start').click();page.locator('#capture').click()
+        page.goto(URL);page.locator('#mode-manual').check();page.locator('#start').click();page.locator('#capture').click()
         page.wait_for_function("typeof resolveOld==='function'")
-        page.locator('#language').select_option('asl');page.evaluate('resolveOld()');page.wait_for_timeout(200)
+        page.locator('#explore-other').click();page.evaluate('resolveOld()');page.wait_for_timeout(200)
         self.assertEqual(page.locator('.score-row').count(),0)
         self.assertEqual(page.locator('#result-language').inner_text(),'ASL MODEL')
         self.assertTrue(page.locator('#capture').is_enabled())
 
-    def test_live_compare_with_real_video_and_model_requests(self):
-        self.fake_camera();self.synthetic_tracker();page=self.page;requests=[]
-        page.on('request',lambda r:requests.append(r.url) if '/api/capture' in r.url or '/api/predict/asl' in r.url else None)
-        page.goto(URL);page.locator('#language').select_option('compare');page.locator('#start').click()
-        page.get_by_text('Ready · perform one sign',exact=True).wait_for()
-        page.wait_for_timeout(1300)  # Exercise idle recorder rotation before onset.
-        self.assertEqual(requests,[])
-        page.evaluate("window.motionMode='move'")
-        page.get_by_text('Signing · pause when finished',exact=True).wait_for()
-        page.wait_for_timeout(800);page.evaluate("window.motionMode='still'")
-        page.wait_for_function("document.querySelectorAll('.score-row').length===6",timeout=60000)
-        self.assertEqual(len(requests),2)
-        self.assertIn('active',page.locator('#inference-info').inner_text())
-        page.get_by_text('Ready · perform one sign',exact=True).wait_for()
-        page.wait_for_timeout(1000);self.assertEqual(len(requests),2)
-
-    def test_live_long_gesture_and_tracker_failure(self):
-        self.fake_camera();self.synthetic_tracker();page=self.page;requests=[]
-        page.on('request',lambda r:requests.append(r) if r.url.endswith('/api/capture') else None)
-        page.goto(URL);page.locator('#start').click()
-        page.get_by_text('Ready · perform one sign',exact=True).wait_for();page.evaluate("window.motionMode='move'")
-        page.locator('#top-label').filter(has_text='Gesture too long').wait_for(timeout=10000)
-        self.assertEqual(requests,[])
-        page.wait_for_timeout(1000);self.assertEqual(requests,[])
-        page.locator('#stop').click();page.locator('#start').click()
-        page.wait_for_timeout(1000)
-        # Replace the graph with a rejected send, exercising its real failure path.
-        page.evaluate("() => {Holistic.prototype.send=async()=>{throw new Error('test failure')}}")
-        page.get_by_text('Tracking unavailable',exact=True).first.wait_for()
-        self.assertEqual(requests,[])
-        page.locator('#capture-mode').select_option('manual')
-        self.assertTrue(page.locator('#capture').is_enabled())
-        page.locator('#language').select_option('asl')
-        self.assertTrue(page.locator('#capture').is_disabled())
-
     def test_search_practice_target_and_model_details(self):
         page=self.page;page.goto(URL)
-        page.get_by_text('SgSL model ready',exact=True).wait_for()
+        page.get_by_text('SgSL recognition ready',exact=True).wait_for()
         self.assertTrue(page.locator('#capture').is_hidden())
         self.assertEqual(page.locator('#session-state').inner_text(),'Camera off')
         page.locator('#sign-search').fill('app')
@@ -252,43 +157,49 @@ class BrowserTests(unittest.TestCase):
         self.assertTrue(page.locator('#no-signs').is_visible())
         self.assertEqual(page.locator('#vocabulary-count').inner_text(),'0 of 35')
         page.locator('#sign-search').fill('')
-        page.locator('#language').select_option('compare')
+        page.locator('#explore-other').click();page.locator('#explore-sgsl').click()
         self.assertEqual(apple.get_attribute('aria-pressed'),'true')
         page.locator('#clear-target').click()
-        self.assertEqual(page.locator('#practice-target').inner_text(),'Free practice')
-        page.get_by_role('link',name='About the models',exact=True).click()
+        self.assertEqual(page.locator('#practice-target').inner_text(),'Free exploration')
+        page.locator('#model-info summary').click()
         self.assertTrue(page.locator('#model-info').evaluate('(el)=>el.open'))
-        self.assertIn('47.22%',page.locator('#evaluation-note').text_content())
-        self.assertIn('80.00%',page.locator('#evaluation-note').text_content())
-        self.assertIn('Explicit legacy V2 mode',page.locator('#pipeline-note').inner_text())
+        self.assertIn('held-out clips',page.locator('#evaluation-note').text_content())
+        self.assertIn('held-out clips',page.locator('#evaluation-note').text_content())
+        self.assertIn(page.request.get(URL+'/api/models').json()['sgsl']['pipeline'].upper(),page.locator('#model-detail').text_content())
 
     def test_target_does_not_bias_request_and_history_is_ephemeral(self):
         self.fake_camera();self.synthetic_tracker();page=self.page;payloads=[]
         def predict(route):
             payloads.append(route.request.post_data_json)
+            accepted=len(payloads)>1
             route.fulfill(json={'language':'asl','status':'ok','quality':{'frames':35},
-                'top3':[{'label':'dog','score':.35},{'label':'bird','score':.25},{'label':'apple','score':.2}]})
+                'decision':{'state':'accepted' if accepted else 'unknown','label':'dog' if accepted else None,'reason':'accepted' if accepted else 'low_score'},
+                'top3':[{'label':'dog','score':.85 if accepted else .35},{'label':'bird','score':.1},{'label':'apple','score':.05}]})
         page.route('**/api/predict/asl',predict)
-        page.goto(URL);page.locator('#capture-mode').select_option('manual');page.locator('#language').select_option('asl')
+        page.goto(URL);page.locator('#mode-manual').check();page.locator('#explore-other').click()
         page.locator('.sign-chip[data-label="apple"]').click()
         page.locator('#start').click();page.locator('#capture').click()
-        page.wait_for_function("document.querySelectorAll('#history-list li').length===1",timeout=15000)
+        page.wait_for_function("document.getElementById('top-label').textContent==='Unknown'",timeout=15000)
         self.assertEqual(set(payloads[0]),{'feature_version','landmark_stage','frames'})
+        self.assertEqual(page.locator('#history-list li').count(),0)
+        self.assertEqual(page.locator('.score-row').count(),0)
+        page.locator('#capture').click()
+        page.wait_for_function("document.querySelectorAll('#history-list li').length===1",timeout=15000)
         self.assertEqual(page.locator('#top-label').inner_text(),'Dog')
-        self.assertEqual(page.locator('#result-tag').inner_text(),'Uncertain')
+        self.assertEqual(page.locator('#result-tag').inner_text(),'Top match')
         self.assertIn('Target: Apple',page.locator('#history-list').inner_text())
         self.assertIn('ASL',page.locator('#history-list').inner_text())
         self.assertIn('Dog',page.locator('#history-list').inner_text())
-        page.locator('#language').select_option('sgsl')
+        page.locator('#explore-sgsl').click()
         self.assertEqual(page.locator('#history-list li').count(),1)
         page.locator('#clear-history').click()
         self.assertTrue(page.locator('#history-empty').is_visible())
         self.assertTrue(page.locator('#clear-history').is_disabled())
-        page.locator('#language').select_option('asl');page.locator('#capture').click()
+        page.locator('#explore-other').click();page.locator('#capture').click()
         page.wait_for_function("document.querySelectorAll('#history-list li').length===1",timeout=15000)
-        page.reload();page.get_by_text('SgSL model ready',exact=True).wait_for()
+        page.reload();page.get_by_text('SgSL recognition ready',exact=True).wait_for()
         self.assertEqual(page.locator('#history-list li').count(),0)
-        self.assertEqual(page.locator('#practice-target').inner_text(),'Free practice')
+        self.assertEqual(page.locator('#practice-target').inner_text(),'Free exploration')
 
 
 if __name__=='__main__':unittest.main()

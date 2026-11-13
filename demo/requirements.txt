@@ -7,3 +7,4 @@ httpx==0.28.1
 mediapipe==0.10.35
 av==18.1.0
 opencv-contrib-python==5.0.0.93
+websockets==15.0.1
