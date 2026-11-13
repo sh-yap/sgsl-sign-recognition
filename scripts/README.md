@@ -25,3 +25,10 @@ python scripts/experiments/run_sgsl_experiments.py --experiments finetune --fine
 ```
 
 Neither command trains a model.
+
+The separate camera-view learning experiment uses
+`experiments/train_sgsl_crossview.py` and
+`experiments/report_sgsl_crossview.py`. It preserves the published FT2 recipe and
+compares grouped-view training with and without a supervised contrastive loss.
+See [the experiment protocol](../docs/CROSSVIEW_EXPERIMENT.md) for commands,
+controls, split restrictions and the scope of the initial pilot.
