@@ -17,6 +17,23 @@ The V2 code still imports the `PoseGRU` architecture and feature transformation
 from `feasibility_baseline/train_module_v3_gru.py`; that baseline file is therefore an
 active dependency and must not be deleted as obsolete.
 
+The Learning tab's reference videos are rendered from the selected SgSL V3
+landmark bundle and the repository's reviewed SgSL SignBank landmark caches.
+To regenerate them, install NumPy, Pillow and PyAV, then run:
+
+```powershell
+python -m scripts.render_learning_references --bundle sgsl_hand_extraction_v3_selected --plan scripts/learning_reference_plan.json --output demo/static/assets/learning
+```
+
+Clips begin and end in a drawn neutral pose. The sign itself follows the chosen
+landmarks at their recorded speed. The plan trims post-sign turns. The renderer centers and levels the projected
+shoulders and filters short tracking spikes before smoothing wrist and finger
+movement. Bed holds the matching handshape using a mirrored median of the
+observed contact pose while retaining the inward movement and palm rotation.
+Soon uses a front take with two tracked right-hand nods.
+During occlusion, its open support hand uses visible geometry from the same take
+and follows its measured wrist and palm direction. These edits apply to the reference clips.
+
 Fast checks:
 
 ```powershell

@@ -7,14 +7,14 @@
   <title>AAI3001 · Group 7 | Sign Language Studio</title>
   <link rel="icon" type="image/jpeg" href="/static/assets/sit-logo.jpg">
   <link rel="preload" href="/static/assets/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/static/style.css">
-  <script type="module" src="/static/app.js"></script>
+  <link rel="stylesheet" href="/static/style.css?v=learning-preview-3">
+  <script type="module" src="/static/app.js?v=learning-preview-12"></script>
 </head>
 <body>
   <a class="skip-link" href="#studio">Skip to the sign studio</a>
   <header class="site-header shell">
     <a class="brand" href="#top" aria-label="AAI3001 Group 7 home"><img class="sit-logo" src="/static/assets/sit-logo.jpg" width="428" height="194" alt="Singapore Institute of Technology"><span class="brand-divider" aria-hidden="true"></span><span class="course-brand"><strong>AAI3001</strong><span class="course-subtitle"><span class="course-subject">COMPUTER VISION</span><b>Group 7</b></span></span></a>
-    <nav aria-label="Main navigation"><a href="#studio" data-experience="sgsl">Try SgSL</a><a href="#studio" data-experience="other">Other sign languages</a><a href="#our-approach">The project</a></nav>
+    <nav aria-label="Main navigation"><a href="#studio" data-experience="sgsl">Try SgSL</a><a href="#learning-panel" data-open-learning>Learning</a><a href="#studio" data-experience="other">Other sign languages</a><a href="#our-approach">The project</a></nav>
     <a class="header-cta" href="#studio" data-experience="sgsl">Launch studio <span aria-hidden="true">↗</span></a>
   </header>
   <main id="top">
@@ -34,8 +34,12 @@
     </section>
     <div class="process-strip shell" aria-label="How the studio works"><div><span class="process-number">01</span><span><strong>Make a little room.</strong><small>Turn on your camera. Hands and shoulders in view.</small></span><span class="process-arrow" aria-hidden="true">→</span></div><div><span class="process-number">02</span><span><strong>Sign in your language.</strong><small>SgSL first. Explore ASL whenever you like.</small></span><span class="process-arrow" aria-hidden="true">→</span></div><div><span class="process-number">03</span><span><strong>See a possible meaning.</strong><small>A recognised word, or Unknown when unsure.</small></span></div></div>
     <section class="studio shell" id="studio" aria-labelledby="studio-heading">
-      <div class="section-intro"><div><p class="eyebrow">01 / THE LIVE EXPERIENCE</p><h2 id="studio-heading">Your space <em>to sign.</em></h2></div><p id="experience-description">Start with SgSL. Turn on the live camera and sign naturally. Predictions update while you keep signing.</p></div>
-      <div class="studio-layout">
+      <div class="section-intro"><div><p class="eyebrow">01 / THE SIGN STUDIO</p><h2 id="studio-heading">Your space <em>to sign.</em></h2></div><p id="experience-description">Start with SgSL. Turn on the live camera and sign naturally. Predictions update while you keep signing.</p><p id="learning-description" hidden>Practise a sign at your own pace and see how its movement, placement and handshape compare with examples.</p></div>
+      <div class="studio-tabs" role="tablist" aria-label="Studio mode">
+        <button type="button" id="recognition-tab" role="tab" aria-selected="true" aria-controls="recognition-panel">Recognition</button>
+        <button type="button" id="learning-tab" role="tab" aria-selected="false" aria-controls="learning-panel" tabindex="-1">Learning <span>SgSL</span></button>
+      </div>
+      <div class="studio-layout" id="recognition-panel" role="tabpanel" aria-labelledby="recognition-tab">
         <aside class="studio-setup" aria-label="Studio controls">
           <div class="setup-header"><span class="setup-header-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg></span><div><h3>Studio controls</h3><p>A little setup. Then just sign.</p></div></div>
           <section class="language-settings" aria-labelledby="language-setting-heading">
@@ -51,9 +55,6 @@
           <label class="mode-option"><input type="radio" name="recognition-mode" id="mode-live" value="live" checked><span class="mode-option-content"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M7 7a7 7 0 0 0 0 10m10-10a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></svg><span><strong>Live</strong><small>Always on</small></span></span></label>
           <label class="mode-option"><input type="radio" name="recognition-mode" id="mode-manual" value="manual"><span class="mode-option-content"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 5H5v3m11-3h3v3M5 16v3h3m11-3v3h-3"/><circle cx="12" cy="12" r="4"/></svg><span><strong>Capture</strong><small>One sign</small></span></span></label>
         </div><p class="mode-caption" id="mode-help">Continuous recognition. Keep signing.</p></fieldset>
-          <section class="practice-settings" aria-labelledby="practice-heading"><div class="setting-heading"><span class="setting-number">03</span><h3 id="practice-heading">Practice word</h3><span class="setting-aside">OPTIONAL</span></div>
-            <div class="practice-bar"><div class="practice-current"><span class="practice-symbol" aria-hidden="true">◎</span><div><span class="control-label">YOUR MEANING</span><strong id="practice-target" role="status">Free exploration</strong></div><button id="clear-target" class="text-button" hidden>Clear</button></div><div class="quick-meanings" aria-label="Choose a practice meaning"><button type="button" data-meaning="apple" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 7c-4-4-10-1-8 6 2 7 5 6 8 5 3 1 6 2 8-5 2-7-4-10-8-6Zm0 0c0-4 2-5 5-5-1 3-2 4-5 5Z"/></svg><span>Apple</span></button><button type="button" data-meaning="family" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 20v-3a6 6 0 0 1 12 0v3m2-7a5 5 0 0 1 6 5v2"/></svg><span>Family</span></button><button type="button" data-meaning="help" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m6 6 3 3m6 6 3 3M6 18l3-3m6-6 3-3"/></svg><span>Help</span></button><button type="button" data-meaning="yes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m7.5 12 3 3 6-6"/></svg><span>Yes</span></button></div><a class="browse-meanings" href="#vocabulary">Browse all 35 meanings <span aria-hidden="true">↗</span></a><p class="practice-hint">A reminder for you. The model doesn’t see your word choice.</p></div>
-          </section>
         </aside>
         <div class="studio-main">
           <div class="studio-statebar"><div class="active-language"><span class="workspace-language-icon" id="active-language-code" aria-hidden="true">SG</span><div><span class="control-label">RECOGNITION WORKSPACE</span><strong id="active-language-name">Singapore Sign Language</strong></div></div><div class="model-readiness"><div class="model-status" id="model-status" role="status">Checking recognition…</div></div></div>
@@ -100,8 +101,53 @@
     <section class="session-section studio-session" aria-labelledby="history-heading"><div class="history-panel"><div class="section-heading"><div><p class="eyebrow">YOUR SESSION</p><h2 id="history-heading">Recent recognitions</h2></div><button id="clear-history" class="text-button" disabled>Clear history</button></div><div class="history-empty" id="history-empty"><span class="notebook-line" aria-hidden="true">↳</span><p>Your recognised signs will collect here.<br><span>Up to six results, just for this visit.</span></p></div><ol id="history-list" class="history-list" aria-label="Recent recognition results"></ol></div></section>
         </div>
       </div>
+      <section id="learning-panel" role="tabpanel" aria-labelledby="learning-tab" hidden>
+        <div class="learning-grid">
+          <section class="learning-card learning-reference" aria-labelledby="learning-reference-heading">
+            <h3 id="learning-reference-heading">Watch the sign</h3>
+            <label for="learning-sign">SgSL sign</label>
+            <select id="learning-sign" disabled><option value="">Select a sign</option></select>
+            <div class="learning-reference-screen" id="learning-reference-screen">
+              <video id="learning-reference-video" controls playsinline preload="metadata" aria-label="Reference sign video" hidden></video>
+              <div class="learning-reference-empty" id="learning-reference-empty" role="status">
+                <span class="learning-reference-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span>
+                <strong id="learning-reference-empty-title">Choose an SgSL sign</strong>
+                <span id="learning-reference-empty-detail">The reference video will appear here.</span>
+              </div>
+            </div>
+            <p class="learning-reference-note" id="learning-reference-note" hidden></p>
+            <p class="learning-reference-note" id="learning-examples-note" hidden></p>
+          </section>
+          <section class="learning-card learning-camera" aria-labelledby="learning-camera-heading">
+            <p class="eyebrow">02 / MAKE ONE ATTEMPT</p>
+            <h3 id="learning-camera-heading">Your turn</h3>
+            <p>Face the camera and keep your hands and shoulders in view. Sign once after the countdown, then select <strong>Finish attempt</strong> when you’re done.</p>
+            <div class="learning-camera-screen">
+              <video id="learning-video" hidden autoplay muted playsinline aria-label="Practice camera preview"></video>
+              <div class="learning-camera-empty" id="learning-camera-empty"><span aria-hidden="true">◎</span>Camera off</div>
+              <div class="learning-countdown" id="learning-countdown" hidden aria-hidden="true"></div>
+            </div>
+            <div class="learning-actions">
+              <button type="button" id="learning-start" disabled>Start camera</button>
+              <button type="button" id="learning-record" class="primary" disabled>Record attempt</button>
+              <button type="button" id="learning-finish" class="primary" hidden>Finish attempt</button>
+              <button type="button" id="learning-cancel" hidden>Cancel attempt</button>
+              <button type="button" id="learning-stop" class="text-button" hidden>Stop camera</button>
+            </div>
+            <p class="learning-status" id="learning-status" role="status">Loading practice signs…</p>
+            <p class="learning-privacy">No audio. Your attempt is processed on the local server and isn’t saved.</p>
+          </section>
+        </div>
+        <section class="learning-card learning-feedback" id="learning-feedback" aria-labelledby="learning-feedback-heading">
+          <p class="eyebrow">03 / REVIEW YOUR ATTEMPT</p>
+          <h3 id="learning-feedback-heading">Practice feedback</h3>
+          <div role="status" aria-atomic="true"><strong id="learning-result-title">Ready when you are</strong><p id="learning-result-note">Your feedback will appear after your attempt.</p></div>
+          <div id="learning-metrics" class="learning-metrics" hidden></div>
+          <p id="learning-score-note" class="learning-privacy" hidden>These scores describe similarity to front-facing examples. They are not grades or percentages of correctness.</p>
+        </section>
+      </section>
     </section>
-    <section class="meaning-section" id="vocabulary" aria-labelledby="vocabulary-heading"><div class="shell meaning-layout"><div class="meaning-intro"><p class="eyebrow">02 / FIND YOUR NEXT MEANING</p><h2 id="vocabulary-heading">Find your<br><em>next meaning.</em></h2><p>Our two datasets share 35 meanings. Choose one for the studio, or switch to ASL under Other sign languages.</p><label class="search-box" for="sign-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="sign-search" type="search" placeholder="Find a meaning…" autocomplete="off"><span class="sr-only">Search vocabulary</span></label></div><div class="meaning-browser"><div class="vocabulary-top"><span id="vocabulary-count">35 meanings to explore</span><span>CHOOSE A WORD <span aria-hidden="true">↙</span></span></div><div id="signs" class="signs"></div><p class="no-signs" id="no-signs" hidden>No matching meanings. Try another word.</p><p class="section-note">A selected meaning is a reminder, not a hint to the model. Shared labels don’t mean the signs are identical; some signs can also be similar or shared. Use instructor-verified signs when learning a new meaning.</p></div></div></section>
+    <section class="meaning-section" id="vocabulary" aria-labelledby="vocabulary-heading"><div class="shell meaning-layout"><div class="meaning-intro"><p class="eyebrow">02 / FIND YOUR NEXT MEANING</p><h2 id="vocabulary-heading">Find your<br><em>next meaning.</em></h2><p>Browse the 35 meanings supported by the SgSL and ASL models. To choose a sign to practise, open <a class="underlined-link" href="#learning-panel" data-open-learning>Learning</a>.</p><label class="search-box" for="sign-search"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="sign-search" type="search" placeholder="Find a meaning…" autocomplete="off"><span class="sr-only">Search vocabulary</span></label></div><div class="meaning-browser"><div class="vocabulary-top"><span id="vocabulary-count">35 meanings to explore</span><span>SUPPORTED VOCABULARY</span></div><div id="signs" class="signs"></div><p class="no-signs" id="no-signs" hidden>No matching meanings. Try another word.</p><p class="section-note">Shared labels don’t mean the signs are identical; some signs can also be similar or shared. Use instructor-verified signs when learning a new meaning.</p></div></div></section>
 
     <section class="project-section shell" id="our-approach" aria-labelledby="project-heading"><div class="project-title"><p class="eyebrow">03 / WHY THESE TWO LANGUAGES?</p><h2 id="project-heading">Singapore first.<br><em>A wider perspective.</em></h2><div class="project-credit"><strong>AAI3001</strong><span>Computer Vision<br>Group 7 · Student project</span></div></div><div class="project-copy"><p class="project-lead">SgSL is the heart of this project: a language used by Singapore’s Deaf community, and the focus of our recognition research.</p><p>Our ASL dataset gives us a starting point for transfer learning and another language to explore alongside SgSL. The Other sign languages menu makes room to explore ASL alongside our main SgSL experience.</p><p>There is no universal sign language. This studio uses the recogniser you select; it doesn’t automatically identify your language, translate sentences, or assess whether your signing is correct.</p><div class="source-links"><a href="https://sadeaf.org.sg/about-deafness/about-sign-language/" target="_blank" rel="noopener noreferrer">About SgSL · SADeaf ↗</a><a href="https://nad.org/knowledge-hub/american-sign-language/learning-american-sign-language/" target="_blank" rel="noopener noreferrer">About ASL · NAD ↗</a></div></div></section>
     <div class="shell"><details class="model-info" id="model-info"><summary><span><span class="detail-symbol" aria-hidden="true">i</span> Research notes &amp; model details</span><span class="details-action">Open notes <span aria-hidden="true">＋</span></span></summary><div class="model-info-body"><div><p class="eyebrow">CURRENTLY CONFIGURED</p><h3 id="model-heading">SgSL recogniser</h3><p id="model-detail">Checking checkpoint…</p><p id="evaluation-note">Checking evaluation information…</p><p id="acceptance-detail">Checking acceptance settings…</p><p id="model-error"></p></div><div><p class="eyebrow">WHAT THIS DEMO CAN SHOW</p><p id="pipeline-note">Checking the configured SgSL pipeline…</p><p>Model scores rank candidate meanings. They aren’t calibrated probabilities of correctness, and scores from the two models cannot be ranked against one another. A prediction is a possible meaning, not a judgement of signing correctness.</p><p>Live inference uses a short rolling landmark history. V3 live mode keeps its hand tracker running between frames; the saved per-clip evaluation does not measure the accuracy of this continuous mode. Manual capture still uses the original per-clip extraction. Face mesh is a preview aid. The recognisers use body and hand landmarks. Unknown rejection uses provisional score, margin and stability checks. It is not a learned unknown class or a validated detector for unsupported signs.</p><p>Help means the verb; year means a calendar year. For learning and reference signs, consult qualified SgSL and ASL instructors.</p></div></div></details></div>

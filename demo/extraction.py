@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 
 from demo.inference import ROOT
+from demo.v3 import v3_bundle_paths
 from scripts.experiments.sgsl_adaptation_common import HAND_MODEL, POSE_MODELS, _task_landmarkers, _TASK_CACHE, sha256_file
 
 MAX_VIDEO_BYTES = 12_000_000
@@ -17,13 +18,22 @@ MAX_FRAMES = 180
 MAX_SECONDS = 6
 
 
+def extraction_model_dir(bundle_paths=()):
+    if configured := os.environ.get('SGSL_MODEL_DIR'):
+        return Path(configured).expanduser().resolve()
+    default = ROOT / 'dataset/features/sgsl_adaptation_v2_stride1_posefull/models'
+    names = (POSE_MODELS['full']['filename'], HAND_MODEL['filename'])
+    return next((path for path in (default, *(root / 'models' for root in bundle_paths))
+                 if all((path / name).is_file() for name in names)), default)
+
+
 class V2Extractor:
-    def __init__(self):
-        self.model_dir = Path(os.environ.get('SGSL_MODEL_DIR', ROOT / 'dataset/features/sgsl_adaptation_v2_stride1_posefull/models')).resolve()
+    def __init__(self, model_dir=None):
+        self.model_dir = model_dir or extraction_model_dir()
         for asset in (POSE_MODELS['full'], HAND_MODEL):
             path = self.model_dir / asset['filename']
             if not path.is_file() or sha256_file(path) != asset['sha256']:
-                raise ValueError('V2 extraction assets are missing or invalid. Set SGSL_MODEL_DIR to the verified models folder.')
+                raise ValueError('Pose and hand extraction assets are missing or invalid. Set SGSL_MODEL_DIR to the verified models folder.')
         self.lock = Lock()
         # Same factory as training: hashes, thresholds, IMAGE mode and no smoothing.
         self.mp, self.pose, self.hands = _task_landmarkers(self.model_dir, 'full')
@@ -40,6 +50,7 @@ class V2Extractor:
         started = perf_counter()
         frames = []
         first_time = last_time = None
+        aspect = 1.
         with self.lock:
             try:
                 with av.open(BytesIO(content), mode='r') as container:
@@ -54,6 +65,7 @@ class V2Extractor:
                         if (max(frame.width, frame.height) > 1920 or frame.width * frame.height > 1920 * 1080
                                 or min(frame.width, frame.height) < 32):
                             raise ValueError('Capture resolution must be between 32 pixels per side and 1080p.')
+                        aspect = frame.width / frame.height
                         timestamp = float(frame.pts * frame.time_base) if frame.pts is not None else None
                         if timestamp is not None:
                             first_time = timestamp if first_time is None else first_time
@@ -87,7 +99,7 @@ class V2Extractor:
         if len(frames) < 16:
             raise ValueError('Too few captured frames. Keep the camera active for the complete gesture.')
         return np.stack(frames), {'extraction_ms': round((perf_counter() - started) * 1000, 1),
-                                  'decoded_frames': len(frames), 'frame_stride': 1}
+                                  'decoded_frames': len(frames), 'frame_stride': 1, 'aspect': aspect}
 
 
 class V3Extractor(V2Extractor):
@@ -97,6 +109,9 @@ class V3Extractor(V2Extractor):
     stages in the V3 training data were calculated from that reference.
     A fresh VIDEO tracker is created for each clip, matching extract_one.
     """
+    def __init__(self):
+        super().__init__(extraction_model_dir(v3_bundle_paths()))
+
     def extract(self, content):
         from scripts.extraction.hand_extraction_v3 import _landmarker
 

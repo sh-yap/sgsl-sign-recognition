@@ -142,32 +142,26 @@ class BrowserTests(unittest.TestCase):
         self.assertEqual(page.locator('#result-language').inner_text(),'ASL MODEL')
         self.assertTrue(page.locator('#capture').is_enabled())
 
-    def test_search_practice_target_and_model_details(self):
+    def test_search_vocabulary_and_model_details(self):
         page=self.page;page.goto(URL)
         page.get_by_text('SgSL recognition ready',exact=True).wait_for()
         self.assertTrue(page.locator('#capture').is_hidden())
         self.assertEqual(page.locator('#session-state').inner_text(),'Camera off')
         page.locator('#sign-search').fill('app')
         self.assertEqual(page.locator('.sign-chip:visible').count(),2)
-        apple=page.locator('.sign-chip[data-label="apple"]')
-        apple.focus();page.keyboard.press('Space')
-        self.assertEqual(apple.get_attribute('aria-pressed'),'true')
-        self.assertEqual(page.locator('#practice-target').inner_text(),'Apple')
+        self.assertEqual(page.locator('#vocabulary button').count(),0)
         page.locator('#sign-search').fill('not-a-sign')
         self.assertTrue(page.locator('#no-signs').is_visible())
         self.assertEqual(page.locator('#vocabulary-count').inner_text(),'0 of 35')
         page.locator('#sign-search').fill('')
         page.locator('#explore-other').click();page.locator('#explore-sgsl').click()
-        self.assertEqual(apple.get_attribute('aria-pressed'),'true')
-        page.locator('#clear-target').click()
-        self.assertEqual(page.locator('#practice-target').inner_text(),'Free exploration')
         page.locator('#model-info summary').click()
         self.assertTrue(page.locator('#model-info').evaluate('(el)=>el.open'))
         self.assertIn('held-out clips',page.locator('#evaluation-note').text_content())
         self.assertIn('held-out clips',page.locator('#evaluation-note').text_content())
         self.assertIn(page.request.get(URL+'/api/models').json()['sgsl']['pipeline'].upper(),page.locator('#model-detail').text_content())
 
-    def test_target_does_not_bias_request_and_history_is_ephemeral(self):
+    def test_only_accepted_predictions_enter_ephemeral_history(self):
         self.fake_camera();self.synthetic_tracker();page=self.page;payloads=[]
         def predict(route):
             payloads.append(route.request.post_data_json)
@@ -177,7 +171,6 @@ class BrowserTests(unittest.TestCase):
                 'top3':[{'label':'dog','score':.85 if accepted else .35},{'label':'bird','score':.1},{'label':'apple','score':.05}]})
         page.route('**/api/predict/asl',predict)
         page.goto(URL);page.locator('#mode-manual').check();page.locator('#explore-other').click()
-        page.locator('.sign-chip[data-label="apple"]').click()
         page.locator('#start').click();page.locator('#capture').click()
         page.wait_for_function("document.getElementById('top-label').textContent==='Unknown'",timeout=15000)
         self.assertEqual(set(payloads[0]),{'feature_version','landmark_stage','frames'})
@@ -187,7 +180,6 @@ class BrowserTests(unittest.TestCase):
         page.wait_for_function("document.querySelectorAll('#history-list li').length===1",timeout=15000)
         self.assertEqual(page.locator('#top-label').inner_text(),'Dog')
         self.assertEqual(page.locator('#result-tag').inner_text(),'Top match')
-        self.assertIn('Target: Apple',page.locator('#history-list').inner_text())
         self.assertIn('ASL',page.locator('#history-list').inner_text())
         self.assertIn('Dog',page.locator('#history-list').inner_text())
         page.locator('#explore-sgsl').click()
@@ -199,7 +191,6 @@ class BrowserTests(unittest.TestCase):
         page.wait_for_function("document.querySelectorAll('#history-list li').length===1",timeout=15000)
         page.reload();page.get_by_text('SgSL recognition ready',exact=True).wait_for()
         self.assertEqual(page.locator('#history-list li').count(),0)
-        self.assertEqual(page.locator('#practice-target').inner_text(),'Free exploration')
 
 
 if __name__=='__main__':unittest.main()

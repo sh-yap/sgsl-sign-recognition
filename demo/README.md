@@ -31,7 +31,9 @@ The server needs local private model artifacts, not the entire video dataset:
   Until they are provided, SgSL recognition shows unavailable; the ASL take can still
   be selected. **Start camera remains available** for live preview and landmarks.
 - `pose_landmarker_full.task` and `hand_landmarker.task`, by default from
-  `dataset/features/sgsl_adaptation_v2_stride1_posefull/models/`.
+  `dataset/features/sgsl_adaptation_v2_stride1_posefull/models/`. V3 also accepts
+  these files in the selected feature bundle's `models/` folder when unpacked as
+  `sgsl_hand_extraction_v3_selected/` at the repo root or under `dataset/features/`.
 
 To use a compatible **V3 configuration-D** checkpoint, set `SGSL_CHECKPOINT` to its path.
 Set `SGSL_MODEL_DIR` if the two extraction assets live elsewhere. For example:
@@ -88,8 +90,8 @@ sources and font licensing are in `demo/static/assets/README.md`.
 
 ## Studio interface and language selection
 
-The studio uses a desktop controls column with three groups: Language,
-Recognition mode and optional Practice word. Narrow screens move these controls
+The studio uses a desktop controls column for Language and Recognition mode.
+Narrow screens move these controls
 above the recognition workspace. Model readiness sits beside the active language,
 and recent accepted recognitions appear directly below the camera/results. The
 studio expands beyond the introduction’s reading width, prioritising a large camera
@@ -103,14 +105,59 @@ preview with a compact results column. Signing tips expand inside the results ca
   opens a new one for the selected model. Late messages from the old stream are ignored.
 - The camera preview works even if the selected model is missing or metadata
   cannot load. In preview-only mode, no recognition frames are sent.
-- Search the vocabulary and choose a meaning as a reminder. It never enters an
-  inference request or biases the model. Changing it does not restart live mode.
+- Search the vocabulary to see supported meanings. Use the Learning tab to select
+  a sign for guided practice.
 - The notebook keeps the last six accepted predictions in browser memory. Unknown
   and stabilizing results are never added. An unchanged live label is deduplicated
   until it changes or recognition is rejected / hands leave the frame.
 - Clear history removes notebook entries without stopping the live camera.
 - Research notes identify the loaded weights and their actual saved/verified
   held-out score. Offline dataset metrics do not measure continuous live accuracy.
+
+## Learning: guided SgSL practice
+
+Open **Learning**, select a meaning, then **Start camera → Record attempt**.
+Wait for the two-second countdown, sign once, and choose **Finish attempt**.
+Recording stops automatically after five seconds. You can cancel at any point.
+Switching back to Recognition closes the practice camera and pending request.
+
+- Learning uses SgSL V3 and the same manual recognition score/margin checks as
+  Recognition mode. It also checks for usable tracking and signing activity.
+  If recognition is uncertain or another sign is the closest accepted match,
+  the app withholds similarity scores. This is a provisional reject option, not
+  validated detection of all unsupported signs.
+- For a recognised attempt, it compares the active signing interval to the
+  selected sign's front-view V3 landmark examples. It aligns sequences with
+  dynamic time warping and measures hand path, placement relative to the shoulders,
+  and palm-scaled finger geometry. The overall similarity averages these three
+  measures for the closest usable example. Missing tracking can prevent scoring.
+- Scores and match bands are preliminary comparisons with recorded examples, not
+  grades or percentages of correct signing. Use a front-facing camera. The scores
+  do not assess facial expression or distinguish all valid signing variations.
+- For similarity feedback, keep the selected V3 bundle's `derived_manifest.csv`,
+  `dataset_fingerprint.json` and `landmarks/` together in
+  `sgsl_hand_extraction_v3_selected/` at the repo root or under `dataset/features/`.
+  Set `SGSL_LEARNING_FEATURE_DIR` if it lives elsewhere. The raw videos and
+  `active_landmarks/` are unnecessary. With only the checkpoint and `.task` files,
+  Learning can still report a confident recognition, without similarity scores.
+
+Learning includes faceless, front-facing SgSL animations and preview images
+for all 35 signs in `demo/static/assets/learning/`. They show one example per sign
+at normal speed with a synchronized hand close-up and a drawn neutral pose at both ends.
+The animations use shoulder,
+arm and hand landmarks, with no source footage, facial landmarks or audio.
+To replace a video, set `SGSL_LEARNING_MEDIA_DIR` to a dedicated local directory
+containing clips cleared for the demo audience. Name each MP4 by its app label
+(e.g. `family.mp4`). Local clips take precedence. No audio is recorded from the
+learner, and their capture is processed in memory by the local server.
+
+For example, place approved MP4 files in `dataset/learning_media/` and, from
+the repo root in PowerShell, run:
+
+```powershell
+$env:SGSL_LEARNING_MEDIA_DIR = (Resolve-Path '.\dataset\learning_media').Path
+.\.venv-demo\Scripts\python.exe -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
+```
 
 ## Continuous live recognition
 

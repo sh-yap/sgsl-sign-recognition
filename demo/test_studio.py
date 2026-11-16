@@ -60,8 +60,8 @@ class StudioTests(unittest.TestCase):
         self.assertNotIn('Compare languages',page.locator('body').inner_text())
         self.assertEqual(page.locator('.sign-chip').count(),35)
         page.locator('#sign-search').fill('app');self.assertEqual(page.locator('.sign-chip:visible').count(),2)
-        page.locator('.sign-chip[data-label="appointment"]').click()
-        self.assertEqual(page.locator('#practice-target').inner_text(),'Appointment')
+        self.assertEqual(page.locator('#vocabulary .sign-chip:visible').all_text_contents(), ['Apple', 'Appointment'])
+        self.assertEqual(page.locator('#vocabulary button').count(), 0)
         page.locator('#explore-sgsl').click();self.assertEqual(page.locator('#language').input_value(),'sgsl')
         for width in (360,390,768,1024,1440):
             page.set_viewport_size({'width':width,'height':900})
@@ -73,7 +73,6 @@ class StudioTests(unittest.TestCase):
         page.wait_for_function('testSockets[0]?.sent.length===1')
         page.wait_for_timeout(1100)
         self.assertEqual(page.evaluate('testSockets[0].sent.length'),1)
-        page.locator('.sign-chip[data-label="apple"]').click()
         page.locator('#explore-sgsl').click()
         self.assertEqual(page.evaluate('testSockets.length'),1)
         for index in range(6):
@@ -114,17 +113,17 @@ class StudioTests(unittest.TestCase):
         self.assertTrue(page.evaluate("testStream.getTracks().every(t=>t.readyState==='ended')"))
         self.assertEqual(page.evaluate('window.recordings'),0)
 
-    def test_manual_capture_remains_separate_and_target_is_not_sent(self):
+    def test_manual_capture_sends_landmarks_and_adds_a_prediction_to_history(self):
         self.ready_models();self.fake_camera();page=self.page;payloads=[]
         page.route('**/api/predict/asl',lambda route:(payloads.append(route.request.post_data_json),route.fulfill(json={
             'language':'asl','status':'ok','decision':{'state':'accepted','label':'yes'},'quality':{'frames':35},'top3':[{'label':'yes','score':.8},{'label':'no','score':.1},{'label':'apple','score':.05}]})))
         page.goto(URL);page.locator('#explore-other').click();page.locator('#mode-manual').check()
-        page.locator('.sign-chip[data-label="apple"]').click();page.locator('#start').click();page.locator('#capture').click()
+        page.locator('#start').click();page.locator('#capture').click()
         page.wait_for_function("document.getElementById('top-label').textContent==='Yes'",timeout=15000)
         self.assertEqual(len(payloads),1)
         self.assertEqual(set(payloads[0]),{'feature_version','landmark_stage','frames'})
         self.assertEqual(page.evaluate('window.recordings'),1)
-        self.assertIn('Target: Apple',page.locator('#history-list').inner_text())
+        self.assertIn('Yes',page.locator('#history-list').inner_text())
         page.locator('#clear-history').click();self.assertEqual(page.locator('#history-list li').count(),0)
         page.reload();self.assertEqual(page.locator('#history-list li').count(),0)
 
@@ -162,6 +161,58 @@ class StudioTests(unittest.TestCase):
         # A response without the decision contract cannot silently bypass rejection.
         page.evaluate("testSockets[0].emit({type:'prediction',language:'sgsl',status:'ok',frame_processing_ms:20,top3:[{label:'dog',score:.99}]})")
         self.assertEqual(page.locator('#top-label').inner_text(),'Unknown')
+
+
+    def test_learning_early_finish_scores_and_uncertainty(self):
+        self.ready_models(); self.fake_camera(); self.delayed_socket(); page = self.page
+        page.route('**/api/learning/catalog', lambda route: route.fulfill(json={
+            'ready': True, 'countdown_seconds': 2, 'capture_seconds': 5,
+            'signs': [{'label': 'apple', 'comparison_available': True, 'video_url': None},
+                      {'label': 'bird', 'comparison_available': True, 'video_url': None}],
+        }))
+        submissions = []
+
+        def assess(route):
+            submissions.append(route.request.post_data_buffer)
+            payload = {'state': 'uncertain', 'target': 'apple'} if len(submissions) > 1 else {
+                'state': 'assessed', 'target': 'apple', 'examples_compared': 3,
+                'similarity': {'overall': .63, 'movement': .82, 'location': .60, 'handshape': .47},
+                'bands': {'overall': 'partial', 'movement': 'close', 'location': 'partial', 'handshape': 'different'},
+            }
+            route.fulfill(json=payload)
+
+        page.route('**/api/learning/assess/apple', assess)
+        page.goto(URL)
+        page.get_by_role('tab', name='Learning').click()
+        self.assertIn('Choose an SgSL sign', page.locator('#learning-reference-empty').inner_text())
+        page.locator('#learning-sign').select_option('bird')
+        page.wait_for_function("document.querySelector('#learning-reference-video').readyState >= 1")
+        self.assertTrue(page.locator('#learning-reference-video').is_visible())
+        self.assertTrue(page.locator('#learning-reference-empty').is_hidden())
+        self.assertTrue(page.locator('#learning-start').is_enabled())
+        page.locator('#learning-sign').select_option('apple')
+        page.wait_for_function("document.querySelector('#learning-reference-video').readyState >= 1")
+        self.assertTrue(page.locator('#learning-reference-video').is_visible())
+        self.assertTrue(page.locator('#learning-reference-empty').is_hidden())
+        page.locator('#learning-start').click()
+        page.locator('#learning-record').click()
+        page.locator('#learning-finish').click()
+        page.get_by_text('Your attempt at Apple', exact=True).wait_for()
+        self.assertEqual(page.locator('.learning-metric').count(), 4)
+        self.assertIn('Close match', page.locator('#learning-metrics').inner_text())
+        self.assertTrue(submissions[0])
+        self.assertEqual(page.evaluate('testSockets.length'), 0)
+
+        page.locator('#learning-record').click()
+        page.locator('#learning-finish').click()
+        page.get_by_text('No confident match', exact=True).wait_for()
+        self.assertTrue(page.locator('#learning-metrics').is_hidden())
+
+        page.locator('#learning-record').click()
+        page.get_by_role('tab', name='Recognition').click()
+        self.assertTrue(page.evaluate("testStream.getTracks().every(track => track.readyState === 'ended')"))
+        self.assertEqual(len(submissions), 2)
+        self.assertTrue(page.locator('#learning-panel').is_hidden())
 
 
 if __name__=='__main__':unittest.main()

@@ -23,6 +23,12 @@ V3_API_VERSION = 'sgsl_hand_extraction_v3_D_capture_v1'
 DEFAULT_V3_CHECKPOINT = ROOT / 'outputs/team_experiments/hand_extraction_v3_selected/ft2_hand_dropout/all_views/fold_01/seed_42/best.pt'
 
 
+def v3_bundle_paths():
+    """Support both the research layout and a bundle unpacked at the repository root."""
+    name = 'sgsl_hand_extraction_v3_selected'
+    return (ROOT / 'dataset/features' / name, ROOT / name)
+
+
 def configured_checkpoints():
     if os.environ.get('SGSL_CHECKPOINTS'):
         values = json.loads(os.environ['SGSL_CHECKPOINTS'])

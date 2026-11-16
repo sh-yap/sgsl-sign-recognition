@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from demo.inference import ROOT, BaselinePredictor
+from demo.learning import CAPTURE_SECONDS, COUNTDOWN_SECONDS, LearningCatalog
 from demo.sgsl import FEATURE_CONFIG, SgSLPredictor
 from demo.v3 import V3_API_VERSION, V3Predictor
 from demo.recognition import AcceptancePolicy
@@ -22,6 +23,7 @@ MAX_VIDEO_BYTES = 12_000_000
 @asynccontextmanager
 async def lifespan(app):
     app.state.acceptance = {code: AcceptancePolicy.from_env(code) for code in ('sgsl', 'asl')}
+    app.state.learning = LearningCatalog()
     app.state.predictor = app.state.extractor = None
     app.state.startup_error = None
     app.state.capture_busy = False
@@ -105,7 +107,7 @@ async def live(websocket: WebSocket, language: str = 'sgsl'):
 
 @app.get('/')
 def index():
-    return FileResponse(STATIC / 'index.html')
+    return FileResponse(STATIC / 'index.html', headers={'Cache-Control': 'no-cache'})
 
 
 def require_ready(request):
@@ -182,16 +184,48 @@ async def predict(request: Request):
         raise HTTPException(422, str(exc)) from exc
 
 
-def process_capture(state, content):
+def process_capture(state, content, target=None):
     frames, extraction = state.extractor.extract(content)
-    if state.pipeline == 'v3':
-        return {**state.predictor.predict(**frames), **extraction}
-    return {**state.predictor.predict(frames), **extraction}
+    prediction = state.predictor.predict(**frames) if state.pipeline == 'v3' else state.predictor.predict(frames)
+    result = state.acceptance['sgsl'].apply({**prediction, **extraction})
+    if target is not None:
+        return state.learning.assess(target, result, frames['frames'], extraction['aspect'])
+    return result
 
 
 @app.post('/api/capture')
 async def capture(request: Request):
     require_ready(request)
+    return await capture_video(request)
+
+
+@app.get('/api/learning/catalog')
+def learning_catalog(request: Request):
+    state = request.app.state
+    ready = bool(state.pipeline == 'v3' and state.predictor and state.extractor and not state.startup_error)
+    return {'signs': state.learning.options(), 'ready': ready,
+            'countdown_seconds': COUNTDOWN_SECONDS, 'capture_seconds': CAPTURE_SECONDS}
+
+
+@app.get('/api/learning/reference/{target}')
+def learning_reference(target: str, request: Request):
+    path = request.app.state.learning.video(target)
+    if path is None:
+        raise HTTPException(404, 'No reference video is available for this sign.')
+    return FileResponse(path, media_type='video/mp4', headers={'Cache-Control': 'private, no-store'})
+
+
+@app.post('/api/learning/assess/{target}')
+async def learning_assess(target: str, request: Request):
+    predictor = require_ready(request)
+    if request.app.state.pipeline != 'v3':
+        raise HTTPException(503, 'Learning mode requires the SgSL V3 model.')
+    if target not in predictor.classes:
+        raise HTTPException(404, 'Choose a sign from the SgSL vocabulary.')
+    return await capture_video(request, target=target)
+
+
+async def capture_video(request, target=None):
     if request.headers.get('content-type', '').split(';')[0].strip() not in ('video/webm', 'video/mp4'):
         raise HTTPException(415, 'Use a WebM or MP4 video capture.')
     state = request.app.state
@@ -200,8 +234,7 @@ async def capture(request: Request):
     state.capture_busy = True
     try:
         content = await bounded_body(request, MAX_VIDEO_BYTES)
-        result = await run_in_threadpool(process_capture, state, content)
-        return state.acceptance['sgsl'].apply(result)
+        return await run_in_threadpool(process_capture, state, content, target)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     finally:

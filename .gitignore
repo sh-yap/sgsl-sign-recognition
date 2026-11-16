@@ -29,10 +29,12 @@ secrets*.json
 /dataset/
 /outputs/
 /tmp/
+/sgsl_hand_extraction_v3_selected/
+/__sgsl_hand_extraction_v3_selected/
 
 # Generated model/media packages should be shared as controlled artifacts,
-# not committed to ordinary Git history. Existing frozen baseline files that
-# are already tracked remain tracked until explicitly removed from the index.
+# not committed to ordinary Git history. The faceless Learning animations are
+# bundled with the demo. Existing frozen baseline files remain tracked.
 *.pt
 *.pth
 *.ckpt
@@ -44,6 +46,7 @@ secrets*.json
 *.mov
 *.MOV
 *.mp4
+!/demo/static/assets/learning/*.mp4
 *.avi
 *.mkv
 *.webm

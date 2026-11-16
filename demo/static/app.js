@@ -1,5 +1,6 @@
 import {packHolistic} from './motion.js';
 import {LiveChannel} from './live.js';
+import {createLearning} from './learning.js?v=learning-preview-12';
 const $ = id => document.getElementById(id);
 const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
 const MEDIAPIPE = 'https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629';
@@ -8,9 +9,11 @@ let models, metadata, detector, stream, loopTimer, frameInFlight, overlayLoading
 let running = false, starting = false, trackerReady = false, trackingError = false;
 let session = 0, predictionEpoch = 0, capture = null, request = null, busy = false;
 let monitorTimer = null, lastVideoTime = -1, lastResult = 0, lastFrameTime = 0, smoothFps = 0, submittedAt = 0;
-let practiceTarget = '', experience = 'sgsl';
+let experience = 'sgsl';
 let liveChannel = null, livePaused = false, liveState = 'off';
 let lastLiveRecorded = '';
+let activeTab = 'recognition';
+const learning = createLearning();
 const recentResults = [];
 const selection = () => $('language').value;
 const languages = () => [selection()];
@@ -259,7 +262,7 @@ function startLive() {
       if(isAccepted(result)) {
         const label=result.decision.label;
         if(label!==lastLiveRecorded) {
-          rememberResult([{status:'fulfilled',value:result}],{target:practiceTarget,languages:[language]});lastLiveRecorded=label;
+          rememberResult([{status:'fulfilled',value:result}],{languages:[language]});lastLiveRecorded=label;
         }
       } else if(result.decision?.state!=='stabilizing') {
         lastLiveRecorded='';
@@ -278,7 +281,7 @@ function newCapture() {
   if (!mime) throw new Error('This browser cannot record a supported clip. Try Chrome or Edge.');
   const recorder = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 1200000});
   const state = {recorder, chunks: [], frames: [], cancelled: false, bytes: 0,
-    epoch: predictionEpoch, languages: chosen, startedAt: 0, target: practiceTarget};
+    epoch: predictionEpoch, languages: chosen, startedAt: 0};
   capture = state;
   recorder.ondataavailable = ({data}) => {
     if (state.cancelled || !data.size) return;
@@ -369,7 +372,7 @@ function renderResult(result, language, prefix) {
   const top = result.top3[0];
   cardState(prefix, 'result', 'Top match');
   $(prefix + 'top-label').textContent = displayName(top.label);
-  $(prefix + 'prediction-note').textContent = `Best ${languageName(language)} model match. Check against your intended sign.`;
+  $(prefix + 'prediction-note').textContent = `Best ${languageName(language)} model match.`;
   $(prefix + 'scores').replaceChildren(...scoreRows(result.top3));
   if (!prefix) document.querySelectorAll('.sign-chip').forEach(chip => chip.classList.toggle('active', chip.dataset.label === top.label));
 }
@@ -441,25 +444,15 @@ function updateModel() {
     ? `Unknown rejection is enabled: score ≥ ${(policy.min_score * 100).toFixed(0)}%, lead over second choice ≥ ${(policy.min_margin * 100).toFixed(0)} percentage points, and ${policy.stable_updates} consecutive matching updates in live mode. Manual capture checks each clip once. These settings are provisional and uncalibrated; an unsupported sign can still pass.`
     : 'Acceptance settings could not be loaded. Predictions without an explicit accepted decision are displayed as Unknown.';
   const vocabulary = metadata?.classes || models?.sgsl?.classes || models?.asl?.classes || [];
-  if (!vocabulary.includes(practiceTarget)) practiceTarget = '';
   $('signs').replaceChildren(...vocabulary.map(label => {
-    const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'sign-chip';
+    const chip = document.createElement('span'); chip.className = 'sign-chip';
     chip.dataset.label = label; chip.textContent = displayName(label);
-    chip.addEventListener('click', () => setMeaning(label));
     return chip;
   }));
-  updatePractice(); filterVocabulary(); syncExperience();
+  filterVocabulary(); syncExperience();
   resetMode();
   if (!metadata) notice(`${languageName(chosen[0])} recognition is awaiting its trained model. You can still turn on the camera and explore live landmarks. Setup information is in Research notes below.`);
   controls();
-}
-function updatePractice() {
-  $('practice-target').textContent=practiceTarget?displayName(practiceTarget):'Free exploration';$('clear-target').hidden=!practiceTarget;
-  document.querySelectorAll('.sign-chip').forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.label===practiceTarget)));
-  document.querySelectorAll('[data-meaning]').forEach(chip=>chip.setAttribute('aria-pressed',String(chip.dataset.meaning===practiceTarget)));
-}
-function setMeaning(value) {
-  practiceTarget=value;updatePractice();
 }
 function syncExperience() {
   $('studio').dataset.language=selection();
@@ -473,10 +466,27 @@ function syncExperience() {
     :'Start with SgSL. Turn on the live camera and sign naturally. Predictions update while you keep signing.';
 }
 function chooseExperience(value) {
+  chooseTab('recognition');
   const language=value==='other'?$('other-language').value:'sgsl';
   if(experience===value&&selection()===language){syncExperience();return;}
   experience=value;$('language').value=language;
   if(models)updateModel();else syncExperience();
+}
+function chooseTab(value, focus = false) {
+  if (activeTab !== value) {
+    activeTab = value;
+    for (const tab of ['recognition', 'learning']) {
+      const selected = tab === value;
+      $(`${tab}-tab`).setAttribute('aria-selected', String(selected));
+      $(`${tab}-tab`).tabIndex = selected ? 0 : -1;
+      $(`${tab}-panel`).hidden = !selected;
+    }
+    $('experience-description').hidden = value === 'learning';
+    $('learning-description').hidden = value !== 'learning';
+    if (value === 'learning') { stopCamera(); learning.open(); }
+    else { learning.close(); resetMode(); }
+  }
+  if (focus) $(`${value}-tab`).focus();
 }
 function filterVocabulary() {
   const query=$('sign-search').value.trim().toLowerCase(),chips=[...document.querySelectorAll('.sign-chip')];let count=0;
@@ -484,9 +494,8 @@ function filterVocabulary() {
   $('vocabulary-count').textContent=query?`${count} of ${chips.length}`:`${chips.length} meanings`;$('no-signs').hidden=count>0;
 }
 function rememberResult(outcomes, state) {
-  // A practice target is a UI reminder only: it never enters either API request.
   if (!outcomes.some(outcome => outcome.status === 'fulfilled' && isAccepted(outcome.value))) return;
-  recentResults.unshift({time: new Date(), target: state.target, results: outcomes.map((outcome, index) => ({
+  recentResults.unshift({time: new Date(), results: outcomes.map((outcome, index) => ({
     language: state.languages[index], top: outcome.status === 'fulfilled' && isAccepted(outcome.value) ? outcome.value.top3[0] : null,
   }))});
   recentResults.splice(6);
@@ -498,10 +507,9 @@ function renderHistory() {
   $('history-list').replaceChildren(...recentResults.map(entry => {
     const row = document.createElement('li');
     const meta = document.createElement('div'); meta.className = 'history-meta';
-    const target = document.createElement('span'); target.textContent = entry.target ? `Target: ${displayName(entry.target)}` : 'Free exploration';
     const time = document.createElement('time'); time.dateTime = entry.time.toISOString();
     time.textContent = entry.time.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
-    meta.append(target, time);
+    meta.append(time);
     const results = document.createElement('div'); results.className = 'history-models';
     entry.results.forEach(({language, top}) => {
       const item = document.createElement('span');
@@ -514,9 +522,24 @@ function renderHistory() {
   }));
 }
 $('sign-search').addEventListener('input',filterVocabulary);
-$('clear-target').addEventListener('click',()=>setMeaning(''));
 $('clear-history').addEventListener('click',()=>{recentResults.length=0;renderHistory();});
 document.querySelectorAll('[data-experience]').forEach(element=>element.addEventListener('click',()=>chooseExperience(element.dataset.experience)));
+document.querySelectorAll('[data-open-learning]').forEach(element => element.addEventListener('click', () => chooseTab('learning', true)));
+for (const tab of ['recognition', 'learning']) {
+  const button = $(`${tab}-tab`);
+  button.addEventListener('click', () => chooseTab(tab));
+  button.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    chooseTab(event.key === 'Home' ? 'recognition' : event.key === 'End' ? 'learning' :
+      tab === 'recognition' ? 'learning' : 'recognition', true);
+  });
+}
+if (location.hash === '#learning-panel') chooseTab('learning');
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#learning-panel') chooseTab('learning');
+  else if (location.hash === '#studio') chooseTab('recognition');
+});
 $('other-language').addEventListener('change',()=>chooseExperience('other'));
 $('language').addEventListener('change',()=>{experience=selection()==='sgsl'?'sgsl':'other';updateModel();});
 $('start').addEventListener('click',startCamera);
@@ -535,9 +558,12 @@ document.querySelectorAll('input[name="recognition-mode"]').forEach(input => inp
   $('capture-mode').value = input.value;
   resetMode();
 }));
-document.querySelectorAll('[data-meaning]').forEach(chip => chip.addEventListener('click', () => setMeaning(chip.dataset.meaning)));
-window.addEventListener('pagehide',stopCamera);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(running||starting)){stopCamera();notice('Camera paused because this tab was hidden. Start it again when ready.');}});
+window.addEventListener('pagehide',()=>{stopCamera();learning.pause();});
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden) return;
+  learning.pause();
+  if (running || starting) { stopCamera();notice('Camera paused because this tab was hidden. Start it again when ready.'); }
+});
 controls();
 try {
   const response=await fetch('/api/models',{signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error('Models unavailable');
