@@ -7,8 +7,8 @@
   <title>AAI3001 · Group 7 | Sign Language Studio</title>
   <link rel="icon" type="image/jpeg" href="/static/assets/sit-logo.jpg">
   <link rel="preload" href="/static/assets/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/static/style.css?v=learning-preview-3">
-  <script type="module" src="/static/app.js?v=learning-preview-12"></script>
+  <link rel="stylesheet" href="/static/style.css?v=replay-4">
+  <script type="module" src="/static/app.js?v=landmark-text-19"></script>
 </head>
 <body>
   <a class="skip-link" href="#studio">Skip to the sign studio</a>
@@ -142,8 +142,41 @@
           <p class="eyebrow">03 / REVIEW YOUR ATTEMPT</p>
           <h3 id="learning-feedback-heading">Practice feedback</h3>
           <div role="status" aria-atomic="true"><strong id="learning-result-title">Ready when you are</strong><p id="learning-result-note">Your feedback will appear after your attempt.</p></div>
+            <p id="learning-review-source" class="learning-privacy" hidden></p>
+            <p id="learning-review-request-status" class="learning-status" role="status" aria-live="polite"></p>
+            <button type="button" id="learning-retry-review" hidden>Retry Qwen analysis</button>
+            <details id="learning-review-diagnostics" class="learning-score-details" hidden><summary>Review details</summary><p id="learning-review-diagnostics-text"></p><div id="learning-review-evidence"></div></details>
+            <section id="learning-correction" class="learning-correction" hidden aria-labelledby="learning-correction-heading">
+            <div class="learning-focus-heading">
+              <div><p class="eyebrow">ONE THING TO TRY</p><h4 id="learning-correction-heading">Targeted correction</h4><span id="learning-correction-status" class="learning-correction-status"></span></div>
+              <span id="learning-correction-phase" class="learning-focus-phase"></span>
+            </div>
+            <p id="learning-correction-message" class="learning-correction-message"></p>
+            <div class="learning-review-grid" aria-label="Annotated attempt replay">
+              <div class="learning-review-video learning-review-annotated">
+                <span class="learning-review-label">Annotated attempt replay</span>
+                <div class="learning-overlay-stage" id="learning-overlay-stage">
+                  <video id="learning-attempt-review" controls playsinline preload="metadata" aria-label="Your recorded attempt"></video>
+                  <canvas id="learning-attempt-overlay" aria-hidden="true"></canvas>
+                </div>
+                <div class="learning-overlay-legend" id="learning-overlay-legend" hidden><span><i class="learning-legend-dot learning-legend-expected"></i>Intended</span><span><i class="learning-legend-dot learning-legend-actual"></i>Your movement</span><span><i class="learning-legend-arrow">→</i>Suggested adjustment</span></div>
+              </div>
+            </div>
+            <details class="learning-reference-replay" id="learning-reference-replay"><summary>Watch reference again</summary><div class="learning-review-video learning-review-target"><span class="learning-review-label">Reference sign</span><video id="learning-correction-video" controls playsinline preload="metadata" aria-label="Reference sign video"></video></div></details>
+            <div class="learning-error-timeline" id="learning-error-timeline" hidden aria-label="Detected error intervals"></div>
+            <label class="learning-overlay-toggle" id="learning-overlay-toggle" for="learning-correction-guide" hidden><input type="checkbox" id="learning-correction-guide" checked> Show visual guide</label>
+            <p id="learning-correction-progress" class="learning-correction-progress" role="status"></p>
+            <p id="learning-playback-note" class="learning-correction-progress" role="status"></p>
+            <div class="learning-review-actions">
+              <button type="button" id="learning-correction-loop">Replay targeted section</button>
+              <button type="button" id="learning-correction-slow">0.5× slow replay</button>
+              <button type="button" id="learning-correction-full" class="text-button">View full attempt</button>
+              <button type="button" id="learning-correction-next" class="primary">Try again</button>
+            </div>
+          </section>
           <div id="learning-metrics" class="learning-metrics" hidden></div>
-          <p id="learning-score-note" class="learning-privacy" hidden>These scores describe similarity to front-facing examples. They are not grades or percentages of correctness.</p>
+          <details id="learning-score-details" class="learning-score-details" hidden><summary>Similarity details</summary><div id="learning-score-details-body"></div></details>
+          <p id="learning-score-note" class="learning-privacy" hidden>These numbers describe similarity to the closest front-facing example. The range-based outcome above is the practice feedback.</p>
         </section>
       </section>
     </section>

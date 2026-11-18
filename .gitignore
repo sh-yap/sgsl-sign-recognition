@@ -54,3 +54,13 @@ secrets*.json
 /artifacts/packages/
 
 baseline/asl_to_signbank_module_v3/.mplconfig/
+
+# Local practice exports used for optional regression checks; keep personal
+# attempts off GitHub. Tests skip these cases when the files are absent.
+/demo/fixtures/saved_*_attempt*.json
+/demo/fixtures/landmark_text_v1_regressions.json
+landmark-analysis*.json
+
+# Generated analysis reports; the source scripts and runtime calibration stay tracked.
+/reports/landmark_text_*.json
+/reports/learning_ranges*.json

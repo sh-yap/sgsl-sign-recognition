@@ -1,6 +1,6 @@
 import {packHolistic} from './motion.js';
 import {LiveChannel} from './live.js';
-import {createLearning} from './learning.js?v=learning-preview-12';
+import {createLearning} from './learning.js?v=landmark-text-19';
 const $ = id => document.getElementById(id);
 const video = $('video'), canvas = $('overlay'), ctx = canvas.getContext('2d');
 const MEDIAPIPE = 'https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629';

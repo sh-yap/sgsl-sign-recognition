@@ -49,14 +49,19 @@ class V2Extractor:
             raise ValueError('Provide a nonempty capture smaller than 12 MB.')
         started = perf_counter()
         frames = []
+        timestamps = []
         first_time = last_time = None
         aspect = 1.
+        video_width = video_height = 0
+        fallback_fps = 30.0
         with self.lock:
             try:
                 with av.open(BytesIO(content), mode='r') as container:
                     if len(container.streams.video) != 1:
                         raise ValueError('Capture must contain exactly one video stream.')
                     stream = container.streams.video[0]
+                    if stream.average_rate:
+                        fallback_fps = float(stream.average_rate)
                     if container.duration and container.duration / av.time_base > MAX_SECONDS:
                         raise ValueError('Capture must be at most six seconds long.')
                     for frame in container.decode(stream):
@@ -66,7 +71,10 @@ class V2Extractor:
                                 or min(frame.width, frame.height) < 32):
                             raise ValueError('Capture resolution must be between 32 pixels per side and 1080p.')
                         aspect = frame.width / frame.height
+                        video_width, video_height = frame.width, frame.height
                         timestamp = float(frame.pts * frame.time_base) if frame.pts is not None else None
+                        if timestamp is None:
+                            timestamp = len(frames) / max(fallback_fps, 1.0)
                         if timestamp is not None:
                             first_time = timestamp if first_time is None else first_time
                             if last_time is not None and timestamp < last_time and not allow_timestamp_correction:
@@ -94,12 +102,15 @@ class V2Extractor:
                             for i, point in enumerate(points[:21]):
                                 values[offset + i] = (point.x, point.y, point.z, 1.)
                         frames.append(values)
+                        timestamps.append(float(timestamp - (first_time or 0.0)))
             except av.error.FFmpegError as exc:
                 raise ValueError('The capture could not be decoded. Try capturing again in Chrome or Edge.') from exc
         if len(frames) < 16:
             raise ValueError('Too few captured frames. Keep the camera active for the complete gesture.')
         return np.stack(frames), {'extraction_ms': round((perf_counter() - started) * 1000, 1),
-                                  'decoded_frames': len(frames), 'frame_stride': 1, 'aspect': aspect}
+                                  'decoded_frames': len(frames), 'frame_stride': 1, 'aspect': aspect,
+                                  'timestamps': timestamps, 'video_width': video_width,
+                                  'video_height': video_height, 'fps': fallback_fps}
 
 
 class V3Extractor(V2Extractor):

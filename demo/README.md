@@ -116,30 +116,36 @@ preview with a compact results column. Signing tips expand inside the results ca
 
 ## Learning: guided SgSL practice
 
-Open **Learning**, select a meaning, then **Start camera → Record attempt**.
-Wait for the two-second countdown, sign once, and choose **Finish attempt**.
-Recording stops automatically after five seconds. You can cancel at any point.
-Switching back to Recognition closes the practice camera and pending request.
+Open **Learning**, select a sign, then **Start camera** and **Record attempt**. After
+signing, choose **Finish attempt**; recording also stops after five seconds.
+Switching back to Recognition closes the practice camera.
 
-- Learning uses SgSL V3 and the same manual recognition score/margin checks as
-  Recognition mode. It also checks for usable tracking and signing activity.
-  If recognition is uncertain or another sign is the closest accepted match,
-  the app withholds similarity scores. This is a provisional reject option, not
-  validated detection of all unsupported signs.
-- For a recognised attempt, it compares the active signing interval to the
-  selected sign's front-view V3 landmark examples. It aligns sequences with
-  dynamic time warping and measures hand path, placement relative to the shoulders,
-  and palm-scaled finger geometry. The overall similarity averages these three
-  measures for the closest usable example. Missing tracking can prevent scoring.
-- Scores and match bands are preliminary comparisons with recorded examples, not
-  grades or percentages of correct signing. Use a front-facing camera. The scores
-  do not assess facial expression or distinguish all valid signing variations.
-- For similarity feedback, keep the selected V3 bundle's `derived_manifest.csv`,
-  `dataset_fingerprint.json` and `landmarks/` together in
-  `sgsl_hand_extraction_v3_selected/` at the repo root or under `dataset/features/`.
-  Set `SGSL_LEARNING_FEATURE_DIR` if it lives elsewhere. The raw videos and
-  `active_landmarks/` are unnecessary. With only the checkpoint and `.task` files,
-  Learning can still report a confident recognition, without similarity scores.
+- Learning uses the existing SgSL V3 recognizer and its acceptance checks. A
+  different or uncertain recognized sign receives no teaching comparison.
+- Accepted attempts are aligned with front-facing landmark examples for the
+  selected sign variant. Recognition and similarity scores remain local;
+  similarity numbers are descriptive and appear under **Similarity details**.
+- Qwen landmark text analysis receives compact numerical evidence, including
+  finger and thumb-pair trajectories, tracking quality, and aligned time windows.
+  It receives no video frames or photos. See [QWEN_SETUP.md](QWEN_SETUP.md) for
+  setup, request limits, and model details.
+- The server checks each proposed correction against the named hand, finger,
+  action, cited interval, and available measurements. Compatible findings in
+  the same hand and interval can form one natural teaching instruction. All
+  accepted corrections remain selectable. If Qwen is unavailable, local
+  landmark feedback remains available and is labelled separately.
+- Replay shows the recorded attempt with tracked shoulders, arms, and hands.
+  It slows only at the selected correction interval, without pausing. The
+  reference animation remains available under **Watch reference again**.
+  Replay, correction selection, and exporting analysis make no API request.
+- The first reviewed teaching profiles are Apple, Dog, and Family in
+  `scripts/learning_teaching_profiles.json`. They are marked for instructor
+  review. The landmark comparison is available across the catalogue, but
+  teaching accuracy across all signs has not been independently validated.
+- The selected V3 bundle needs `derived_manifest.csv`, `dataset_fingerprint.json`,
+  and `landmarks/` together in `sgsl_hand_extraction_v3_selected/` at the repo
+  root or under `dataset/features/`. Set `SGSL_LEARNING_FEATURE_DIR` if it lives
+  elsewhere. Raw reference videos are not required for landmark comparison.
 
 Learning includes faceless, front-facing SgSL animations and preview images
 for all 35 signs in `demo/static/assets/learning/`. They show one example per sign

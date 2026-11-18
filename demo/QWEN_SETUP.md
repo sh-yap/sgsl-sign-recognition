@@ -1,0 +1,63 @@
+﻿# Qwen landmark feedback
+
+Learning uses `qwen3.8-27b` through Alibaba Model Studio to turn aligned
+landmark measurements into teaching suggestions. Recognition, similarity,
+landmark extraction, and replay stay local. Qwen receives compact numerical
+measurements only after the recognizer accepts the selected sign; no video
+frames or photos are sent.
+
+## Setup on the demo computer
+
+1. Install the demo Python environment and model assets as described in
+   [README.md](README.md).
+2. Create a Model Studio API key in the Singapore/International workspace.
+   Check that the chosen model has quota. If you want requests to stop when
+   trial quota ends, enable **Free Quota Only** in Model Studio.
+3. From the project root, run:
+
+   ```powershell
+   .\demo\start-learning.ps1
+   ```
+
+   The launcher prompts for the API key and workspace ID or its full
+   OpenAI-compatible base URL. They remain in that terminal session only.
+   Restarting in a new terminal requires entering them again. You may select
+   a different available text model with `-TextModel MODEL_NAME`.
+4. Open `http://localhost:8012` and use **Learning**.
+
+If script execution is blocked, run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\demo\start-learning.ps1
+```
+
+For manual startup, set `QWEN_API_KEY` (or `DASHSCOPE_API_KEY`) and either
+`QWEN_WORKSPACE_ID` or `QWEN_BASE_URL`, then run the Uvicorn command in
+[README.md](README.md). `SGSL_QWEN_TEXT_MODEL` selects the model; the default
+is `qwen3.8-27b`. `SGSL_VLM_TIMEOUT_SECONDS` sets the retry budget.
+
+## Feedback and API usage
+
+The request is capped at 64 KiB and the completion at 4096 tokens. Qwen is
+asked for up to six findings; it need not fill that number. All components are
+retained in the compact evidence. Aligned trajectories use 16 samples where
+they fit, otherwise 12, 8, or 6. The full local evidence and exact transmitted
+input can be inspected with **Export analysis details**.
+
+Temporary HTTP failures and connection problems receive bounded retries.
+**Retry Qwen analysis** reuses the saved numerical evidence without repeating
+video extraction; it makes another API request. Playback, selecting a different
+correction, and exporting details make no API request. If Qwen is unavailable,
+the page labels the local landmark feedback accordingly. No other hosted
+provider is used automatically.
+
+The numerical comparison and evidence checks are safeguards, not validated
+sign language teaching accuracy. Sign profiles and thresholds should be
+reviewed against SgSL examples before claiming accuracy across all 35 signs.
+
+`python scripts/evaluate_landmark_analysis.py` prepares text evidence from existing
+references without API calls. Its `--live` option explicitly makes model calls.
+
+Saved practice exports in `demo/fixtures/` are local, ignored by Git, and not
+needed to run the website. Regression tests that use those exports run when the
+files are present and skip those cases on a fresh clone.

@@ -3,6 +3,8 @@ from contextlib import asynccontextmanager
 import json
 import logging
 import os
+import re
+from time import monotonic
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
@@ -11,6 +13,7 @@ from starlette.concurrency import run_in_threadpool
 
 from demo.inference import ROOT, BaselinePredictor
 from demo.learning import CAPTURE_SECONDS, COUNTDOWN_SECONDS, LearningCatalog
+from demo.vlm import VLM_VERSION
 from demo.sgsl import FEATURE_CONFIG, SgSLPredictor
 from demo.v3 import V3_API_VERSION, V3Predictor
 from demo.recognition import AcceptancePolicy
@@ -27,6 +30,7 @@ async def lifespan(app):
     app.state.predictor = app.state.extractor = None
     app.state.startup_error = None
     app.state.capture_busy = False
+    app.state.review_progress = {}
     app.state.pipeline = os.environ.get('SGSL_PIPELINE', 'v3').lower()
     app.state.asl_predictor = None
     app.state.asl_error = None
@@ -184,12 +188,15 @@ async def predict(request: Request):
         raise HTTPException(422, str(exc)) from exc
 
 
-def process_capture(state, content, target=None):
+def process_capture(state, content, target=None, progress=None):
+    if progress:
+        progress({'status': 'preparing', 'message': 'Preparing your recorded attempt for review…'})
     frames, extraction = state.extractor.extract(content)
     prediction = state.predictor.predict(**frames) if state.pipeline == 'v3' else state.predictor.predict(frames)
     result = state.acceptance['sgsl'].apply({**prediction, **extraction})
     if target is not None:
-        return state.learning.assess(target, result, frames['frames'], extraction['aspect'])
+        return state.learning.assess(target, result, frames['frames'], extraction['aspect'], extraction,
+                                     **({'progress': progress} if progress else {}))
     return result
 
 
@@ -203,8 +210,14 @@ async def capture(request: Request):
 def learning_catalog(request: Request):
     state = request.app.state
     ready = bool(state.pipeline == 'v3' and state.predictor and state.extractor and not state.startup_error)
+    assessor = getattr(state.learning, 'vlm', None)
     return {'signs': state.learning.options(), 'ready': ready,
-            'countdown_seconds': COUNTDOWN_SECONDS, 'capture_seconds': CAPTURE_SECONDS}
+            'countdown_seconds': COUNTDOWN_SECONDS, 'capture_seconds': CAPTURE_SECONDS,
+            'vlm': {'enabled': bool(assessor and assessor.enabled),
+                    'provider': getattr(assessor, 'provider', None),
+                    'provider_name': getattr(assessor, 'display_name', None),
+                    'mode': getattr(assessor, 'mode', 'text'),
+                    'model': getattr(assessor, 'model', None), 'version': VLM_VERSION}}
 
 
 @app.get('/api/learning/reference/{target}')
@@ -213,6 +226,14 @@ def learning_reference(target: str, request: Request):
     if path is None:
         raise HTTPException(404, 'No reference video is available for this sign.')
     return FileResponse(path, media_type='video/mp4', headers={'Cache-Control': 'private, no-store'})
+
+
+@app.get('/api/learning/progress/{review_id}')
+def learning_progress(review_id: str, request: Request):
+    entry = getattr(request.app.state, 'review_progress', {}).get(review_id)
+    if entry is None or monotonic() - entry['updated_at'] > 180:
+        raise HTTPException(404, 'Review progress is unavailable.')
+    return {key: value for key, value in entry.items() if key != 'updated_at'}
 
 
 @app.post('/api/learning/assess/{target}')
@@ -232,10 +253,54 @@ async def capture_video(request, target=None):
     if state.capture_busy:
         raise HTTPException(429, 'Another sign is being processed. Try again shortly.')
     state.capture_busy = True
+    progress = None
+    review_id = request.headers.get('x-review-id', '') if target is not None else ''
+    if re.fullmatch(r'[a-zA-Z0-9_-]{16,64}', review_id):
+        entries = state.review_progress
+        # Only short-lived status text is retained, never video/image evidence.
+        for key in list(entries):
+            if monotonic() - entries[key]['updated_at'] > 180:
+                entries.pop(key, None)
+        if len(entries) >= 64:
+            entries.pop(next(iter(entries)), None)
+        def progress(event):
+            entries[review_id] = {**event, 'updated_at': monotonic()}
+        progress({'status': 'preparing', 'message': 'Preparing your recorded attempt for review…'})
     try:
         content = await bounded_body(request, MAX_VIDEO_BYTES)
-        return await run_in_threadpool(process_capture, state, content, target)
+        result = await run_in_threadpool(process_capture, state, content, target,
+                                        **({'progress': progress} if progress else {}))
+        return result
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     finally:
         state.capture_busy = False
+        if progress:
+            progress({'status': 'finished', 'message': 'Review request finished.'})
+
+
+@app.post('/api/learning/retry/{analysis_id}')
+async def retry_landmark_analysis(analysis_id: str, request: Request):
+    require_ready(request)
+    state = request.app.state
+    if state.capture_busy:
+        raise HTTPException(429, 'Another attempt is being processed.')
+    state.capture_busy = True
+    progress = None
+    review_id = request.headers.get('x-review-id', '')
+    if re.fullmatch(r'[a-zA-Z0-9_-]{16,64}', review_id):
+        for key in list(state.review_progress):
+            if monotonic() - state.review_progress[key]['updated_at'] > 180:
+                state.review_progress.pop(key, None)
+        if len(state.review_progress) >= 64:
+            state.review_progress.pop(next(iter(state.review_progress)), None)
+        def progress(event):
+            state.review_progress[review_id] = {**event, 'updated_at': monotonic()}
+    try:
+        return await run_in_threadpool(state.learning.retry_analysis, analysis_id, progress)
+    except ValueError as exc:
+        raise HTTPException(410, str(exc)) from exc
+    finally:
+        state.capture_busy = False
+        if progress:
+            progress({'status': 'finished', 'message': 'Analysis finished.'})

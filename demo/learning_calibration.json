@@ -1,0 +1,717 @@
+{
+  "version": "component_ranges_v2",
+  "evaluation": "leave_one_signer_out",
+  "acceptance_target": 0.9,
+  "real_webcam_accuracy_verified": false,
+  "signs": {
+    "apple": {
+      "default": {
+        "reference_key": "995c0f1d587167e6cc114055a47c5d03f9e4f109982062f97b654f3abaab7780",
+        "components": {
+          "right.finger_extension.thumb..": {
+            "enabled": true,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": null
+          },
+          "right.finger_extension.index..": {
+            "enabled": true,
+            "expansion": 1.5,
+            "signers": 8,
+            "evaluated_signers": 6,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 2,
+            "reason": null
+          },
+          "right.finger_extension.middle..": {
+            "enabled": true,
+            "expansion": 1.5,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": null
+          },
+          "right.finger_extension.ring..": {
+            "enabled": true,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": null
+          },
+          "right.finger_extension.pinky..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 0.8571428571428571,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 6,
+            "reference_acceptance": 0.6666666666666666,
+            "false_corrections": 0,
+            "tracking_unclear": 2,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.index.middle.": {
+            "enabled": true,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 6,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 2,
+            "reason": null
+          },
+          "right.finger_spacing.middle.ring.": {
+            "enabled": true,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": null
+          },
+          "right.finger_spacing.ring.pinky.": {
+            "enabled": true,
+            "expansion": 1.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": null
+          },
+          "right.thumb_contact.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 6,
+            "reference_acceptance": 0.6666666666666666,
+            "false_corrections": 0,
+            "tracking_unclear": 2,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.middle.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 0.7142857142857143,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.ring.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 0.8571428571428571,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.pinky.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 0.7142857142857143,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.hand_location...x": {
+            "enabled": true,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": null
+          },
+          "right.hand_location...y": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 7,
+            "reference_acceptance": 0.8571428571428571,
+            "false_corrections": 0,
+            "tracking_unclear": 1,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.movement_extent...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 8,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.movement_direction...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 8,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          }
+        }
+      }
+    },
+    "dog": {
+      "default": {
+        "reference_key": "3273a0ba4cd03048c7d7fff94b92dde8fc13e4920833c50e9de38887e93cb9b9",
+        "components": {
+          "right.finger_extension.thumb..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.index..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.middle..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.ring..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.pinky..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.index.middle.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.middle.ring.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.ring.pinky.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.middle.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.ring.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.pinky.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.hand_location...x": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.hand_location...y": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.movement_extent...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.movement_direction...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 6,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          }
+        }
+      }
+    },
+    "family": {
+      "default": {
+        "reference_key": "f08f563e612fbc8fa6e7df8168ef244ad9a42229f0886e41036b986eada77b94",
+        "components": {
+          "left.finger_extension.thumb..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 4,
+            "reference_acceptance": 0.75,
+            "false_corrections": 0,
+            "tracking_unclear": 4,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_extension.index..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_extension.middle..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 1,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 7,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_extension.ring..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_extension.pinky..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_spacing.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_spacing.index.middle.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 1,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 7,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_spacing.middle.ring.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 1,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 7,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.finger_spacing.ring.pinky.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.thumb_contact.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.thumb_contact.thumb.middle.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 1,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 7,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.thumb_contact.thumb.ring.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.thumb_contact.thumb.pinky.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.hand_location...x": {
+            "enabled": true,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 5,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 3,
+            "reason": null
+          },
+          "left.hand_location...y": {
+            "enabled": true,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 5,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 3,
+            "reason": null
+          },
+          "left.movement_extent...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 8,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "left.movement_direction...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 8,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.thumb..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 4,
+            "reference_acceptance": 0.75,
+            "false_corrections": 0,
+            "tracking_unclear": 4,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.index..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.middle..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.ring..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_extension.pinky..": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 0.5,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.index.middle.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.middle.ring.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.finger_spacing.ring.pinky.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.index.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 2,
+            "reference_acceptance": 0.5,
+            "false_corrections": 0,
+            "tracking_unclear": 6,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.middle.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.ring.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.thumb_contact.thumb.pinky.": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 3,
+            "reference_acceptance": 1.0,
+            "false_corrections": 0,
+            "tracking_unclear": 5,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.hand_location...x": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 6,
+            "reference_acceptance": 0.8333333333333334,
+            "false_corrections": 0,
+            "tracking_unclear": 2,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.hand_location...y": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 6,
+            "reference_acceptance": 0.8333333333333334,
+            "false_corrections": 1,
+            "tracking_unclear": 2,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.movement_extent...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 8,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          },
+          "right.movement_direction...": {
+            "enabled": false,
+            "expansion": 2.0,
+            "signers": 8,
+            "evaluated_signers": 0,
+            "reference_acceptance": 0.0,
+            "false_corrections": 0,
+            "tracking_unclear": 8,
+            "reason": "Insufficient usable signers or failed held-out consistency."
+          }
+        }
+      }
+    }
+  },
+  "synthetic_evaluation": {
+    "type": "constructed_landmarks_only",
+    "raised_finger_cases": 10,
+    "detected_and_localized": 10,
+    "unchanged_controls": 10,
+    "controls_within_range": 10,
+    "real_webcam_accuracy": "not_established"
+  }
+}

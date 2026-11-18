@@ -567,10 +567,46 @@ footer>p>strong { color:#5e6659; font-weight:600; }
 .learning-metric strong { display:block; margin-top:5px; font-size:1.15rem; }
 .learning-metric meter { display:block; width:100%; height:11px; margin:4px 0; }
 .learning-metric small { color:#56585e; }
+.learning-correction { margin-top:16px; padding:15px; border:1px solid #c7ded5; border-radius:11px; background:#f4faf6; }
+.learning-focus-heading { display:flex; justify-content:space-between; gap:12px; align-items:start; }
+.learning-focus-heading h4 { margin:3px 0 0; font-size:1.05rem; }
+.learning-correction-status { display:inline-block; margin-top:7px; padding:4px 7px; border-radius:999px; background:#e8f3eb; color:#265d50; font-size:.68rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.learning-focus-phase { padding:5px 8px; border-radius:999px; background:#dcefe5; color:#265d50; font-size:.72rem; font-weight:750; white-space:nowrap; }
+.learning-correction-message { margin:10px 0 13px; color:#173e37 !important; font-size:.95rem !important; font-weight:750; }
+.learning-review-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.learning-review-video { position:relative; min-width:0; overflow:hidden; border:2px solid #ba766f; border-radius:9px; background:#182426; }
+.learning-review-target { border-color:#5eaa8f; }
+.learning-review-video video { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; background:#152124; }
+.learning-review-annotated { border-color:#ba766f; }
+.learning-reference-replay { margin-top:10px; border:1px solid #c7ded5; border-radius:9px; background:#eaf5ef; }
+.learning-reference-replay summary { padding:9px 11px; cursor:pointer; color:#265d50; font-size:.8rem; font-weight:750; }
+.learning-reference-replay .learning-review-video { margin:0 10px 10px; }
+.learning-overlay-stage { position:relative; aspect-ratio:16/9; background:#152124; }
+.learning-overlay-stage video { height:100%; aspect-ratio:auto; }
+.learning-overlay-stage canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.learning-review-label { position:absolute; z-index:1; top:7px; left:7px; padding:4px 7px; border-radius:5px; background:#162b2be6; color:#f4faf6; font-size:.7rem; font-weight:750; }
+.learning-overlay-legend { display:flex; flex-wrap:wrap; gap:8px 12px; padding:7px 9px; background:#142426; color:#d9e8e1; font-size:.7rem; }
+.learning-overlay-legend span { display:inline-flex; align-items:center; gap:5px; }
+.learning-legend-dot { width:9px; height:9px; display:inline-block; border-radius:50%; }
+.learning-legend-neutral { background:#c8e2d7; }
+.learning-legend-expected { background:#7ee0ae; }
+.learning-legend-actual { background:#ff7770; }
+.learning-legend-arrow { color:#ffd36c; font-size:.9rem; line-height:1; }
+.learning-overlay-toggle { display:inline-flex; align-items:center; gap:6px; margin-top:10px; color:#265d50; font-size:.78rem; font-weight:700; cursor:pointer; }
+.learning-overlay-toggle input { accent-color:#2e8d6e; }
+.learning-error-timeline { display:flex; flex-wrap:wrap; gap:6px; padding:7px 9px; background:#172829; }
+.learning-error-timeline button { border:1px solid #e28c84; border-radius:999px; padding:5px 8px; background:#2d3434; color:#ffe0db; font-size:.7rem; cursor:pointer; }
+.learning-correction-progress { min-height:1.3em; margin:10px 0 0 !important; color:#265d50 !important; font-size:.8rem !important; font-weight:700; }
+.learning-review-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.learning-review-actions button { font-size:.78rem; }
+.learning-score-details { margin-top:14px; font-size:.8rem; }
+.learning-score-details summary { cursor:pointer; color:#56585e; font-weight:700; }
+.learning-score-details[open] { padding:9px 0 0; }
 @media(max-width:800px) {
   .learning-grid { grid-template-columns:1fr; }
   .learning-camera-screen,.learning-reference-screen { max-height:330px; }
   .learning-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .learning-review-grid { grid-template-columns:1fr; }
 }
 @media(max-width:420px) {
   .learning-card { padding:15px; }

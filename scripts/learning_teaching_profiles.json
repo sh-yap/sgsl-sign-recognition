@@ -1,0 +1,70 @@
+{
+  "version": "teaching_profiles_v1",
+  "minimum_reference_signers": 5,
+  "range_expansion": 1.25,
+  "notes": "Learning-only reviewed requirements. Numeric envelopes are derived from the selected front-view reference signers; these are not Recognition rules.",
+  "signs": {
+    "apple": {
+      "review_status": "project_reference_pending_instructor_review",
+      "variants": {
+        "default": {
+          "active_hands": ["right"],
+          "requirements": [
+            {
+              "id": "right.index.curled",
+              "hand": "right",
+              "finger": "index",
+              "state": "curled",
+              "importance": "primary",
+              "message": "Curl your right index finger into the handshape; keep it folded while you make the Apple sign."
+            }
+          ]
+        }
+      }
+    },
+    "dog": {
+      "review_status": "project_reference_pending_instructor_review",
+      "variants": {
+        "default": {
+          "active_hands": ["right"],
+          "requirements": [
+            {
+              "id": "right.index.extended",
+              "hand": "right",
+              "finger": "index",
+              "state": "extended",
+              "importance": "primary",
+              "message": "Keep your right index finger extended while the thumb makes the Dog handshape."
+            }
+          ]
+        }
+      }
+    },
+    "family": {
+      "review_status": "project_reference_pending_instructor_review",
+      "variants": {
+        "default": {
+          "active_hands": ["left", "right"],
+          "requirements": [
+            {
+              "id": "left.index.extended",
+              "hand": "left",
+              "finger": "index",
+              "state": "extended",
+              "importance": "primary",
+              "message": "Keep your left index finger extended as both hands move through the Family sign."
+            },
+            {
+              "id": "right.index.extended",
+              "hand": "right",
+              "finger": "index",
+              "state": "extended",
+              "importance": "primary",
+              "message": "Keep your right index finger extended as both hands move through the Family sign."
+            }
+          ]
+        }
+      }
+    }
+  }
+}
