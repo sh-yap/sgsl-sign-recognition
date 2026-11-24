@@ -1400,7 +1400,7 @@ class LearningCatalog:
                     message=('Hand tracking was unclear for these details. Keep the affected hand visible and try again.' if codes=={'tracking_unclear'} else
                         'The proposed adjustments did not agree consistently with the measured finger movements. No correction was selected; Review details explains why.' if codes<={'measurement_contradiction','measurement_unclear','measurement_ambiguous','non_signing_interval'} else
                         'Qwen returned feedback, but its evidence links or instructions could not be validated. Review details explains each rejected finding.')
-                else: message=('Within the example range for the assessed components.' if correction['outcome']=='within_range' else
+                else: message=('Nice work! Your handshape and movement were within the reference range for the visual features we could assess. Try it once more to build consistency.' if correction['outcome']=='within_range' else
                     'Qwen did not identify a clear adjustment in the assessed components.')
                 vlm_assessment.update(status='applied' if supported else 'feedback_rejected' if checks else 'completed', mode='text',
                     validation=checks, evidence=evidence['payload'],feedback_message=message,

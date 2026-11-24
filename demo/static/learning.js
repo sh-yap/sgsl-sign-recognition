@@ -529,7 +529,7 @@ export function createLearning() {
       message: payload.analysis?.feedback_message || (payload.outcome === 'no_clear_adjustment' ? 'No clear adjustment identified in the analysis.' : payload.outcome === 'tracking_unclear' ? 'Tracking unclear for this detail. Keep your signing hand fully visible and try the complete sign again.' :
         payload.outcome === 'assessment_limited' ? 'The analysis could not establish a usable correction. See Review details for the reason.' :
         payload.feedback_source === 'qwen_text' ? 'No clear adjustment was found in this attempt. Keep practising the complete sign.' :
-        payload.outcome === 'within_range' ? 'Within the example range for the assessed visual components.'
+        payload.outcome === 'within_range' ? 'Nice work! Your handshape and movement were within the reference range for the visual features we could assess. Try it once more to build consistency.'
         : 'Detailed comparison unavailable for some components.')};
     const item = catalog?.signs.find(sign => sign.label === target);
     if (!clip?.size || (!payload.focus && !payload.review?.available)) return;
@@ -552,7 +552,7 @@ export function createLearning() {
       : 'ATTEMPT REVIEW';
     const statusLabels = {
       try_adjustment: 'Try adjustment',
-      within_range: 'Within example range',
+      within_range: 'Nice work — within range',
       assessment_limited: 'Detailed comparison unavailable',
       tracking_unclear: 'Tracking unclear',
       no_clear_adjustment: 'No clear adjustment found',
@@ -637,7 +637,7 @@ export function createLearning() {
         (payload.outcome === 'tracking_unclear' ? 'Tracking unclear for this detail. Keep your signing hand fully visible and try again.' :
          payload.outcome === 'assessment_limited' ? 'The analysis could not establish a usable correction. See Review details for the reason.' :
          payload.feedback_source === 'qwen_text' ? 'No clear adjustment was found in this attempt. Keep practising the complete sign.' :
-        (payload.outcome === 'within_range' ? 'Within the example range for the assessed visual components.' :
+        (payload.outcome === 'within_range' ? 'Nice work! Your handshape and movement were within the reference range for the visual features we could assess. Try it once more to build consistency.' :
          payload.outcome === 'assessment_limited' ? 'Detailed comparison is unavailable because the reference or tracking evidence was insufficient.' :
          'Try the highlighted adjustment, then record another attempt.'));
       result(`Your attempt at ${target}`, focusText);

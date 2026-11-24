@@ -13,17 +13,27 @@ frames or photos are sent.
 2. Create a Model Studio API key in the Singapore/International workspace.
    Check that the chosen model has quota. If you want requests to stop when
    trial quota ends, enable **Free Quota Only** in Model Studio.
-3. From the project root, run:
+3. To avoid entering credentials after every terminal restart, copy
+   `.env.example` to `.env` in the repository root and fill in the two values:
+
+   ```dotenv
+   QWEN_API_KEY=your-singapore-model-studio-api-key
+   QWEN_BASE_URL=https://your-workspace-id.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+   ```
+
+   `.env` is ignored by Git. Never commit, upload, or share it. You may use
+   `QWEN_WORKSPACE_ID=your-workspace-id` instead of the complete base URL.
+4. From the project root, run:
 
    ```powershell
    .\demo\start-learning.ps1
    ```
 
-   The launcher prompts for the API key and workspace ID or its full
-   OpenAI-compatible base URL. They remain in that terminal session only.
-   Restarting in a new terminal requires entering them again. You may select
-   a different available text model with `-TextModel MODEL_NAME`.
-4. Open `http://localhost:8012` and use **Learning**.
+   The launcher loads `.env` first, then prompts securely for any required
+   value that is still missing. Existing terminal environment variables take
+   precedence over `.env`. You may select a different available text model
+   with `-TextModel MODEL_NAME`.
+5. Open `http://localhost:8012` and use **Learning**.
 
 If script execution is blocked, run:
 

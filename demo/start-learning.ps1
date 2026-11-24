@@ -6,6 +6,30 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
+$dotenvPath = Join-Path $projectRoot '.env'
+
+# Load simple KEY=VALUE entries without evaluating the file as PowerShell.
+# Existing process variables take precedence over values stored in .env.
+if (Test-Path -LiteralPath $dotenvPath) {
+    foreach ($rawLine in Get-Content -LiteralPath $dotenvPath -Encoding UTF8) {
+        $line = $rawLine.Trim()
+        if (-not $line -or $line.StartsWith('#')) { continue }
+        if ($line -notmatch '^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$') {
+            throw "Invalid .env entry. Use KEY=VALUE syntax: $rawLine"
+        }
+        $name = $Matches[1]
+        $value = $Matches[2].Trim()
+        if ($value.Length -ge 2 -and (($value.StartsWith('"') -and $value.EndsWith('"')) -or
+                ($value.StartsWith("'") -and $value.EndsWith("'")))) {
+            $value = $value.Substring(1, $value.Length - 2)
+        }
+        if (-not [Environment]::GetEnvironmentVariable($name, 'Process')) {
+            [Environment]::SetEnvironmentVariable($name, $value, 'Process')
+        }
+    }
+    Write-Host 'Loaded local settings from .env (values hidden).'
+}
+
 $demoPython = Join-Path $projectRoot '.venv-demo\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $demoPython)) {
     throw 'The demo Python environment is missing. Follow demo/README.md to install demo/requirements.txt in .venv-demo first.'
@@ -46,7 +70,7 @@ if (-not $env:QWEN_API_KEY -and -not $env:DASHSCOPE_API_KEY) {
     Write-Host 'Request limit: 64 KiB; output limit: 4096 tokens; thinking disabled.'
     Write-Host 'Before live use, check this exact model has remaining Singapore/International trial quota and Free Quota Only is enabled in Model Studio.'
 
-Write-Host "Open http://localhost:$Port and select Learning. Credentials remain in this terminal session only."
+Write-Host "Open http://localhost:$Port and select Learning. Credentials are used only by this server process."
 Push-Location $projectRoot
 try {
     & $demoPython -m uvicorn demo.server:app --host 127.0.0.1 --port $Port
