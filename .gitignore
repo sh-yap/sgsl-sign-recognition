@@ -33,8 +33,8 @@ secrets*.json
 /__sgsl_hand_extraction_v3_selected/
 
 # Generated model/media packages should be shared as controlled artifacts,
-# not committed to ordinary Git history. The faceless Learning animations are
-# bundled with the demo. Existing frozen baseline files remain tracked.
+# not committed to ordinary Git history. Learning reference clips are bundled
+# with the demo. Existing frozen baseline files remain tracked.
 *.pt
 *.pth
 *.ckpt

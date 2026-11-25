@@ -2,17 +2,7 @@ import {visible, frameIndex, prepareReplay, sampleAt, automaticRate} from './rev
 const $ = id => document.getElementById(`learning-${id}`);
 const name = label => label ? label[0].toUpperCase() + label.slice(1) : '';
 const REFERENCE_ASSETS = '/static/assets/learning/';
-const REFERENCE_VERSION = 'v=neutral-rest-6';
-const REFERENCE_NOTES = {
-  bed: 'Both hands use the same handshape and come together at the fingertips.',
-  before: 'Watch the right hand sweep down from behind the left hand.',
-  brother: 'After the forehead movement, watch the highlighted index fingers meet.',
-  dog: 'Keep the highlighted index finger extended as the thumb rubs against the middle finger.',
-  family: 'Watch the highlighted index fingers as both hands arc out.',
-  full: 'This example shows the one-handed Full V1 variant.',
-  soon: 'The open support hand is reconstructed from visible frames in the same take.',
-  white: 'This view is angled slightly to show the hand moving away from the chest.',
-};
+const REFERENCE_VERSION = 'v=signer04-1';
 const FINGER_CONNECTIONS = {
   thumb: [[0, 1], [1, 2], [2, 3], [3, 4]],
   index: [[0, 5], [5, 6], [6, 7], [7, 8]],
@@ -118,8 +108,7 @@ export function createLearning() {
       reference.hidden = false;
       $('reference-empty').hidden = true;
       $('reference-note').hidden = false;
-      $('reference-note').textContent = (url === bundledUrl && REFERENCE_NOTES[item.label]) ||
-        `Watch the reference for ${name(item.label)}, then try it yourself.`;
+      $('reference-note').textContent = `Watch the reference for ${name(item.label)}, then try it yourself.`;
     } else {
       showReferencePlaceholder('Choose an SgSL sign', 'The reference video will appear here.');
     }

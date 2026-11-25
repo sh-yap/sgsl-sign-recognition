@@ -136,7 +136,7 @@ Switching back to Recognition closes the practice camera.
   landmark feedback remains available and is labelled separately.
 - Replay shows the recorded attempt with tracked shoulders, arms, and hands.
   It slows only at the selected correction interval, without pausing. The
-  reference animation remains available under **Watch reference again**.
+  reference video remains available under **Watch reference again**.
   Replay, correction selection, and exporting analysis make no API request.
 - The first reviewed teaching profiles are Apple, Dog, and Family in
   `scripts/learning_teaching_profiles.json`. They are marked for instructor
@@ -147,11 +147,14 @@ Switching back to Recognition closes the practice camera.
   root or under `dataset/features/`. Set `SGSL_LEARNING_FEATURE_DIR` if it lives
   elsewhere. Raw reference videos are not required for landmark comparison.
 
-Learning includes faceless, front-facing SgSL animations and preview images
-for all 35 signs in `demo/static/assets/learning/`. They show one example per sign
-at normal speed with a synchronized hand close-up and a drawn neutral pose at both ends.
-The animations use shoulder,
-arm and hand landmarks, with no source footage, facial landmarks or audio.
+Learning includes Signer 04 recordings and preview images for all 35 signs in
+`demo/static/assets/learning/`. Each recording plays at its original speed and
+ends before the signer turns toward the next camera angle. Full uses the
+one-handed Full V1 recording. Trim ranges are recorded in `signer04-trims.json`
+alongside the clips; frame ranges are zero-based and inclusive. Reference clips
+have no audio. The previous skeleton videos and posters are preserved locally in
+`outputs/skeleton-demo-archive/before-signer04-20261122/`, with a checksum manifest.
+
 To replace a video, set `SGSL_LEARNING_MEDIA_DIR` to a dedicated local directory
 containing clips cleared for the demo audience. Name each MP4 by its app label
 (e.g. `family.mp4`). Local clips take precedence. No audio is recorded from the
