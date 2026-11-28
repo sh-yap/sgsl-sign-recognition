@@ -22,9 +22,9 @@ export class LiveChannel {
         if (this.language === 'sgsl') this.scheduleImage();
       } catch (error) { this.fail(error.message); }
     };
-    this.socket.onerror = () => this.fail('Could not connect to live recognition. Check the local server, then resume live.');
+    this.socket.onerror = () => this.fail('Could not connect to live recognition. Check the server, then resume live.');
     this.socket.onclose = () => { if (!this.closed) this.fail('Live recognition disconnected. Resume live to reconnect.'); };
-    this.deadline = setTimeout(() => this.fail('Live recognition did not connect. Check the local server.'), 12000);
+    this.deadline = setTimeout(() => this.fail('Live recognition did not connect. Check the server.'), 12000);
   }
   scheduleImage() {
     clearTimeout(this.timer);

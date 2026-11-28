@@ -66,6 +66,19 @@ app = FastAPI(title='Sign studio · V3', lifespan=lifespan)
 app.mount('/static', StaticFiles(directory=STATIC), name='static')
 
 
+@app.get('/health/live')
+def health_live():
+    return {'status': 'alive'}
+
+
+@app.get('/health/ready')
+def health_ready(request: Request):
+    state = request.app.state
+    if state.startup_error or not state.predictor or not state.extractor:
+        raise HTTPException(503, 'SgSL model is not ready.')
+    return {'status': 'ready', 'pipeline': state.pipeline}
+
+
 @app.websocket('/api/live')
 async def live(websocket: WebSocket, language: str = 'sgsl'):
     """One acknowledged frame at a time; no recording duration or frame queue."""

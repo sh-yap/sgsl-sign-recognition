@@ -12,11 +12,11 @@ The extraction tool now has four stages: `audit`, `pilot`, `prepare-selected`, a
 
 ## Prepare the selected cache
 
-Run in Windows Command Prompt:
+These are training and extraction commands. To run the webcam app with the already prepared bundle, follow the [local demo setup](../demo/README.md#start) instead.
+
+Open Windows Command Prompt in the root of your own clone (the folder containing `scripts` and `requirements-cuda.txt`). With the private experiment inputs and the project's CUDA training environment in place, run:
 
 ```bat
-cd /d "S:\SUENHONG\SIT\Y2Tri1\CVDL\Project\ASL_to_SignBank_Module"
-
 .venv-cuda126\Scripts\python.exe scripts\extraction\hand_extraction_v3.py prepare-selected --output-dir outputs/hand_extraction_v3
 
 .venv-cuda126\Scripts\python.exe scripts\extraction\hand_extraction_v3.py preflight --output-dir outputs/hand_extraction_v3

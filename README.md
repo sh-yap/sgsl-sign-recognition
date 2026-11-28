@@ -1,11 +1,18 @@
-# WLASL-to-SgSL Feasibility and SgSL Adaptation
+# Singapore Sign Language Studio
 
-This repository contains the frozen 35-class WLASL-to-SgSL feasibility
-baseline, the corrected Version 2 SgSL adaptation study, and the completed
-FT0-FT3 fine-tuning comparison. Exploratory and failed pilot notebooks are
-intentionally excluded.
+This webcam app recognises 35 Singapore Sign Language (SgSL) signs and lets learners practise a selected sign against a reference. Choose a starting point:
 
-## Research question
+| Goal | Start here |
+|---|---|
+| Try the app in a browser | [Open the live Azure demo](https://sgsl-demo.salmonforest-e9bd6621.japaneast.azurecontainerapps.io). Allow camera access when prompted; no installation or Azure account is needed. |
+| Run the app on your laptop | Follow the [local setup guide](demo/README.md#start). The Docker version runs at `localhost:8014`; the direct Python version runs at `localhost:8012`. Both need the team's private V3 files. |
+| Reproduce the research | Start with the [baseline reproduction guide](REPRODUCIBILITY.md). For the later SgSL model, see the [V3 experiment instructions](docs/HAND_EXTRACTION_V3_HANDOFF.md) and [V3 results](reports/sgsl_v3_hand_extraction/README.md). |
+
+**First attempt:** Choose **Launch SgSL studio → Learning**, select a sign and watch its reference video. Choose **Start camera → Record attempt**, perform the sign, then **Finish attempt** to review your feedback. Switch to **Recognition → Capture**, start the camera if needed, and choose **Capture one sign**. Perform the same sign without selecting a target; the app displays a prediction or reports no confident match.
+
+The [Azure deployment guide](deploy/azure/README.md) explains how the locally tested image was published in Japan East. The public demo uses the V3 SgSL checkpoint and landmark-based Learning feedback; optional Qwen review is not configured there.
+
+## Research background: the original zero-shot experiment
 
 Can a pose-based classifier that recognises isolated ASL meanings adequately from WLASL directly recognise meaning-matched canonical Singapore Sign Language demonstrations without SgSL training?
 
@@ -16,9 +23,11 @@ The answer from this experiment is **no, not adequately**:
 | WLASL held-out test | **80.0% (28/35)** | 100.0% | 73.8% |
 | SgSL zero-shot test | **48.6% (17/35)** | 74.3% | 40.5% |
 
+The 48.6% measures the earlier ASL-trained baseline on SgSL clips. It is not the deployed V3 model's accuracy. Live webcam accuracy has not been measured.
+
 The 31.43-point drop satisfies the registered decision rule and supports proceeding to a small low-resource SgSL adaptation experiment. This remains a cross-language **and** cross-dataset comparison; camera, presenter and source differences prevent attributing the whole gap exclusively to language.
 
-## Open the submission
+## View the baseline notebook
 
 Open the executed notebook:
 
@@ -41,26 +50,7 @@ It contains embedded H.264 comparison videos, so viewing it does not require the
 - `reports/sgsl_v2/`: compact, tracked V2 results and dataset identity
 
 
-## Run locally
-
-### Live webcam demo
-
-The `demo/` website runs live face/body/hand tracking and the saved three-model
-baseline locally. From the repository root:
-
-```sh
-python3 -m venv .venv-demo
-.venv-demo/bin/python -m pip install -r demo/requirements.txt
-.venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8000
-```
-
-Open **http://localhost:8000**, start the camera, and try a supported sign. Use
-live predictions or a timed single-sign capture. See [demo/README.md](demo/README.md)
-for Windows commands, testing, input details and limitations. The face mesh is
-displayed but is not an input to the saved baseline. Webcam accuracy has not been
-measured; the 48.6% result above belongs to the frozen SgSL evaluation.
-
-### Reproduce the submission
+## Reproduce the baseline
 
 From this repository root:
 

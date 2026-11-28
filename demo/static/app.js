@@ -380,7 +380,7 @@ async function predict(blob, state) {
   const controller = new AbortController(); request = controller; busy = true;
   const timeout = setTimeout(() => controller.abort(), 60000);
   clearScores('Reading your sign…', 'Processing the captured gesture.');
-  $('inference-info').textContent = 'Processing locally · pause until ready for the next sign'; controls();
+  $('inference-info').textContent = 'Processing on the server · pause until ready for the next sign'; controls();
   const started = performance.now();
   try {
     const outcomes = await Promise.allSettled(state.languages.map(async language => {
@@ -570,5 +570,5 @@ try {
   models=await response.json();updateModel();
 } catch(error) {
   metadata=null;$('model-status').textContent='Models unavailable';resetMode();
-  notice('Could not load model information. Camera preview is still available. Check the local server and reload for recognition.');controls();
+  notice('Could not load model information. Camera preview is still available. Check the server and reload for recognition.');controls();
 }

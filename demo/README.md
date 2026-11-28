@@ -7,7 +7,43 @@ from the project's SgSL and ASL datasets. Manual capture remains a separate opti
 
 ## Start
 
-From the repository root, with Python 3.11–3.13:
+For a browser-only demo, use the [hosted studio](https://sgsl-demo.salmonforest-e9bd6621.japaneast.azurecontainerapps.io). For either local route below, clone the project with Git and open a terminal in the repository root (the folder containing `demo` and `deploy`).
+
+### 1. Supply the private V3 files
+
+Ask the project team for the matching checkpoint and selected configuration-D feature bundle through the approved private handoff. Place them relative to the repository root as shown. Keep the bundle's directory structure intact; the full raw video dataset is not needed.
+
+| Destination | Required contents |
+|---|---|
+| `outputs/team_experiments/hand_extraction_v3_selected/ft2_hand_dropout/all_views/fold_01/seed_42/` | `best.pt` and its matching `complete.json` side by side. |
+| `sgsl_hand_extraction_v3_selected/` | `dataset_fingerprint.json` and `derived_manifest.csv` directly inside this folder. |
+| `sgsl_hand_extraction_v3_selected/models/` | `pose_landmarker_full.task` and `hand_landmarker.task` for webcam extraction. |
+| `sgsl_hand_extraction_v3_selected/landmarks/` | The supplied reference archives; Learning uses the matching `<signer>/<label>/<variant>/front.npz` files. |
+
+The teaching videos are separate from these landmark files: the project's clips live under `demo/static/assets/learning/`. The Docker command below includes them. Neither local route needs Azure credentials or a Qwen key.
+
+### 2a. Docker on Windows (same image recipe as Azure)
+
+Start Docker Desktop with the Linux engine running. In PowerShell:
+
+```powershell
+docker version
+.\deploy\azure\test-local.ps1 -IncludeReferenceVideos
+```
+
+Once the script reports both models ready and all 35 video URLs available, open **http://localhost:8014**. Try the [Learning and Recognition walkthrough](../README.md#singapore-sign-language-studio). The script leaves the container running and prints its exact `docker stop` command; use that command when finished or before rerunning on the same port.
+
+### 2b. Direct Python (without Docker)
+
+On Windows with Python 3.12 installed, run in PowerShell:
+
+```powershell
+py -3.12 -m venv .venv-demo
+.\.venv-demo\Scripts\python.exe -m pip install -r demo/requirements.txt
+.\.venv-demo\Scripts\python.exe -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
+```
+
+On macOS/Linux with a compatible Python 3.11–3.13 environment:
 
 ```sh
 python3 -m venv .venv-demo
@@ -15,15 +51,14 @@ python3 -m venv .venv-demo
 .venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
 ```
 
-Open **http://localhost:8012** in Chrome or Edge. On Windows, use
-`.venv-demo\Scripts\python.exe` in place of `.venv-demo/bin/python`.
+Open **http://localhost:8012** in Chrome or Edge. Check **http://localhost:8012/health/ready** if the page loads but SgSL is unavailable; a 503 means the backend is not ready. Check the terminal's startup error and the private files above. Press Ctrl+C in the server terminal to stop.
 
 This environment was tested on Apple Silicon with Python 3.13, PyTorch 2.8.0,
 MediaPipe 0.10.35, PyAV 18.1.0 and OpenCV contrib 5.0.0.93. Package availability
 varies by OS; the PyAV macOS wheel requires macOS 14 or newer. Do not install
 multiple OpenCV wheel variants together; they share the `cv2` module.
 
-The server needs local private model artifacts, not the entire video dataset:
+### Alternative model paths (direct Python only)
 
 - `best.pt` **and its adjacent `complete.json`**, by default from
   `outputs/team_experiments/hand_extraction_v3_selected/ft2_hand_dropout/all_views/fold_01/seed_42/`.

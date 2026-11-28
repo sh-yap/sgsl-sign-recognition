@@ -97,7 +97,7 @@
           </aside>
 
       </div>
-      <p class="camera-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 10V7a6 6 0 0112 0v3M4 10h16v12H4z"/><circle cx="12" cy="16" r="1"/></svg><span><strong>Your camera. Your space.</strong> Live recognition sends camera frames for SgSL or landmarks for ASL to your local server. Only recent movement is kept in memory; it is cleared when live recognition stops. Nothing is saved and no audio is captured.</span></p>
+      <p class="camera-note"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 10V7a6 6 0 0112 0v3M4 10h16v12H4z"/><circle cx="12" cy="16" r="1"/></svg><span><strong>Your camera. Your space.</strong> Live recognition sends camera frames for SgSL or landmarks for ASL to the server hosting this app. Only recent movement is kept in memory; it is cleared when live recognition stops. Nothing is saved and no audio is captured.</span></p>
     <section class="session-section studio-session" aria-labelledby="history-heading"><div class="history-panel"><div class="section-heading"><div><p class="eyebrow">YOUR SESSION</p><h2 id="history-heading">Recent recognitions</h2></div><button id="clear-history" class="text-button" disabled>Clear history</button></div><div class="history-empty" id="history-empty"><span class="notebook-line" aria-hidden="true">↳</span><p>Your recognised signs will collect here.<br><span>Up to six results, just for this visit.</span></p></div><ol id="history-list" class="history-list" aria-label="Recent recognition results"></ol></div></section>
         </div>
       </div>
@@ -135,7 +135,7 @@
               <button type="button" id="learning-stop" class="text-button" hidden>Stop camera</button>
             </div>
             <p class="learning-status" id="learning-status" role="status">Loading practice signs…</p>
-            <p class="learning-privacy">No audio. Your attempt is processed on the local server and isn’t saved.</p>
+            <p class="learning-privacy">No audio. Your attempt is processed on the server hosting this app and isn’t saved.</p>
           </section>
         </div>
         <section class="learning-card learning-feedback" id="learning-feedback" aria-labelledby="learning-feedback-heading">
