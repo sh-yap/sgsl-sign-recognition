@@ -622,7 +622,9 @@ export function createLearning() {
       result(`Recognised as ${target}`, 'There aren’t usable comparison examples for this sign yet, so no similarity scores are shown.');
     } else if (payload.state === 'assessed') {
       const retryProgress = progressText(target, payload);
-      const focusText = payload.focus?.message || retryProgress || payload.analysis?.feedback_message ||
+      const focusText = payload.feedback_source === 'unavailable'
+        ? 'Qwen analysis is unavailable. Please try again later.'
+        : payload.focus?.message || retryProgress || payload.analysis?.feedback_message ||
         (payload.outcome === 'tracking_unclear' ? 'Tracking unclear for this detail. Keep your signing hand fully visible and try again.' :
          payload.outcome === 'assessment_limited' ? 'The analysis could not establish a usable correction. See Review details for the reason.' :
          payload.feedback_source === 'qwen_text' ? 'No clear adjustment was found in this attempt. Keep practising the complete sign.' :
@@ -635,9 +637,9 @@ export function createLearning() {
       $('retry-review').textContent = 'Retry Qwen analysis (new API request)';
       $('review-source').textContent = payload.feedback_source === 'qwen_text'
         ? visual.status === 'feedback_rejected' ? 'Qwen responded - feedback needs review' : 'Feedback from Qwen'
-        : 'Qwen analysis unavailable - showing local landmark feedback.';
+        : 'Qwen analysis unavailable.';
       if (visual.status === 'unavailable' && visual.response_received) {
-        $('review-source').textContent = `Qwen responded, but its answer could not be used.${payload.focus ? ' Showing landmark-based feedback.' : ''}`;
+        $('review-source').textContent = 'Qwen responded, but its answer could not be used.';
       }
       let exportButton = $('export-analysis');
       if (!exportButton) {

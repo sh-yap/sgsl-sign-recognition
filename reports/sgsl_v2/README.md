@@ -15,9 +15,7 @@ Together, the tracked reports describe 288 validated runs.
 - `dataset_fingerprint.json`: registered feature dataset identity
 - `feature_config.json`: registered extraction configuration
 
-The executed narrative report is
-`notebooks/SgSL_Adaptation_Experiment_Report_V2.ipynb`.
-The executed FT0-FT3 report is `notebooks/SgSL_Fine_Tuning_FT0_FT3_Report.ipynb`.
+These CSV/JSON artifacts are the retained V2 and FT0–FT3 reports; they can be inspected without narrative notebooks.
 
 ## Selected fine-tuning baseline
 

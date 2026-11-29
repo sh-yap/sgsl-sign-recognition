@@ -1,4 +1,4 @@
-# Hand-extraction V3 handoff
+# Hand-extraction V3 protocol and completed preparation
 
 Configuration D is the selected exploratory extraction configuration:
 
@@ -6,9 +6,9 @@ Configuration D is the selected exploratory extraction configuration:
 - MediaPipe mode: VIDEO
 - blinded pilot alias: `candidate_03`
 
-The selection is based on the fixed 96-clip pilot, automatic quality metrics, qualitative inspection of the generated overlays, and explicit user approval. The former 960-row formal annotation screen is not part of this exploratory workflow and must not be reported as completed.
+Configuration D was selected using a fixed 96-clip pilot, automatic quality metrics, and qualitative inspection of generated overlays. This was an exploratory selection; the originally proposed 960-row formal annotation screen was not performed.
 
-The extraction tool now has four stages: `audit`, `pilot`, `prepare-selected`, and `preflight`. All four stages are complete for configuration D. Neither preparation nor preflight starts classifier training.
+The extraction tool has four stages: `audit`, `pilot`, `prepare-selected`, and `preflight`. All four stages are complete for configuration D. Neither preparation nor preflight starts classifier training.
 
 ## Prepare the selected cache
 
@@ -26,9 +26,9 @@ The selected cache is written to `dataset/features/sgsl_hand_extraction_v3_selec
 
 Preparation completed for all 864 clips with zero failures. Full preflight passed, including source hashes, tensors, LOSO partitions, both data-loader recipes, CUDA inference-only smoke, and the two 48-job dry-run matrices. The selected dataset fingerprint is `45ac65ee3cae77cb8628698fbd1e40afe5fed321f9a511281befadca65816854`.
 
-## Manual training and held-out testing
+## Reproduce training and held-out testing
 
-The experiment runner trains and evaluates each LOSO fold. The test partition for each fold is the held-out signer, and the result reports aggregate plus front/left/right metrics. First confirm both 48-job matrices with `--dry-run`.
+Use a new `--output-dir` when retraining to preserve the saved experiment artifacts. The experiment runner trains and evaluates each LOSO fold. The test partition for each fold is the held-out signer, and the result reports aggregate plus front/left/right metrics. First confirm both 48-job matrices with `--dry-run`.
 
 Control using the original V2 hands:
 
@@ -44,7 +44,7 @@ Configuration D:
 
 Each command must list 48 jobs. Remove only the final `--dry-run` when intentionally starting training. Together they form a matched 96-run comparison. Do not mix configuration-D results into historical reference rows automatically; comparisons must explicitly allow the intended feature-fingerprint difference while still requiring matching samples, folds, seeds, recipes, and runtime settings.
 
-After both matrices finish, compare the same recipes across the two feature sets. Folder order matters: control first, configuration D second.
+The completed matched comparison is summarized in [the V3 reports](../reports/sgsl_v3_hand_extraction/README.md). To recreate it from complete run artifacts, compare the same recipes across the two feature sets. Folder order matters: control first, configuration D second.
 
 ```bat
 .venv-cuda126\Scripts\python.exe scripts\experiments\compare_runs.py ^

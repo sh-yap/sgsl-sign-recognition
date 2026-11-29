@@ -8,6 +8,10 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+# Generated narrative notebooks and legacy demo media are excluded from submission.
+*.ipynb
+/baseline/asl_to_signbank_module_v3/notebook_media/
+/baseline/asl_to_signbank_module_v3/metadata/notebook_video_assets.csv
 
 # Local IDE and operating-system files
 .vscode/
@@ -52,6 +56,10 @@ secrets*.json
 *.webm
 *.log
 /artifacts/packages/
+
+# Reviewed website runtime assets are included for a standalone Git download.
+!/artifacts/runtime/sgsl_v3/**/*.pt
+!/artifacts/runtime/sgsl_v3/**/*.task
 
 baseline/asl_to_signbank_module_v3/.mplconfig/
 

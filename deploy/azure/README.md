@@ -34,7 +34,7 @@ This step creates or reuses billable Azure resources and publishes an HTTPS site
 .\deploy\azure\deploy.ps1 -Region japaneast
 ```
 
-The script pushes the already-tested image to a private Basic Azure Container Registry. Azure Container Apps pulls it using a managed identity and runs it in the Consumption environment with 1 vCPU, 2 GiB of memory, one worker and 0–1 replicas. The app listens on port 8000 inside the container; users open the printed HTTPS URL. Camera input is processed on the server. Optional Qwen review is not configured.
+The script pushes the already-tested image to a private Basic Azure Container Registry. Azure Container Apps pulls it using a managed identity and runs it in the Consumption environment with 1 vCPU, 2 GiB of memory, one worker and 0–1 replicas. The app listens on port 8000 inside the container; users open the printed HTTPS URL. Camera input is processed on the server. Qwen Learning feedback is not configured in this deployment; only the separately labelled local landmark fallback is available.
 
 On an interrupted run, inspect the reported error before retrying. The script saves deployment details under `artifacts/packages/azure-deployment.json` to reuse resources. Do not delete the group or switch regions just to retry the same deployment.
 

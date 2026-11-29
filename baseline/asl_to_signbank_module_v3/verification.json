@@ -23,11 +23,7 @@
     "missing_coordinates_remain_zero": true,
     "four_validation_ablations": true,
     "three_final_seeds": true,
-    "metrics_match_manifests": true,
-    "six_browser_compatible_video_assets": true,
-    "video_asset_hashes_valid": true,
-    "notebook_executed_without_errors": true,
-    "notebook_contains_embedded_video_players": true
+    "metrics_match_manifests": true
   },
   "class_count": 35,
   "source_samples": 368,

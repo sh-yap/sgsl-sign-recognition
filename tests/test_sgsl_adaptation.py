@@ -27,6 +27,8 @@ class SgSLContractTests(unittest.TestCase):
             work / "landmarks" / "signer_01" / "apple" / "default" / "front.npz",
         )
 
+    @unittest.skipUnless((ROOT / "dataset" / "processed" / "manifest.csv").is_file(),
+                         "Private processed manifest is not included in the code release")
     def test_processed_manifest(self):
         rows, report = validate_processed_manifest()
         self.assertTrue(report["valid"])
@@ -34,10 +36,13 @@ class SgSLContractTests(unittest.TestCase):
         self.assertEqual(report["recordings"], 288)
 
     def test_loso_has_no_signer_leakage(self):
-        source, _ = validate_processed_manifest()
-        for row in source:
-            row["class_index"] = "0"
-            row["landmark_status"] = "ok"
+        source = [
+            {"sample_id": f"{signer}/apple/default/{view}", "signer": signer,
+             "label": "apple", "variant": "default", "view": view,
+             "class_index": "0", "landmark_status": "ok"}
+            for signer in EXPECTED_SIGNERS
+            for view in ("front", "left", "right")
+        ]
         with tempfile.TemporaryDirectory() as temporary:
             splits = make_loso_splits(source, Path(temporary))
             for fold in range(1, 9):
@@ -48,6 +53,11 @@ class SgSLContractTests(unittest.TestCase):
                 self.assertEqual(len(partitions["test"]), 1)
                 self.assertFalse(partitions["train"] & partitions["validation"])
                 self.assertFalse(partitions["train"] & partitions["test"])
+                self.assertFalse(partitions["validation"] & partitions["test"])
+                for signer in EXPECTED_SIGNERS:
+                    signer_rows = [row for row in rows if row["signer"] == signer]
+                    self.assertEqual({row["view"] for row in signer_rows}, {"front", "left", "right"})
+                    self.assertEqual(len({row["partition"] for row in signer_rows}), 1)
 
     def test_motion_fallback_and_interval(self):
         raw = np.zeros((20, 75, 4), dtype=np.float32)

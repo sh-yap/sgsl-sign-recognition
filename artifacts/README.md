@@ -1,51 +1,52 @@
-# Private artifact handoff
+# Runtime and research artifacts
 
-Large or participant-derived artifacts are not stored in ordinary Git history.
-Share them only through an access-controlled location approved for the project.
+## Included website bundle
 
-Do not zip the working feature directory directly: its local manifest retains
-private source-video paths for provenance. Build a sanitized package instead:
+`runtime/sgsl_v3/` is included directly in Git. It contains six cleaned fold-1
+checkpoints (scratch and FT2 + hand dropout, three seeds each), matching completion
+metadata, two pinned MediaPipe models, and 288 front-view Learning references.
+The website loads this ensemble by default. See [startup instructions](../demo/README.md#start).
 
-```powershell
-python scripts/data/package_sgsl_features.py
-```
+`bundle.json` records every runtime file checksum and original artifact hashes.
+Training parameter tensors and landmark arrays are unchanged; checkpoint metadata
+fingerprints and reference archive hashes change because private paths and
+unneeded NPZ metadata were removed. References use `sgsl_runtime_references_v1`,
+with a separate reference fingerprint linked to the original V3 dataset identity.
+The package is an inference subset, not a reconstructed full training dataset.
 
-This writes an ignored ZIP and SHA-256 file under `artifacts/packages/`. Upload
-those files to the team's private release or approved storage location.
+Only participant codes are retained for Learning grouping. No identity mapping,
+source videos, local source paths, or credentials are included in this bundle.
+Participant-coded motion data is not a claim of complete anonymity. Existing
+teaching videos remain in `demo/static/assets/learning/`. See [asset notices](runtime/THIRD_PARTY_NOTICES.md).
 
-## SgSL V2 feature bundle
+## Rebuild the website bundle
 
-Expected extraction directory:
-
-`dataset/features/sgsl_adaptation_v2_stride1_posefull`
-
-Registered dataset fingerprint:
-
-`c211a93ddaeb195ae67f5f9e3b118b16b6eeb25bb48fb8a53a71735ef318a001`
-
-The bundle must contain:
-
-- `landmarks/` with 864 raw landmark NPZ files
-- `active_landmarks/` with 864 interval-cropped NPZ files
-- `models/` with the pinned pose and hand model assets
-- `derived_manifest.csv`
-- `loso_splits.csv`
-- `feature_config.json`
-- `dataset_fingerprint.json`
-- validation and preparation JSON records
-
-Validate a received bundle without private source videos:
+With the original private feature and model folders available:
 
 ```powershell
-python scripts/data/prepare_sgsl_dataset.py `
-  --output-dir dataset/features/sgsl_adaptation_v2_stride1_posefull `
-  --validate-features-only
+python scripts/data/package_sgsl_runtime.py --output artifacts/runtime/sgsl_v3-new
 ```
 
-This verifies feature hashes, embedded source hashes, model hashes, shapes,
-finite values, intervals, signer/class/view counts, active caches, LOSO split
-separation, and the canonical dataset fingerprint. It intentionally does not
-re-read unavailable source videos; use the default strict local workflow when
-those videos are present.
+The exporter refuses to overwrite an existing directory. It checks original
+hashes, class/fold/model contracts, all eight reference signers per sign, and
+array/tensor equality. Review and test the new bundle before replacing a release.
+Do not edit original research weights or relabel the runtime subset as the full
+research dataset. The rebuild command is not needed to run the submitted website.
 
-Do not place access tokens or private download URLs in this repository.
+## Full research reproduction
+
+Original six demo checkpoints: `outputs/team_experiments/hand_extraction_v3_selected/`.
+Full V3 feature dataset: `dataset/features/sgsl_hand_extraction_v3_selected/`.
+These originals remain ignored. The website subset omits side views, active
+training caches, and LOSO split tables. Eight-fold rescoring requires 48 completed
+runs including saved predictions, or retraining from the full feature bundle.
+See [the research reproduction guide](../REPRODUCIBILITY.md).
+
+The original selected V3 fingerprint is
+`45ac65ee3cae77cb8628698fbd1e40afe5fed321f9a511281befadca65816854`.
+
+## V2 feature packaging
+
+`python scripts/data/package_sgsl_features.py` remains the historical controlled
+V2 handoff tool. It does not create the website bundle and does not guarantee
+that every embedded metadata field is anonymized for public release.

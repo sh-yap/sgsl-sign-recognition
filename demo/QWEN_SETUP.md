@@ -1,8 +1,9 @@
-﻿# Qwen landmark feedback
+# Qwen landmark feedback
 
-Learning uses `qwen3.8-27b` through Alibaba Model Studio to turn aligned
+Learning uses `qwen3.8-flash` through Alibaba Model Studio to turn aligned
 landmark measurements into teaching suggestions. Recognition, similarity,
-landmark extraction, and replay stay local. Qwen receives compact numerical
+and landmark extraction run on the app server; replay is shown in the browser.
+Qwen receives compact numerical
 measurements only after the recognizer accepts the selected sign; no video
 frames or photos are sent.
 
@@ -14,11 +15,12 @@ frames or photos are sent.
    Check that the chosen model has quota. If you want requests to stop when
    trial quota ends, enable **Free Quota Only** in Model Studio.
 3. To avoid entering credentials after every terminal restart, copy
-   `.env.example` to `.env` in the repository root and fill in the two values:
+   `.env.example` to `.env` in the repository root and fill in the API key and endpoint for your workspace:
 
    ```dotenv
    QWEN_API_KEY=your-singapore-model-studio-api-key
    QWEN_BASE_URL=https://your-workspace-id.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1
+   SGSL_QWEN_TEXT_MODEL=qwen3.8-flash
    ```
 
    `.env` is ignored by Git. Never commit, upload, or share it. You may use
@@ -44,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\demo\start-learning.ps1
 For manual startup, set `QWEN_API_KEY` (or `DASHSCOPE_API_KEY`) and either
 `QWEN_WORKSPACE_ID` or `QWEN_BASE_URL`, then run the Uvicorn command in
 [README.md](README.md). `SGSL_QWEN_TEXT_MODEL` selects the model; the default
-is `qwen3.8-27b`. `SGSL_VLM_TIMEOUT_SECONDS` sets the retry budget.
+is `qwen3.8-flash`. `SGSL_VLM_TIMEOUT_SECONDS` sets the retry budget.
 
 ## Feedback and API usage
 
@@ -58,7 +60,8 @@ Temporary HTTP failures and connection problems receive bounded retries.
 **Retry Qwen analysis** reuses the saved numerical evidence without repeating
 video extraction; it makes another API request. Playback, selecting a different
 correction, and exporting details make no API request. If Qwen is unavailable,
-the page labels the local landmark feedback accordingly. No other hosted
+the page says “Qwen analysis is unavailable. Please try again later.” and shows
+no local corrective instructions. No other hosted
 provider is used automatically.
 
 The numerical comparison and evidence checks are safeguards, not validated

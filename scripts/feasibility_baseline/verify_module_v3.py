@@ -4,13 +4,11 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-import nbformat
 
 from train_module_v3_gru import preprocess
 
@@ -21,13 +19,6 @@ ROOT = Path("baseline/asl_to_signbank_module_v3")
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open("r", encoding="utf-8-sig", newline="") as handle:
         return list(csv.DictReader(handle))
-
-
-def sha256(path: Path) -> str:
-    value = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1024 * 1024), b""): value.update(block)
-    return value.hexdigest()
 
 
 def main() -> int:
@@ -84,30 +75,8 @@ def main() -> int:
         "train": sum(row["split"] == "train" for row in source),
         "validation": sum(row["split"] == "val" for row in source),
         "test": sum(row["split"] == "test" for row in source), "sgsl": len(target)}
-    video_assets = read_csv(ROOT / "metadata/notebook_video_assets.csv")
-    checks["six_browser_compatible_video_assets"] = len(video_assets) == 6 and all(
-        row["codec"] == "h264" and row["pixel_format"] == "yuv420p" for row in video_assets
-    )
-    checks["video_asset_hashes_valid"] = all(
-        Path(row["notebook_video"]).exists() and sha256(Path(row["notebook_video"])) == row["sha256"]
-        for row in video_assets
-    )
-    notebook_path = ROOT / "SgSL_Module_Feasibility_Baseline.ipynb"
-    if notebook_path.exists():
-        notebook = nbformat.read(notebook_path, as_version=4)
-        code_cells = [cell for cell in notebook.cells if cell.cell_type == "code"]
-        checks["notebook_executed_without_errors"] = bool(code_cells) and all(
-            cell.execution_count is not None and not any(output.output_type == "error" for output in cell.outputs)
-            for cell in code_cells
-        )
-        embedded_html = "".join(
-            str(output.get("data", {}).get("text/html", ""))
-            for cell in code_cells for output in cell.outputs
-        )
-        checks["notebook_contains_embedded_video_players"] = embedded_html.count("data:video/mp4;base64") >= 8
-    else:
-        checks["notebook_executed_without_errors"] = False
-        checks["notebook_contains_embedded_video_players"] = False
+    # Reproduction uses frozen landmarks and metrics. The submission excludes
+    # narrative notebooks and identifiable demonstration videos.
     report = {"passed": all(checks.values()), "checks": checks, "class_count": len(classes),
               "source_samples": len(source), "target_samples": len(target),
               "quality_status_counts": dict(Counter(row["quality_status"] for row in quality)),

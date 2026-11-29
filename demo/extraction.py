@@ -23,7 +23,7 @@ def extraction_model_dir(bundle_paths=()):
         return Path(configured).expanduser().resolve()
     default = ROOT / 'dataset/features/sgsl_adaptation_v2_stride1_posefull/models'
     names = (POSE_MODELS['full']['filename'], HAND_MODEL['filename'])
-    return next((path for path in (default, *(root / 'models' for root in bundle_paths))
+    return next((path for path in (*(root / 'models' for root in bundle_paths), default)
                  if all((path / name).is_file() for name in names)), default)
 
 

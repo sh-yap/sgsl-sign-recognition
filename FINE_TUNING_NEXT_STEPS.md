@@ -51,7 +51,7 @@ transfer.
 
 > Can an improved fine-tuning strategy retain useful ASL motion knowledge while adapting sufficiently to SgSL, thereby outperforming the clean SgSL-only scratch baseline?
 
-The target results to beat are:
+The scratch control endpoints for this experiment were:
 
 ```text
 Front Top-1:    74.31%
@@ -296,7 +296,7 @@ FT2 is selected because it is the strongest fine-tuning variant on the primary a
 - retain the 120-epoch, patience-18, batch-24 protocol;
 - use the existing V2 feature fingerprint, signer folds, seeds, and CUDA determinism.
 
-The 48 FT2 checkpoints are cross-validation evaluation artifacts. They should not be described as one final deployment model. A separate final-training procedure must be defined later if a single deployment checkpoint is required.
+The 48 FT2 checkpoints are cross-validation evaluation artifacts. They should not be described as one final deployment model. The current demo instead uses fixed fold-1 evaluation checkpoints; this is separate from training a new model on all participants.
 
 Future changes must be registered as new variants, for example `ft2_sideview_augmentation`. Do not modify `ft2_immediate` in place. Compare every future variant against both FT2 and scratch using the same primary endpoint and signer-clustered paired uncertainty.
 
@@ -316,9 +316,9 @@ python scripts/experiments/export_sgsl_finetune_reports.py
 
 The exporter validates 48 unique jobs per new variant, 24 jobs per view, one dataset fingerprint, CUDA execution, variant-specific learning rates and freeze settings, and unique run fingerprints before writing reports.
 
-## 9. Next research stage
+## 9. Subsequent research stage
 
-Use FT2 as the fixed fine-tuning baseline for new work. Keep the existing preprocessing, architecture, splits, seeds, and evaluation protocol unchanged while testing one new registered improvement at a time, such as a controlled side-view robustness experiment. Preserve scratch as the SgSL-only comparator and do not select a final deployment checkpoint from the cross-validation artifacts without a separate final-training protocol.
+The subsequent hand-dropout and V3 studies retained FT2 as their fine-tuning control and scratch as their SgSL-only comparator. Their matched comparisons, ensembles, and rejection experiments are documented in [the multi-view experiment record](SIDE_VIEW_EXPERIMENTS.md). The current demo uses fixed fold-1 evaluation checkpoints; no all-eight-signer deployment retraining is claimed.
 
 
 

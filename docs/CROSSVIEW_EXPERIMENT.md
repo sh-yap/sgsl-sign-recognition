@@ -4,7 +4,7 @@ This experiment tests whether explicitly pairing front, left and right views
 during training improves recognition from one camera. It extends the frozen FT2
 recipe; it does not change FT0–FT3 or the published reports.
 
-## Registered pilot
+## Separate registered pilot (not the final V3 model)
 
 The initial scope is all views, fold 1, seed 42. Train on six signers, select the
 epoch on one validation signer, and evaluate once on the remaining test signer.
@@ -45,7 +45,7 @@ the exploratory nature of subsequent comparisons. Keep the original FT2 fixed.
 ## Run locally
 
 Run from the repository root using an environment containing PyTorch and NumPy.
-The current Mac environment can train on CPU; this script does not implement MPS.
+On macOS, use CPU; this script does not implement MPS.
 For the initial CPU comparison, use one CPU thread per process:
 
 ```sh

@@ -1,0 +1,7 @@
+{
+  "derived_manifest_sha256": "df4ed17d162d65e95d52923da6bf4d035d4a31736673e75ca6ad58eb5dbc00ba",
+  "format": "sgsl_runtime_references_v1",
+  "reference_count": 288,
+  "reference_fingerprint": "cb5f67862d38cd26a7b52c374d84885c7d266e41116062485d054c3d3788667c",
+  "source_dataset_fingerprint": "45ac65ee3cae77cb8628698fbd1e40afe5fed321f9a511281befadca65816854"
+}

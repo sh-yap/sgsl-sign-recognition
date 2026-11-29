@@ -1,0 +1,1496 @@
+{
+  "checkpoints": [
+    "checkpoints/scratch/all_views/fold_01/seed_7/best.pt",
+    "checkpoints/scratch/all_views/fold_01/seed_42/best.pt",
+    "checkpoints/scratch/all_views/fold_01/seed_1337/best.pt",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_7/best.pt",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_42/best.pt",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_1337/best.pt"
+  ],
+  "files": {
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_1337/best.pt": "a0a60795c9922a114c9880e8c30f9ced5546a7f76c29e2fb3c2d46bed718ce27",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_1337/complete.json": "27e195fa7c0a9744653f7ca6bfe3632c5700fef72b4fe0fcf0df1d9627f8de18",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_42/best.pt": "3ce2d11823495ce42cdab9abe5b9bbe030f791024955a254c8633503ed71d3dc",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_42/complete.json": "7af36c7564f3b9af45ca1a64eed85c733b27451b1ac105539bbfac53310376f5",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_7/best.pt": "c7efaca5042af83dc563b873b7efa7e4b4a02cf9588b27c7f07d8e0a8f5bb21a",
+    "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_7/complete.json": "151581411d05f6dda92ca4c1eec3752ae64159d783a4550cb14190e7fbfded12",
+    "checkpoints/scratch/all_views/fold_01/seed_1337/best.pt": "6a15af3d4248c9d4f55388cb7ff803a42fc8402558a685de241b308a498b93b2",
+    "checkpoints/scratch/all_views/fold_01/seed_1337/complete.json": "6a976294d774b19adeac3bad04957a6ce9e68ed9aeaedb96b5a1a4fa261cb8c1",
+    "checkpoints/scratch/all_views/fold_01/seed_42/best.pt": "f7e0b9df82803137f0dfbcbf0f69216bb8521dcdde5da9ab4369558c82189514",
+    "checkpoints/scratch/all_views/fold_01/seed_42/complete.json": "19ea22d959e8376738e0258c65b130ab4bb47a9d213feecddc8f324c460223e9",
+    "checkpoints/scratch/all_views/fold_01/seed_7/best.pt": "764a24526e3d43710006838b5fb9ac2807f29f5ec5c80572f6a69d92b527848c",
+    "checkpoints/scratch/all_views/fold_01/seed_7/complete.json": "958ca2f72e017d2d6bb33da369b09ad4559cd9cdfc560e96fccc9292e889bc84",
+    "features/dataset_fingerprint.json": "4ca602057edff63ad27af19aeef2e01f5268b0b9384d27153ac45d99c49f25d1",
+    "features/derived_manifest.csv": "df4ed17d162d65e95d52923da6bf4d035d4a31736673e75ca6ad58eb5dbc00ba",
+    "features/landmarks/signer_01/apple/default/front.npz": "732ab0211c10f86dfbb8911ad611158075432fa7e75729bb4a0b3cfcc4b09de6",
+    "features/landmarks/signer_01/appointment/default/front.npz": "9ae8ca8a7391ed1a3699399dad735c1b2f5262aae73f0a0761fa7cc62759cbea",
+    "features/landmarks/signer_01/basketball/default/front.npz": "ae6986c8d62094ecb3ac7934178092194217fc0869bb97ffd955b228c4dbb1e5",
+    "features/landmarks/signer_01/bed/default/front.npz": "4d7757d3720651bec87e680c8116dadcaf2add1819da849901c3a8fbeb171828",
+    "features/landmarks/signer_01/before/default/front.npz": "01a8906bec13ab755fb4a7ecf92349e1c5966210972a3f3b09d6bfb39595ab77",
+    "features/landmarks/signer_01/bird/default/front.npz": "b24533d2beefd703d3547988d4308d5d621fb9af0821aa31f42864ec9a046e2d",
+    "features/landmarks/signer_01/brother/default/front.npz": "409eca197817e957d5cc58addd31b607032452efe4daaef76383ce51ec9f9863",
+    "features/landmarks/signer_01/cold/default/front.npz": "287a72396c9775e02f08480cfab5cb75481e81e8c25b58d18c6cb649050deeea",
+    "features/landmarks/signer_01/corn/default/front.npz": "501b68c29749854b59382106e29d72ab788957b3d79e8aed8961bfc9745fc7f8",
+    "features/landmarks/signer_01/dog/default/front.npz": "ef0696a66f05123c9e9d13bdb8ec9245568182901643e874a1341854f5e844d7",
+    "features/landmarks/signer_01/drink/default/front.npz": "7f4e7f32c8354db9b1ccf2f2bade4c427c5c39e7409b24dfa32391e670615dd1",
+    "features/landmarks/signer_01/family/default/front.npz": "b0d24ed4cdad9d78377c6e7ba8ad2bba56c03e5129c80f63b3a1cffc58f1e462",
+    "features/landmarks/signer_01/far/default/front.npz": "b54adfc2b6e07afa5e88138fc0d73127de49fbc977a501314d521544ee17145f",
+    "features/landmarks/signer_01/fish/default/front.npz": "fa708200d119f4e9a7600f94472dce43b920a651bde77b0223d1eb9915c2be4b",
+    "features/landmarks/signer_01/full/v1/front.npz": "c4653b5024a37af39951f722700cb7b252e3ceb767d238247d7d53ad42ebf075",
+    "features/landmarks/signer_01/full/v2/front.npz": "b919da839ec7491cf90568407af63c412e6d3aaf1ee3c9ba7d1dbdcb657b01fa",
+    "features/landmarks/signer_01/go/default/front.npz": "1a58c1e1ab320d106e27efe6d7c11c333457b8f91cd7acc152293d775991b4a3",
+    "features/landmarks/signer_01/good/default/front.npz": "e1b431e22eb0c8d53596e7533b303ece5e58e863df3db1ebd8ff795ad1dfe487",
+    "features/landmarks/signer_01/help/default/front.npz": "7c6a3e5fac268e2940226290cb124ef54f5c0901c970edb793f03f281fe00b61",
+    "features/landmarks/signer_01/hot/default/front.npz": "1ff6c3efae5809330b46d008ee69ad5f0d7d36e30acb3e44778a6259c71abce4",
+    "features/landmarks/signer_01/later/default/front.npz": "021be15c8ef0c861c38785d18a6967726c9484500ed00bc00d3d827e788d503b",
+    "features/landmarks/signer_01/mother/default/front.npz": "767c22ee5465580def2cbc6cda8f3b36d92e5f6d2fea01b556ac6441f692a247",
+    "features/landmarks/signer_01/no/default/front.npz": "f20d03ef820d14aef666e3c1081724c3ace7541cf9e6855be1d50f5dd9f0275b",
+    "features/landmarks/signer_01/snow/default/front.npz": "082920ff331b70d61b5b57529d12a74f8138772a41f835d00e4e43677a86b373",
+    "features/landmarks/signer_01/soon/default/front.npz": "499a2486c8bb70fe6e3fafa9856778fd1c96a564025745ccb09b9cfb16e54131",
+    "features/landmarks/signer_01/sweet/default/front.npz": "c4231b53f0f584e90cfb90f4a10658b66a7e580b4dd6d00ac1e1b0a5bf0cba34",
+    "features/landmarks/signer_01/tall/default/front.npz": "f83ea70162eda5194ea271ef7830e30c1ffeae46d0aafd1aa5602fb3e3b58a5a",
+    "features/landmarks/signer_01/walk/default/front.npz": "a81b6afe11d020c86a1e447ec7905bf14b7cb81487705a5874395b4a65428145",
+    "features/landmarks/signer_01/what/default/front.npz": "ff7e92bf0a78b8a76ff98ac05819d9a49c59eeff4b08b49acec421b9ae1839f4",
+    "features/landmarks/signer_01/white/default/front.npz": "9192c9a32c86e2a323dd49d495ed559992d0940f91fcc1fbde39ba735fac543d",
+    "features/landmarks/signer_01/why/default/front.npz": "3abab0f601f7270cc1491d6f620e107f7f8ffde3a9df9b9222278a94d95b41b8",
+    "features/landmarks/signer_01/woman/default/front.npz": "4b39d3e2980a37a9092c96d5c8a7431d52b49bc9b1c7c5490991ef80887655cc",
+    "features/landmarks/signer_01/work/default/front.npz": "1c6edc324586fd149283d7579c06934e627786d47c6d114e09b0dc0336c72c6a",
+    "features/landmarks/signer_01/write/default/front.npz": "23c25ff7ace024ae13dac72c7d5c9ca659c0768e38a9806a4d0dbb812301a3f5",
+    "features/landmarks/signer_01/year/default/front.npz": "6bc25801c811f11d79e664574b2ba3dd7f1544ad5281eac63730071be3cff70f",
+    "features/landmarks/signer_01/yes/default/front.npz": "1e253bcc64fcef9e8bb93e5d33bcb16c45c7fcd2011eb2cddbc8fba6bef7a98c",
+    "features/landmarks/signer_02/apple/default/front.npz": "071576a75af4e3193efcbdb50babc10a180b1696c2769a831418a2b0763565f6",
+    "features/landmarks/signer_02/appointment/default/front.npz": "10035a858b1359931ecb70e47b0f30f45a3a2f2a36a577307407f51850f40233",
+    "features/landmarks/signer_02/basketball/default/front.npz": "7d76a106dbb9f76866e303f2f688ad38e6d657b1e5592f336c5a76e57e497c31",
+    "features/landmarks/signer_02/bed/default/front.npz": "07c09fae99917bfe24127b3b15e4377fb0320ad437c2c672f8279838cb77b2f2",
+    "features/landmarks/signer_02/before/default/front.npz": "9f486e2def5a8fc6bbe2357e6d8bdd04cc7034d43d84c1e151e96278fcf1c347",
+    "features/landmarks/signer_02/bird/default/front.npz": "434b7f76bffcf71037422009554e9ea765a2689ca65aa6b50e31e1350e4f87bf",
+    "features/landmarks/signer_02/brother/default/front.npz": "1cfe5d12dc132b5b0c5fd3621c9af391221e991eeec6c90bccf07b922a8f752c",
+    "features/landmarks/signer_02/cold/default/front.npz": "f13005bbc2731a210ae2e6e557fdebfdb5269bf1a8402cf8965fa4e14cedcee0",
+    "features/landmarks/signer_02/corn/default/front.npz": "c096bc36da35ce98d8bbe05b6ffd3cd6d1f8e624326e77966b738b2c0d88e0c7",
+    "features/landmarks/signer_02/dog/default/front.npz": "b02ca9b5364f5f4bb024257864e8a18c019bbba8262621b0d3fb983741441320",
+    "features/landmarks/signer_02/drink/default/front.npz": "98c20e84023a72402183ada9f481a07ecd4ca4f55d1740cea85e6845c50c5590",
+    "features/landmarks/signer_02/family/default/front.npz": "b96e8e8cc729cb12de18f0f3bc8882e7a41f4c67180b67a988cc10d28f25b983",
+    "features/landmarks/signer_02/far/default/front.npz": "861375d322a89cfc8e7b22a9e7b3954a1075742550bfcd4bf265d595474e5dc9",
+    "features/landmarks/signer_02/fish/default/front.npz": "29394ce6fd4d7ec055a040a9ac7a66b6b4cb570bdd0d195df2565d03b8d25450",
+    "features/landmarks/signer_02/full/v1/front.npz": "88c27dbbc50ba71bc12803c7bf7e2076dbbbf6c9bf1b4f825a586625a545a07e",
+    "features/landmarks/signer_02/full/v2/front.npz": "a3f6f2712e618eaa6e9dd133c3111e9fdc578bd597729e042629cc5d57d2e8ac",
+    "features/landmarks/signer_02/go/default/front.npz": "78ac0c1a29b9e3a8f992ce0631eaba215763c21e27bc03eea26d8f617cfed06d",
+    "features/landmarks/signer_02/good/default/front.npz": "b7da5f5f29df8467bc5a42c694fc40c1845018c0cddb6ebb344aa3e7c31ba06b",
+    "features/landmarks/signer_02/help/default/front.npz": "a1bea389fb10ba37ed58f8b6c210d9afeac9e297e3496158a1446d7f1e754885",
+    "features/landmarks/signer_02/hot/default/front.npz": "f37e7eef9ab311a49becdc7ae96cf31ecc78cb667d05fee77f8e84b37968762c",
+    "features/landmarks/signer_02/later/default/front.npz": "e000e27b125d8eea394f89e6688aeeb1715526aa149aa995b8c48fe74f08aae9",
+    "features/landmarks/signer_02/mother/default/front.npz": "9f6e53ac1f494abecfb4af7689590daad458fb3d2e72d6e8ec72cc71919b1722",
+    "features/landmarks/signer_02/no/default/front.npz": "ba689e18cc9b163fbfeaeb94aff14444fec91584a6e277a415cc49bc526c9e17",
+    "features/landmarks/signer_02/snow/default/front.npz": "212ce70aa76ce2055e7b191990e62c6a05a406bf92a156100766e82c5be2c077",
+    "features/landmarks/signer_02/soon/default/front.npz": "95c5ecc273395d01a0265da99e9a3e3562240c5f1c010d5841ad785dc611833d",
+    "features/landmarks/signer_02/sweet/default/front.npz": "7a82e2a78b1031998c309dd5339bd6863dd488fc5b86bc7b6c403ffc3a800a11",
+    "features/landmarks/signer_02/tall/default/front.npz": "dee849ab72926f2da6f43b7ae28f428535f020605e33347e8396b2096f0c7da1",
+    "features/landmarks/signer_02/walk/default/front.npz": "6f5a215f2b53c326b7c4125da1f3f01fe98c790f6b198fca52523a1ccf11438d",
+    "features/landmarks/signer_02/what/default/front.npz": "06422ac61e8fda27c01044cd51c039850b5bc3c789634ca33c5487167d6a3da3",
+    "features/landmarks/signer_02/white/default/front.npz": "9d1a45d08aeb457356f10bfb1b6bedf85087da44903e044979ecfef24383adfc",
+    "features/landmarks/signer_02/why/default/front.npz": "56a4bc0cde96d000fced65389cba73326d61a4a60f691ff8f916701339034ee9",
+    "features/landmarks/signer_02/woman/default/front.npz": "29bfe18895b8532e1b35b1aa5ce692ec7b94cc6a283a0cdcfc2d65f6906a58ec",
+    "features/landmarks/signer_02/work/default/front.npz": "49f178984a13728fd8c1fc7f33563f60e9d27488e5f1664f81e03fc9bc340317",
+    "features/landmarks/signer_02/write/default/front.npz": "848e578bae4935068ed9893b22143a253a6607612ac45e1faad637f9a44c0566",
+    "features/landmarks/signer_02/year/default/front.npz": "eba4f38ee2ee8085007fcf6d5f1bf6ac5e426953cd4e183c19fcdd2fd9b45b5d",
+    "features/landmarks/signer_02/yes/default/front.npz": "a1321722f7101163773e2ff39a7e382a000bb892f04be5cc64acfde781662da5",
+    "features/landmarks/signer_03/apple/default/front.npz": "c0fc68d253b74dc1cd31e6f3c91b2cf9ff849b82fe595f4e6b0e0dbf811330cd",
+    "features/landmarks/signer_03/appointment/default/front.npz": "1c7e6f6da57f09766ba8749077be905d57049d51e5028386f7680219fb23ba51",
+    "features/landmarks/signer_03/basketball/default/front.npz": "e0547ac30d60801e05c47ce920ccd46540b93b7dfbb1a85ed7f207acbd3c50ec",
+    "features/landmarks/signer_03/bed/default/front.npz": "795aa1919c11ef5aa2135c9b9b1fdebc119fda303f2725af5b8de7e419bb433b",
+    "features/landmarks/signer_03/before/default/front.npz": "a5526b09204309077b393f3246f58ec1945a3b2ab7a2f6411c95f17d27a7db6a",
+    "features/landmarks/signer_03/bird/default/front.npz": "6057b7949f55b31f5e4271f0e8eab7ebca0652c621b381cebb3b6a7bc250b6ff",
+    "features/landmarks/signer_03/brother/default/front.npz": "652a40f160575bb4bfc03de32f474029f0c9dd92ee07e796d3e80ea3c93de7f2",
+    "features/landmarks/signer_03/cold/default/front.npz": "cb142ae4c746f35da7664cb7ec9ce1dccc5e6385896fd236b8ef147e8e8ed0e0",
+    "features/landmarks/signer_03/corn/default/front.npz": "5141de8bea6b8896dfdd0be75b2a7732eb774277f5a501d6fe1971727bc425f1",
+    "features/landmarks/signer_03/dog/default/front.npz": "2d604e5af7162c9c51d2d69c258098190eb2c413716ee796ea5d86216a16fd98",
+    "features/landmarks/signer_03/drink/default/front.npz": "798eba6eef4e5c5ebf7bb34347172d48057b4b354730469485427047b1da1d7a",
+    "features/landmarks/signer_03/family/default/front.npz": "1949c8868d34b2afdf0cc1190d2a5cdafffcd879e6f2b1601d709a5fad12f6e0",
+    "features/landmarks/signer_03/far/default/front.npz": "ea151ec5125fe9d8ada6068a5499a643f11b2b0cca8dbf46ef2ad5c62afc4df0",
+    "features/landmarks/signer_03/fish/default/front.npz": "d110c281816f2a0c00085d8fea6a5d1b29843326ef6548287bdcd70635076f02",
+    "features/landmarks/signer_03/full/v1/front.npz": "b1fe6f796e9da4585097682db4244802feb5306c74a928ea8c60cf3758ae8c7b",
+    "features/landmarks/signer_03/full/v2/front.npz": "6075a0fdf85e8d47bd616be7d5653a41322d80bf0a6229ccc3c58132213d4663",
+    "features/landmarks/signer_03/go/default/front.npz": "7544cc60a31f9068b4eccc83d4196a159babe225d12d159fe73dc510ab91187a",
+    "features/landmarks/signer_03/good/default/front.npz": "b41d8e19261e1814b3aceda64b91094f2881b3c9a1674d05d1d1e713fa0cf640",
+    "features/landmarks/signer_03/help/default/front.npz": "c475b056fa91a8104854cae0cb1d5b74b16dcb1c2e3e2b4a72e7bd985f141aa7",
+    "features/landmarks/signer_03/hot/default/front.npz": "4ed362ca2c1b652a9ea40da8ae551789300db27dd3c4edb716467559635593bf",
+    "features/landmarks/signer_03/later/default/front.npz": "24734342e320db3e5db35bc5d3a3121805bd731b6eccf01cc423d6f03039fba8",
+    "features/landmarks/signer_03/mother/default/front.npz": "7343623698aea2679162f2a483e88107349b82c6d77f309941bcd3f05d2367c9",
+    "features/landmarks/signer_03/no/default/front.npz": "9c422fa7e12081b85e69ade3cc52ab6a44a003803d16a46bd7bf907ceb2ffaa8",
+    "features/landmarks/signer_03/snow/default/front.npz": "3514bf22a85127e1a46e40b973e9d2c1f584ca87d33f42c0b87f9d8e8c04cdb7",
+    "features/landmarks/signer_03/soon/default/front.npz": "3572d95c0db7a1aae0e74b2eb56151bf0a757d483cc17904d4a7ccd84a26e6e9",
+    "features/landmarks/signer_03/sweet/default/front.npz": "472bee0c9167e1bced2921403a6bcf529f8b105fdc7e7884e266099225672872",
+    "features/landmarks/signer_03/tall/default/front.npz": "51e97e54345eec891d57a513e107ad5ee93d4b6d1641a8878d7dc52515fc12ba",
+    "features/landmarks/signer_03/walk/default/front.npz": "c0343ac0f4a0da84634b84ab15c2a4c35850aa4b670603d422ea169507563f50",
+    "features/landmarks/signer_03/what/default/front.npz": "e1c939ec7fa59f9a741d65325defa55805b24959c97caac92df2fb343e8f6e61",
+    "features/landmarks/signer_03/white/default/front.npz": "a3c8ee82824fc69a1b3e9de82a05710c30a894f67a4ea9cd0ba619945cbda608",
+    "features/landmarks/signer_03/why/default/front.npz": "a81f38ca4080df8781b874e4eef25cd0d6cb109adf3e8a0db2681d69f1663708",
+    "features/landmarks/signer_03/woman/default/front.npz": "5fed5fc568a901f647a86d1e086066ba5716668361776b1ba9643dc24d0952f5",
+    "features/landmarks/signer_03/work/default/front.npz": "924c290bf586695a14495acf9a93178383c5fd27bb01d0a41f1cc3718964a8b4",
+    "features/landmarks/signer_03/write/default/front.npz": "1f9a2aac76fed88ce15d73dfeec121a4ccc46fef8fb32e39062e4c7ab3b6d3d4",
+    "features/landmarks/signer_03/year/default/front.npz": "eaa74c0b4a26a13c78684f173cf7ffbe2e52745d3bfc7098bb5e27b5e50dfa94",
+    "features/landmarks/signer_03/yes/default/front.npz": "5215768daf7cacf6150840dcc20498c8a56765a4cb52e4246cf8355624ae096e",
+    "features/landmarks/signer_04/apple/default/front.npz": "3ddafe4bd31536b2a9323ba43140446c0ece48a59ef78c1881cd442a0f890263",
+    "features/landmarks/signer_04/appointment/default/front.npz": "3a46101bbbc50ed3157247df75440595c039079a45ac8b6f1a055350597d34ae",
+    "features/landmarks/signer_04/basketball/default/front.npz": "4a2ae61c19293c3faf72253ae907dcd28a8407df1ad93b76bae8f86c4a742cd2",
+    "features/landmarks/signer_04/bed/default/front.npz": "66c2ca220856964647bd81da651c6fb52e2102ba3ad250d1cf9140fb37a24d29",
+    "features/landmarks/signer_04/before/default/front.npz": "205b13dbd4e73b4d76982e665906137bbc6637b6253230d0adc29d4808f54100",
+    "features/landmarks/signer_04/bird/default/front.npz": "fb5cad19d791aa5dda2821a663dc01d0f65a548d298521048d8c856220f26fc7",
+    "features/landmarks/signer_04/brother/default/front.npz": "97cb27cb2d3b40ef3b5b71b7eb63ad6f650f920b9b3b9b3a10a11c8402def090",
+    "features/landmarks/signer_04/cold/default/front.npz": "37e7916d933f982e991fbf9874aada0d76c9ea9dc070b33d538fc7719fec377e",
+    "features/landmarks/signer_04/corn/default/front.npz": "5e2159713683f816dbaee0119af2c6cc82f2cc879e44fbcf90298b99d9a49985",
+    "features/landmarks/signer_04/dog/default/front.npz": "66c759124418738cf82f5b46c8640b5f0cd46907f501a2df9f67ddac471e8bc4",
+    "features/landmarks/signer_04/drink/default/front.npz": "b160cd2ff44dce5e9ca1841542d7bfc6ac56d5c97f5b0f739b92cbc4196c77fc",
+    "features/landmarks/signer_04/family/default/front.npz": "1f38aa0c5c63666d6b5ebc543604cbcf0cfae0139b8f27a101f961410e526a53",
+    "features/landmarks/signer_04/far/default/front.npz": "8dbabd969e9f1c860731d986ceb515306460885ce0635bfcd93deb80467d2375",
+    "features/landmarks/signer_04/fish/default/front.npz": "daeb86246ef3b4f8984ea35bf71c80079ed93da0981585ff7442942fa22e9336",
+    "features/landmarks/signer_04/full/v1/front.npz": "f027419defbf2ebbf0e3633b39080b77416515b7c2530eea43187ad5df6f9e70",
+    "features/landmarks/signer_04/full/v2/front.npz": "3ea7de64222f0dccf4c9b1ff8b90951f0afa40a7cfd93541a7bc6ba25c09bf5c",
+    "features/landmarks/signer_04/go/default/front.npz": "4d569c344e13acfc534bf5f3f9a6f2894bcb7f59e4dca8e9ead334f443391755",
+    "features/landmarks/signer_04/good/default/front.npz": "f6bba2793994e1cc32b7c4e979013968c4704685a0672850fa76646c519cfc36",
+    "features/landmarks/signer_04/help/default/front.npz": "cae3e495ad029c7ca9c3817985e2537980b381b39ed0f62dc48b7195511adb7a",
+    "features/landmarks/signer_04/hot/default/front.npz": "dfb27298ab6e26de5217fbe7347a760dab433eb38aa8a4f36ec0db8d63b7c74c",
+    "features/landmarks/signer_04/later/default/front.npz": "e67122b0d2567505568a0e848edca1c18302038af015280fe1684a13454ba8d0",
+    "features/landmarks/signer_04/mother/default/front.npz": "6e7d7c7219c8e0c2888074fc79192e4fa0958e9c8fb45f469b4bc6401f4d89f8",
+    "features/landmarks/signer_04/no/default/front.npz": "1a0842f4a0abfa2c296652739d628ff6a2b1f0414829534fa9543272c8b119ba",
+    "features/landmarks/signer_04/snow/default/front.npz": "f320d82e0beb296e09086cea58f5b4448631a36c7438c52016ac3e76ac0def75",
+    "features/landmarks/signer_04/soon/default/front.npz": "1d1ee6ff906096b899154594791b5a2899abda2e07d3a828956eeb42618d6bbd",
+    "features/landmarks/signer_04/sweet/default/front.npz": "51b7f9b6d723944e2b3e70da4245bd3796a8ad80538ef97d021ca21bcd4010f6",
+    "features/landmarks/signer_04/tall/default/front.npz": "80acdba9914aa8131c2acb42ca59be64153b824226638f15e2a7810a7097dfa2",
+    "features/landmarks/signer_04/walk/default/front.npz": "b18e9c55a9f0127770f9829c87fb8446d7ffc5630b23efa307dabd80a36fa882",
+    "features/landmarks/signer_04/what/default/front.npz": "9fc90be5435d90f2e297349a35d557fe020dcc50b52dcfd1c73fbd4dfb2d6c57",
+    "features/landmarks/signer_04/white/default/front.npz": "bc7eab2837a221199e7fb0efda873694876e4d5c5bafa4c3d146211f09b7d998",
+    "features/landmarks/signer_04/why/default/front.npz": "6875c8f39ff9eff0a62dac9e9a70e1247133d9c5b66391911593b6f38ffd0ef3",
+    "features/landmarks/signer_04/woman/default/front.npz": "d5b26037f596aac11796e549da18ceebe2bc6e19d22d065c04c1f43f2e085b68",
+    "features/landmarks/signer_04/work/default/front.npz": "41ab73a910a0da1085fe144c541aa0735a212b603018d225840cee653faafb70",
+    "features/landmarks/signer_04/write/default/front.npz": "33b9a39b1fae597c5f98b4c75463f17858a688e6c023cb76a5f3438fb40ce44b",
+    "features/landmarks/signer_04/year/default/front.npz": "d1caacbbe19136c9d5727397015c8ee9c0e442bc0f6ba057610dd69958d08606",
+    "features/landmarks/signer_04/yes/default/front.npz": "0bee8ad923db769d0d1b44bb373c09bc22ef343a0fa971bf63240a5ba88e940d",
+    "features/landmarks/signer_05/apple/default/front.npz": "be03e4fd68c8fccf5b64748eb80dbe8dda94581deb4a7770a67f1a88e67acd92",
+    "features/landmarks/signer_05/appointment/default/front.npz": "0d1a496ad5eff1d70ca352619e374d8b9e64969040541a0b53f653787f30fc9c",
+    "features/landmarks/signer_05/basketball/default/front.npz": "f728d0742037039bb824f0c802c544e2541e2bca9d90d7807349e351fc211370",
+    "features/landmarks/signer_05/bed/default/front.npz": "1c8fdc8ee0531c6381a0a66e7e895f98dc5433c8eef57ecca9874d548e76a9dd",
+    "features/landmarks/signer_05/before/default/front.npz": "f1ba6de0374f944eaf64a76af66127d6f64e3c5ed9bb91186242067c17722dab",
+    "features/landmarks/signer_05/bird/default/front.npz": "72ffd61b4ff60a53ac6da8c65e7b90b93c58e26af0c9b1ab1e6c4554caf85e6b",
+    "features/landmarks/signer_05/brother/default/front.npz": "183b645f1998e97290dafc220cd5bacefff0f617d933161d1ec19b88c7a90316",
+    "features/landmarks/signer_05/cold/default/front.npz": "dbe1ed1b49a6767ca5b240a7e8666a0173b9a81fcf1e9f6a136c0a2ee9e34da0",
+    "features/landmarks/signer_05/corn/default/front.npz": "19caa7bd582ade778b045be5be9a4dc45f0608f50be29fb902937fd1cb9fe781",
+    "features/landmarks/signer_05/dog/default/front.npz": "c1ef0c8ecde25b2d4e7c68506199d064d0bcb89a3a2a773d28f8a863e4f4fe81",
+    "features/landmarks/signer_05/drink/default/front.npz": "e0c8c9afd4490376330e81f64072344b65ce8fbcc14af8b69c7990a45e372bd2",
+    "features/landmarks/signer_05/family/default/front.npz": "d2c32fdc09fe145189aaa938f5a9b725f48ced19b46d1c995f844e13c03abced",
+    "features/landmarks/signer_05/far/default/front.npz": "986d46dc06b2dddf7ef7f720c1d122fd1e50ea62fee8ff2507d0539605cac12d",
+    "features/landmarks/signer_05/fish/default/front.npz": "fc005163fb251156fb9bc7d6d9201c710e8055c8c53283fe8f5e89d5f3df2e8c",
+    "features/landmarks/signer_05/full/v1/front.npz": "f178a8f12088b77510fe3cf11c6e228c90efd38f5ea3372ff0f3a0cc41569b1a",
+    "features/landmarks/signer_05/full/v2/front.npz": "602dfd9bdc1ece42203bb4e948b9de192a1abba6df3a57319e6919e324ea817f",
+    "features/landmarks/signer_05/go/default/front.npz": "26999605cf2e6c8c2c1cf85ac6b9957d10c61ba08459de10391170e6be8ff2f4",
+    "features/landmarks/signer_05/good/default/front.npz": "7f5f1eab17f27a6f9328d6ea7abb9ce5779fa317334b41106f4551dc86fb0bdd",
+    "features/landmarks/signer_05/help/default/front.npz": "580d70f679b1722870ddf2fac11b3ec0bb64da9c02c37c7d8a90115050b26f33",
+    "features/landmarks/signer_05/hot/default/front.npz": "f92c8c123bead9401001c1884d2dc53fb8c443162a508362052b2fb0e1f4e537",
+    "features/landmarks/signer_05/later/default/front.npz": "25982d474aecfc6f124d902402f13131e87307f7849ab318881a8cf65755b45d",
+    "features/landmarks/signer_05/mother/default/front.npz": "b8e29c876c085a1320c5c44f70482d8213c2a935dce1b1b459c9f629845f8cd7",
+    "features/landmarks/signer_05/no/default/front.npz": "daa6958210e0068afd9d12d3186708962ff018aa8734b1f7da7570001989aa84",
+    "features/landmarks/signer_05/snow/default/front.npz": "46e3de098131201995e3ebfcc8364bccced5c4a91872b32b4b35d58995aa3c4b",
+    "features/landmarks/signer_05/soon/default/front.npz": "cd5381cef4888325022c668e98288a70b3d44cf0e7e3dd674ad20f7078078863",
+    "features/landmarks/signer_05/sweet/default/front.npz": "8bd41cd734126f4dd7505b3982ccc7bb179f300b1fa9de31d4024b9761db2520",
+    "features/landmarks/signer_05/tall/default/front.npz": "e5de1b0f98f582303c09797b69a9e84b7e7712af03ef4cd859523ad4c7f20389",
+    "features/landmarks/signer_05/walk/default/front.npz": "2019c0160802a45bfcbe17e339ba47c39f194ff8e341a047406ef25736f7eaa3",
+    "features/landmarks/signer_05/what/default/front.npz": "d0e29bf7322240e511ea08ebbe5a8986eadbe7ab585abe10a3f76e3e65a25105",
+    "features/landmarks/signer_05/white/default/front.npz": "1a40c78c02b8b68387806db5af8e3239959ce9f9c12e09d383aa22392fb04328",
+    "features/landmarks/signer_05/why/default/front.npz": "00849e302d750662d446fe8f9a7c7b2fedfcd0887790bfeef1362fcbefd4c326",
+    "features/landmarks/signer_05/woman/default/front.npz": "65fe24978c1ba6880e9936fe35755e13303432051bf6ddaf38da8fe4f21eb013",
+    "features/landmarks/signer_05/work/default/front.npz": "03ce01889f974ad804816cd651d23f3f4a82b81639b9edff2cafc23dcff80b91",
+    "features/landmarks/signer_05/write/default/front.npz": "b3245457a085152751f52d7acebd33a3ecd2c0e0d0b570c82cf3eb9b6cefa5ff",
+    "features/landmarks/signer_05/year/default/front.npz": "02ac15af59e032d4473fbbd697e78060041efd0b6a907a9a41202a3d304ab3c5",
+    "features/landmarks/signer_05/yes/default/front.npz": "99dae5589009752b526aad64befb70496403982b00881c45b0b668db45efcba0",
+    "features/landmarks/signer_06/apple/default/front.npz": "42bed9d9905f097263cfa63b8adb3e5849f8678ee57ea7221a1fc100575a8104",
+    "features/landmarks/signer_06/appointment/default/front.npz": "313c06f266b12e82e13baca5547a76c02e0f04e3b5ddae9359d1f5f7e352884a",
+    "features/landmarks/signer_06/basketball/default/front.npz": "6c799da43ae365a45a145d1aa1965cb1abcea6bc63353e377904207581ba3ea9",
+    "features/landmarks/signer_06/bed/default/front.npz": "2ad2cb4611ab1a4fa8ba579cff485c1c2f1f20006c7aa7a3f6277e5e7359ab86",
+    "features/landmarks/signer_06/before/default/front.npz": "b4b63caab76054b533c335fdfa646d998b27e374e15335390f85fc7f89f7bca1",
+    "features/landmarks/signer_06/bird/default/front.npz": "70d1dc9e52a149ea1980e14099426316b8c5bce8a77f493db47013ec1be6a6c1",
+    "features/landmarks/signer_06/brother/default/front.npz": "eee2c2d82581c8f8bbb088df815374abee18d5d42945e443ec4b1a1cb5818e2f",
+    "features/landmarks/signer_06/cold/default/front.npz": "dbf46b1ed9ab040c660b27e5ed4c097af7d108193186d0c359a05fac3fcfc37b",
+    "features/landmarks/signer_06/corn/default/front.npz": "c0ebb86516daec5bd386f73277cc4d9faebb2d4f7096252fe2fe6ff668526a00",
+    "features/landmarks/signer_06/dog/default/front.npz": "9122cc102e1fe154fee498c0c0912a22d032b6010c11b6b4d72eec0bfe2cbe46",
+    "features/landmarks/signer_06/drink/default/front.npz": "34dae59e9daee1dbdff3b71b5cdd39693d3d0d8b3c5a49d5a8c08fae665a204c",
+    "features/landmarks/signer_06/family/default/front.npz": "8bc7f6a9f1a12e9c452c887bc987c62a4ab838958214684c1815f2b403c8d31c",
+    "features/landmarks/signer_06/far/default/front.npz": "0842fccd2364bb431f939b98c92f39bf8c27f532535e8b52165f4471c436e0c0",
+    "features/landmarks/signer_06/fish/default/front.npz": "25b93713956148ea19bdb4e1131ceb221f08a9979a17db6356e8eb85829c3cd9",
+    "features/landmarks/signer_06/full/v1/front.npz": "c1847ce4b7467cf06978f5da52a481863183d9e87b5ff0fb2846a95c2fc47689",
+    "features/landmarks/signer_06/full/v2/front.npz": "dfcd5dfbc4a32b7b9837677c07768c80f3cb14d53e50e8c58cde8940bb871369",
+    "features/landmarks/signer_06/go/default/front.npz": "1a2484c11a7fac793b117870d2e173cab87e10b8f6296c1d864158d31b27f5ba",
+    "features/landmarks/signer_06/good/default/front.npz": "a7346d2fd6acedca8c9aade6ddd29b762e1828118eb872a024757a048ee05855",
+    "features/landmarks/signer_06/help/default/front.npz": "b70f2a8d9a9e6950670288b130796ec988ab8b9ff415925e5b27e8b4244d7f21",
+    "features/landmarks/signer_06/hot/default/front.npz": "0994f358694012ce9763f5596652ea4a3f25c5b49ec31436011672e7b834b6a2",
+    "features/landmarks/signer_06/later/default/front.npz": "682558865921bd0870324b73f86b15fd68a53a5217077eb30371d528857bb057",
+    "features/landmarks/signer_06/mother/default/front.npz": "4cd9134a12f11f2e0d448618bb1993f3c229862e7371d3f5531da8c3a2d1a638",
+    "features/landmarks/signer_06/no/default/front.npz": "b856c4bd2a1811ff4107831e6ca508011fb1137ccbc49cdbb0ed730f83426223",
+    "features/landmarks/signer_06/snow/default/front.npz": "0f5f73de58407171dd2899e0b0edcb04df3efa13d12a6724427b898cbf90c386",
+    "features/landmarks/signer_06/soon/default/front.npz": "21f8a2e9b2d201ffd589d442060c1c267502c8ff0878d55e2633035bff6def07",
+    "features/landmarks/signer_06/sweet/default/front.npz": "ed3fe109aa4dc809af54fced62dbcf5bd6a6b59a5c9c84a9dfe74c10ad406e14",
+    "features/landmarks/signer_06/tall/default/front.npz": "7bfdca262fbfa0bee6ff72824fb101de19ab348c9fb24badddcf0d04b41468ba",
+    "features/landmarks/signer_06/walk/default/front.npz": "bb9cc3e8830dda81a312de46ceffead1a9ee9708a147c129172abe2de738b839",
+    "features/landmarks/signer_06/what/default/front.npz": "ba824daaafd431621d9cc1ea675482444b0e8dd7694fa634ac360f3470a857c8",
+    "features/landmarks/signer_06/white/default/front.npz": "7231c3e5d1da9b2d4895c79ba863f759f613eb9592bfb78255b5e65446763389",
+    "features/landmarks/signer_06/why/default/front.npz": "fd7f2320ea8c8227a963266facc6d204e0369210948afa6a35d291a18a8736df",
+    "features/landmarks/signer_06/woman/default/front.npz": "7e6e0ed2b9d0904a728cb66c7f66aebcadeb819a686d6cdafbaf63a31ebfa176",
+    "features/landmarks/signer_06/work/default/front.npz": "10f1ab7b020a12d48d9449dd9e07ea0a8e3a69845f729417c96345fcfe0f9a07",
+    "features/landmarks/signer_06/write/default/front.npz": "b6bfd9d45179f90f0b98f76d8aa23af876d6c36ec2290751b9b418a72123543b",
+    "features/landmarks/signer_06/year/default/front.npz": "1b6cffad5a2a1b8e124d259bce9f08ef383ec467a64c7271349a45c36c9ae65d",
+    "features/landmarks/signer_06/yes/default/front.npz": "50e4fffdd11dfd7d5a39493664bfe1032488a32deea72d4623c2aadac439c5a8",
+    "features/landmarks/signer_07/apple/default/front.npz": "15570304d8b1fd7a27949a5d3fb6a05085461527b283b128e65fef849b527824",
+    "features/landmarks/signer_07/appointment/default/front.npz": "a3f97f30e75928cd04334807fa9556b73997dc7493657f29cf7da67c27ab047a",
+    "features/landmarks/signer_07/basketball/default/front.npz": "376901b97ebdc0553a50cc81c1fcf7ca505b382118a6b9461da5da351f6f7641",
+    "features/landmarks/signer_07/bed/default/front.npz": "9f5888ede3568ea2be60e3f1ef1a3cfe37d9e7cc66f364f0a56b721dd4cc9478",
+    "features/landmarks/signer_07/before/default/front.npz": "65f8c23d321db77b4aba9629327f6f850781a9540993f71d920d996ac686777e",
+    "features/landmarks/signer_07/bird/default/front.npz": "20eb3aa59e42f34a719976303d85d705dcb58075c6c2ffea56d30e599c151642",
+    "features/landmarks/signer_07/brother/default/front.npz": "3931d24158b537a7c5391fdf1bacad74b50991bcaf6322e84ee5e27abd02b5c2",
+    "features/landmarks/signer_07/cold/default/front.npz": "000b22330ab23609f7862a7508a37470e9a6ef6d0f7af18a165a9559022a8ba8",
+    "features/landmarks/signer_07/corn/default/front.npz": "2c42834c3483f43c50cf2876f9d40c22800a4f6667c117c3d4f5f7bf58442746",
+    "features/landmarks/signer_07/dog/default/front.npz": "41123c3585c6261a4f944c81645a0a61cd472ee2b35c77f5f9e8dd4c26185847",
+    "features/landmarks/signer_07/drink/default/front.npz": "06f4ab871ee53c15c2c4263adffec032a859d2125fd4cb7d2f8c549b2ae4efa5",
+    "features/landmarks/signer_07/family/default/front.npz": "cdb3a2aefa40c4f32b6135216b135b20d10518d80a9ed9ef4db0a8ce2c992de2",
+    "features/landmarks/signer_07/far/default/front.npz": "fcbe00e30c0f447f275d2bd07191df391fa68b0ebd6599f0c018b7e18dd3c83f",
+    "features/landmarks/signer_07/fish/default/front.npz": "d5bc9d10965a4ff3bae161718743b71217bd3a5e17de53619f16bf1499a34ca6",
+    "features/landmarks/signer_07/full/v1/front.npz": "dacefef6f87ee15350ad443ba9f1a2bde681d7b718e8498e7c339433966b54f0",
+    "features/landmarks/signer_07/full/v2/front.npz": "74e202f05b985e4206ae498374b674b3450a1a829fe9cb8a1bc3e26c8e993f90",
+    "features/landmarks/signer_07/go/default/front.npz": "3c4c72e9e66fc10ec28f29f23bad993a3c8d0da334c26b23a417665badaf3bd6",
+    "features/landmarks/signer_07/good/default/front.npz": "22d5437dfd3c8b0a814573529aa9dccf92508d22803ca4ef1a1ad0732baa23a0",
+    "features/landmarks/signer_07/help/default/front.npz": "45b99bc0c55ea11308926fd649fdc01ca710b78553136e1d80967140f48e4f42",
+    "features/landmarks/signer_07/hot/default/front.npz": "3556a7d41d724ec4e2ecc3ea4fe26b53a075ccc7753b22a620b3d5f491ebc9c0",
+    "features/landmarks/signer_07/later/default/front.npz": "83a67b769ea4447425ef9a034a3a389287099f6d8271d04eaee4e319650adee2",
+    "features/landmarks/signer_07/mother/default/front.npz": "38ce8df96e7285ff63c3dd0e4b565ec59ca91b7aa38b850c3f02770448a3c8d6",
+    "features/landmarks/signer_07/no/default/front.npz": "f86c6555096700922b625e6dc74727a82261e8c10342e60bd3f9e977e50844c6",
+    "features/landmarks/signer_07/snow/default/front.npz": "9d12da1d7a3db2a8d9b656499f73e4a98f5f5c7943087a373c8e948b9f3ecf87",
+    "features/landmarks/signer_07/soon/default/front.npz": "09014e1ae7d62ff52938f76da0c2fa5d1de2fea6500affb3cc304743df6115b9",
+    "features/landmarks/signer_07/sweet/default/front.npz": "edd5036ea58af99e1aaa72c580864cc7703b86c2bfeb14f7b1fbec854c9aff27",
+    "features/landmarks/signer_07/tall/default/front.npz": "fbb7d405aeee82712c56203dc743e60f0120082488d2824c1eefb7ab6f7397a0",
+    "features/landmarks/signer_07/walk/default/front.npz": "dab9fad1ed9747a1a5a18ff298fafbfc0199f4902f131574cdec2e57b557029b",
+    "features/landmarks/signer_07/what/default/front.npz": "7f37db5bb0ca9ddd1623e77a12e55b4fa1bc357a6ad98fd1752164e41083f541",
+    "features/landmarks/signer_07/white/default/front.npz": "cf0186ee80a10d0bba0f4975126934462b05cac3a4b238a6b8e83b6875bbde74",
+    "features/landmarks/signer_07/why/default/front.npz": "161abd408de29357420b097d63cc01c2b8d825f5038116046f2951c5f34bd1e8",
+    "features/landmarks/signer_07/woman/default/front.npz": "d100925b36d114ff1cb8ab422bd1bec67fe4077479d725f49d00137ef6568704",
+    "features/landmarks/signer_07/work/default/front.npz": "e5d01b8e409c76798f6bdc59fd39ebfb178b1d6efe84e38bb6f50f1615302fd9",
+    "features/landmarks/signer_07/write/default/front.npz": "d1eb050c35fe78ebe6a8650759fdd5a739ad1fa0ce77bf8ee16dfe7f4c5e9664",
+    "features/landmarks/signer_07/year/default/front.npz": "3aed058a2bf42b0e3d1eaeb13ee844efa725aeb4c784d376c1a81e8b39e3939f",
+    "features/landmarks/signer_07/yes/default/front.npz": "f09f375762ba2fde1363d9ad2c7dcab873a8338a6ccd81761e3ad8e7705b2ae7",
+    "features/landmarks/signer_08/apple/default/front.npz": "c663503ad25a2b2198fb9845168da188d6cad1ece5e288728ff86568dd71d25a",
+    "features/landmarks/signer_08/appointment/default/front.npz": "7316bb43c98f2a936370333d1b9393479c11e3816343c864d6eac573e9318e9a",
+    "features/landmarks/signer_08/basketball/default/front.npz": "0fdd676ab6c6393df07dd3e6e5f3664dc8e0e22766a0ba7aa0532d4828ddad7e",
+    "features/landmarks/signer_08/bed/default/front.npz": "85b19189543e1e2dcfba86d0d4b1d748670717f473b9c065917be4a3469252ed",
+    "features/landmarks/signer_08/before/default/front.npz": "77ad75bf6a66402bb1e8d83dc074cabd2c564ad4909b41de9f6ed8674ea1109f",
+    "features/landmarks/signer_08/bird/default/front.npz": "174605e37aad51281c55b99d1782cb5b412415a6b01abbba8d8aa0f19d497273",
+    "features/landmarks/signer_08/brother/default/front.npz": "cefb15d1ac896c8def1bc3704cfdab60ea395a169100695cfae3c33838875981",
+    "features/landmarks/signer_08/cold/default/front.npz": "a70d97a808de756dee02c827c941739690ba60976257751b290396aedcda8c7d",
+    "features/landmarks/signer_08/corn/default/front.npz": "b1f52885b8e2778dd907dd4ceec459e0e74424a49c0d0e26e5a1042f6e630f74",
+    "features/landmarks/signer_08/dog/default/front.npz": "3f96c3cdf245e051ee06cf45c69e5cc56ab2c2c82e4f040706c52f77cb35c743",
+    "features/landmarks/signer_08/drink/default/front.npz": "da415d7093812c049a1dea2e391f17e49e8f65f428c8884ac53f65a9c863932f",
+    "features/landmarks/signer_08/family/default/front.npz": "a3f904bc192cd18e3c591989612203e6d9b05992f22c320d1b47816e3cad69a6",
+    "features/landmarks/signer_08/far/default/front.npz": "56985d29b5b129084374866c1413d0f4b6063d03645666712121a95eaa6a8d92",
+    "features/landmarks/signer_08/fish/default/front.npz": "099027f4737f31a4423d47e67c0cf528e3fa7f72afb5053f00373e397a581f72",
+    "features/landmarks/signer_08/full/v1/front.npz": "ebe58c96f3e36d5e5b61eca4fed7af5fc6cf4f60df0efb9e7c652f8aaa785594",
+    "features/landmarks/signer_08/full/v2/front.npz": "b7b0a32e7d9399e08e9255c7e3b1208bd056b962552aa0c32e200dc7a1495177",
+    "features/landmarks/signer_08/go/default/front.npz": "d99f0489233f1aa4f29348c27d9c9e74fdc9d64f01208554f091b01f0a98bc7b",
+    "features/landmarks/signer_08/good/default/front.npz": "079ed21a9afbbb7bccaaa6be2f83cb273f51d40b78765974f0453a50841b4ce2",
+    "features/landmarks/signer_08/help/default/front.npz": "b7b7d4e93e6916ad6ff8b1f420e025da366bb83557070b859ed6d479c60446e7",
+    "features/landmarks/signer_08/hot/default/front.npz": "3758866cffb662ea9e34dc81dbee03d05056af4e1d051e9add67102dce7bc03b",
+    "features/landmarks/signer_08/later/default/front.npz": "026c4ecdeb935c607e4edf344a9d844ee7e29b738ef2e621604707bd70ef79c6",
+    "features/landmarks/signer_08/mother/default/front.npz": "53010d893a0ec25f85757dfaf5034817d680b8720ab84db9bf9d7fe7f3ca7581",
+    "features/landmarks/signer_08/no/default/front.npz": "3b8d2ff6e18d9ecc28ac7e903e8f2b784b740a9a35fe5ff4befb57ec35e3d16a",
+    "features/landmarks/signer_08/snow/default/front.npz": "d06e3b5806b1e256f01cc94ecf7c34ce6ab8d968eb7d15096758176f7ff3e814",
+    "features/landmarks/signer_08/soon/default/front.npz": "9ceff63581ec737caafe90fae8c4f919b1d2d50ba9b8d863427c15b9fd2664a2",
+    "features/landmarks/signer_08/sweet/default/front.npz": "81aa6cacb7eaf41ce5d29cb61ca4f1d5118696bc6451dd9e0fb6afb10392cd6c",
+    "features/landmarks/signer_08/tall/default/front.npz": "d64d1a511e7927922904b7db8f2f47149f417b5e606b7c20219c5d4b7063153d",
+    "features/landmarks/signer_08/walk/default/front.npz": "290ab5dbabac233590118fdf7d6bd6e4158c9a809b35a5ab970020440f6a1ac1",
+    "features/landmarks/signer_08/what/default/front.npz": "ef824a147d746be7f20c47aa22e87152ede4f8f10a61c2785d23f0050f29e217",
+    "features/landmarks/signer_08/white/default/front.npz": "3a826b9414fa2fad7e1530d2521bfdffcb0293055e70684018e63bd8459216b6",
+    "features/landmarks/signer_08/why/default/front.npz": "e47d8ba14588625a60da6b3e94dc23fca132bcda55a2eff95fc695dc5ac33045",
+    "features/landmarks/signer_08/woman/default/front.npz": "f45f03e61561dface064fc530745239c2a53d6af9ec5d5f36f1d02065ad47539",
+    "features/landmarks/signer_08/work/default/front.npz": "344db737922cee7051067975f41534f98b3d2d0dd29d7983b89b09aafb35745c",
+    "features/landmarks/signer_08/write/default/front.npz": "b62baf72ecfe6f573ac9ff0fd95c1c4d3833978173d3d853b47a43e4e1e5dee9",
+    "features/landmarks/signer_08/year/default/front.npz": "c3c68c2ec5c5e0ffd15e191cca6d9bc3148c4750a35fc02f53e9fc8286c6dab0",
+    "features/landmarks/signer_08/yes/default/front.npz": "dc7bc7c048cec43e99dddf1ef1ab5d2d4fe6e25a7e41ca8fcffa1af5ffa074bb",
+    "features/models/hand_landmarker.task": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+    "features/models/pose_landmarker_full.task": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1"
+  },
+  "format": "sgsl_website_runtime_v1",
+  "original_artifacts": [
+    {
+      "original_sha256": "fe8b6d4ac9e9ce2a78f3853f01da2a286e88daab9d1ce867395f94bbc3c4d065",
+      "path": "checkpoints/scratch/all_views/fold_01/seed_7/best.pt"
+    },
+    {
+      "original_sha256": "315a271720b3cc99308ab709861ecc401246462b96c014ece2cea986801b8339",
+      "path": "checkpoints/scratch/all_views/fold_01/seed_42/best.pt"
+    },
+    {
+      "original_sha256": "04a2b45b80c63df7a4a760579bd8350e93bfc4d8004509a36584b615780fb528",
+      "path": "checkpoints/scratch/all_views/fold_01/seed_1337/best.pt"
+    },
+    {
+      "original_sha256": "77693014d207836dc1a6efbe13144e66d61aeae21601ba6a7ee4312dddd693a7",
+      "path": "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_7/best.pt"
+    },
+    {
+      "original_sha256": "24d1819619aeae2a5d5abd377f1adcc774442c7c2070efc11072508de217e479",
+      "path": "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_42/best.pt"
+    },
+    {
+      "original_sha256": "f435c2e1c9b737465482a80e503a897978b3dc1b90e4edfebd3648a693d65d15",
+      "path": "checkpoints/ft2_hand_dropout/all_views/fold_01/seed_1337/best.pt"
+    },
+    {
+      "original_sha256": "90062a77706b45660b597b0e489d3a0375f7366cc7edf1683b62980b8cf1cb87",
+      "path": "features/landmarks/signer_01/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "266b19516765757b432e87e29b1abddf1c0005f3dabe743dc8b273ad1c8646d8",
+      "path": "features/landmarks/signer_01/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "024c0383472173010b37727c15043baae1df0e058d2c007ded667597e3a8ea67",
+      "path": "features/landmarks/signer_01/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "02e33cdd89fb6bf0a812206cf9f3a9192e5605290b9e59ba51a99018a4f4d7f0",
+      "path": "features/landmarks/signer_01/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "34b58dfad4c32e786301b09cb615fb638dd2f159141945f0185ec71541216dd8",
+      "path": "features/landmarks/signer_01/before/default/front.npz"
+    },
+    {
+      "original_sha256": "a2526a47b30e13f1772ac4e6bc46f7766c079791a36157d3e76b79b255ed2d88",
+      "path": "features/landmarks/signer_01/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "7da067855b62df4d56dc85b1ca5d9993e29dc901be104c0eeadcc4ca9cac199c",
+      "path": "features/landmarks/signer_01/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "4e29c94cdf94ce0f2f1e96f0e3d49891aa05a03dd8e7ceee78dc120b8b37968e",
+      "path": "features/landmarks/signer_01/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "ca81aec404bd52116bca2c4fa263b4bfa92cb0b07bcc14fecf178ecbebd7f9ed",
+      "path": "features/landmarks/signer_01/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "e53674a909a5b246c4f5ec159eade84de1ee8ad8c408d272f23f9d896bf9708a",
+      "path": "features/landmarks/signer_01/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "a692ef5ea204f0615e4a73a2f29871b3dc9e731bfe27d8c377304211ddeec73f",
+      "path": "features/landmarks/signer_01/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "b8da200e804d428f48ce9e8386666cf2436e3205aa9bcd48eb2d867491955420",
+      "path": "features/landmarks/signer_01/family/default/front.npz"
+    },
+    {
+      "original_sha256": "19e8e9ced5781e180b1a1109e380206a7f9e8e0ce1d4057c0931abc25989c0d5",
+      "path": "features/landmarks/signer_01/far/default/front.npz"
+    },
+    {
+      "original_sha256": "f0ad5feb6ad75b3acbfc33f840ed7b6b59a981d31d7aad95ee573eabc34411b5",
+      "path": "features/landmarks/signer_01/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "784869ab30591125be8ee7fbc8e3895a537ac5a6c1a7105827f21a7faaebab26",
+      "path": "features/landmarks/signer_01/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "edad08c86bb57bb35891ecc2ab367ec119bbebe6b3a5b456666163051ea8dab9",
+      "path": "features/landmarks/signer_01/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "6947fd63ac7fb68f37fb9ef12f58f29e021ec160a71f30e629a84f54af78776e",
+      "path": "features/landmarks/signer_01/go/default/front.npz"
+    },
+    {
+      "original_sha256": "2962d4890efca44c1949d285ea0ed7b4379dc8647018224eeb6a51d0182a8ed0",
+      "path": "features/landmarks/signer_01/good/default/front.npz"
+    },
+    {
+      "original_sha256": "711a2415929aa3e58e12652d7591604b3e2da1869634319dbc0cbd3f78b05d7b",
+      "path": "features/landmarks/signer_01/help/default/front.npz"
+    },
+    {
+      "original_sha256": "cbf109b77c9b93865410e6a32d31ca7a4568973009cfcd341a4bc3ac68ed13f4",
+      "path": "features/landmarks/signer_01/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "1a828e90fca001c41a79e0aaff69c0dec41db46eaabbf889ddc7fcf738820b7a",
+      "path": "features/landmarks/signer_01/later/default/front.npz"
+    },
+    {
+      "original_sha256": "feb7f7f6c35b50d2e69911f58be10d3e5d1a8b60454a2f2fe8fd176f7da952dd",
+      "path": "features/landmarks/signer_01/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "ddf881c4a5cc8654d60184d33b2ad0148bdd969aaaa49d1dc85881d84ec5e8cb",
+      "path": "features/landmarks/signer_01/no/default/front.npz"
+    },
+    {
+      "original_sha256": "21b9fc498030d5b050cf66a335f7adaffc51d2f6870a93f0ef29aaf30c45eece",
+      "path": "features/landmarks/signer_01/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "a114a4e9a23ceb4795b0ffb5575d5772be48ce1f76d3b0405f4984e4bcaff349",
+      "path": "features/landmarks/signer_01/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "4ec7624131445aee91c83dae474aa2d8423bdb368127ae5e795fa47928bc8761",
+      "path": "features/landmarks/signer_01/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "efbb6cce3a1f02387551d3b85357aa4acea0b5d68d778e45bd14440ad180aca6",
+      "path": "features/landmarks/signer_01/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "74b624cf1679bfafb947e033474e4edb21cfcc38b9979eadf06bb5f4c3eacc86",
+      "path": "features/landmarks/signer_01/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "3cf62a34ae03be7b138ab5244b8f969f6f1dd081c5ab1ea9d3e53612b49716a9",
+      "path": "features/landmarks/signer_01/what/default/front.npz"
+    },
+    {
+      "original_sha256": "cc2399a0b0ee2a59b5e68bfcbcf99321e299c509ddd37f5d05963686db62e62f",
+      "path": "features/landmarks/signer_01/white/default/front.npz"
+    },
+    {
+      "original_sha256": "2472b2b73d441fa2f95fdd503fc51b798bdb905804bc16231bfd13e692d36d8b",
+      "path": "features/landmarks/signer_01/why/default/front.npz"
+    },
+    {
+      "original_sha256": "da513d7186da5f22558c76fb41ebe70e69b1a86907d98ec82c7be723454a2765",
+      "path": "features/landmarks/signer_01/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "83f44e86aa4702be6273cd6d6b7d4a3ad0911b914eba4977c2d3d7079a605ab3",
+      "path": "features/landmarks/signer_01/work/default/front.npz"
+    },
+    {
+      "original_sha256": "d76f911a0b8b48eeeeed5f158bdeb14ccd59b14b4c4ff515445e8cf536c97c32",
+      "path": "features/landmarks/signer_01/write/default/front.npz"
+    },
+    {
+      "original_sha256": "4468a7bff766fa312af8b90533a4690fc5efb8fcf5eece27eec1dff738818f18",
+      "path": "features/landmarks/signer_01/year/default/front.npz"
+    },
+    {
+      "original_sha256": "9e0f8f103c88f2850e914b162e8f1d6e0d601a6b61a1309f84d000f459e6f3b0",
+      "path": "features/landmarks/signer_01/yes/default/front.npz"
+    },
+    {
+      "original_sha256": "e9c0b128e0d19f69f89b57e38e5a2a0e7630ec15f09452edfac6f3e3f4a2bb1a",
+      "path": "features/landmarks/signer_02/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "3e6451427ba619bc7a5a6a52df3145f44cc2478eaa117c7dbef41473a3437fa3",
+      "path": "features/landmarks/signer_02/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "41c9b78f0e22ef47363aa508d3eb59e21f20b9b7c688cc6952bd29b9299a740a",
+      "path": "features/landmarks/signer_02/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "a885bc636ef5291cf35ed5e3fb14a3089749cc3cf29b391ef6f07b959f2022c5",
+      "path": "features/landmarks/signer_02/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "340b2f69db02e64aedadd07d3092394c7084fbd7a8269af7e3ea6925da952c42",
+      "path": "features/landmarks/signer_02/before/default/front.npz"
+    },
+    {
+      "original_sha256": "4f30ba93aac732f77d7acea5ef03510e1ee524ac26ac902d3222cce9422d7cb6",
+      "path": "features/landmarks/signer_02/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "8abcfcfcb549ad959d1c621070472cc6d1ade694e1733207166e22f6a637367f",
+      "path": "features/landmarks/signer_02/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "67128ee24e19dc298c993cb5a5adeb04b85251d133048bc988bf633432de94b9",
+      "path": "features/landmarks/signer_02/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "6fa89155d49e33813103cf497347a8c070ed6f80ecfa4ab462ef612c35951558",
+      "path": "features/landmarks/signer_02/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "6ab0c510c352418a97e57b72401049c649d52c47d1fb040441da0a83bd3fbca7",
+      "path": "features/landmarks/signer_02/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "77095c5363ea8b0e09e77c679990d2c013d986ea7b1a876e69e9105a287e268a",
+      "path": "features/landmarks/signer_02/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "e2336dff9a1115cfdff6872557c1df666cfda8aa9a8f4a8a505432eb7b66ea4f",
+      "path": "features/landmarks/signer_02/family/default/front.npz"
+    },
+    {
+      "original_sha256": "7f4382f4b119cac0af73a89780ef09953b48f00cc3b3ea66d8a337e722ff9107",
+      "path": "features/landmarks/signer_02/far/default/front.npz"
+    },
+    {
+      "original_sha256": "170f7c61628a9baf26daefffc9f370f564d4a50e827cc6d1a2cd54ea871fd1e4",
+      "path": "features/landmarks/signer_02/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "2688b5718371af7e3592a47f5e4bc499323a1696b74f3ec83b05dbf3b9441027",
+      "path": "features/landmarks/signer_02/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "a32f61846be5237266e5a0365017281abe28c79358b2811f92e4f7f20bf7e502",
+      "path": "features/landmarks/signer_02/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "9af12a304245f93d21f25a581cc1b73ca6fd4ff846fccd76e8e02275f959abe4",
+      "path": "features/landmarks/signer_02/go/default/front.npz"
+    },
+    {
+      "original_sha256": "3beaac266f87ca86c4c8348dfb66de80a05e17f5e018ff52def8abb41b7daff6",
+      "path": "features/landmarks/signer_02/good/default/front.npz"
+    },
+    {
+      "original_sha256": "1cac7936b6f2ed79b97a51afeaf5e3da3f7c7422fecb6fe026384805a007b606",
+      "path": "features/landmarks/signer_02/help/default/front.npz"
+    },
+    {
+      "original_sha256": "b158ccaf89643996d571e2199771cb75c1690abc4c06c418f5f575ce7e3982fb",
+      "path": "features/landmarks/signer_02/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "cef1b1490501c6100100efdd772a3ae5a0a98a58e674a6ca208ba02750fd87ad",
+      "path": "features/landmarks/signer_02/later/default/front.npz"
+    },
+    {
+      "original_sha256": "a6de0380f944178160a5fe581a5c42c1f58682fcdea448d04f2cf30f2793fb9f",
+      "path": "features/landmarks/signer_02/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "c870f7f10f0466f22e5abc5cbcb47976d9fa2394f554dbdc4780e6ce65d13767",
+      "path": "features/landmarks/signer_02/no/default/front.npz"
+    },
+    {
+      "original_sha256": "c3c88cda0c1d7eefccea28bdbe23352f8f6c37924dbd4876044bd51a6a4b5689",
+      "path": "features/landmarks/signer_02/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "86f918c2321a0b0fe3b7a3565834831f5505695a546f21754daac76c2c0ce3bc",
+      "path": "features/landmarks/signer_02/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "c6d3f6cf64e6270091162318be766dbf0ece3557b2c98085f1027e696942459e",
+      "path": "features/landmarks/signer_02/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "97edc7da4bf04d55d418e90dc15710862ed7c8e00bac54f7e218b0c708df87e2",
+      "path": "features/landmarks/signer_02/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "28c45cb3cddb4300e24caf52acf916cdcb876a4a297241b45b495e8abfb0868f",
+      "path": "features/landmarks/signer_02/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "fec5a7092488c5d996b1b59268c23c3d789b9245d27da91bda4cf7fcda55c0fd",
+      "path": "features/landmarks/signer_02/what/default/front.npz"
+    },
+    {
+      "original_sha256": "d03ba055464a0760cb1ece70521be2e13aed49af4a1503f598afbb53c42abfa3",
+      "path": "features/landmarks/signer_02/white/default/front.npz"
+    },
+    {
+      "original_sha256": "f60ba94a738b6a1daad7e12fafa6c2f9c5108ccc7bbbc5ec70e4a1ef47a781bf",
+      "path": "features/landmarks/signer_02/why/default/front.npz"
+    },
+    {
+      "original_sha256": "0c500c58e23023af5e837798f45428a922349f53808ef7fd5850c1342f8d1721",
+      "path": "features/landmarks/signer_02/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "4857a5e1ad5587e79eea6a0831746faec0f2951e47662cfa94e0a79b1c052925",
+      "path": "features/landmarks/signer_02/work/default/front.npz"
+    },
+    {
+      "original_sha256": "e58f44476278ea82ba7198736f5c739a3f280beacf953b7a764685474aaa2583",
+      "path": "features/landmarks/signer_02/write/default/front.npz"
+    },
+    {
+      "original_sha256": "a66250e28c8576e72ddf278c7040e325a30b93e3c899dbf2826b0106e7535cfa",
+      "path": "features/landmarks/signer_02/year/default/front.npz"
+    },
+    {
+      "original_sha256": "93083f5267508e929febb9b23f695e11902543648c0efe0d8c0bda68d57c7cb5",
+      "path": "features/landmarks/signer_02/yes/default/front.npz"
+    },
+    {
+      "original_sha256": "eae488e4b425ffa9751b018c41f7a838579038d52b8b92dd0761e7ae7c19f99b",
+      "path": "features/landmarks/signer_03/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "e5a1c804a1f4c14934f92ccf1737935be886d11c77bf011804c91e5a6a2804ed",
+      "path": "features/landmarks/signer_03/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "02606098fa4b3cd37e2472e0b44bc08829585e71f2f65c677a3261e53f51dcf0",
+      "path": "features/landmarks/signer_03/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "b542e1efd477f4d891d2419cabe650041d90564723d893b3846f31acdd6280c2",
+      "path": "features/landmarks/signer_03/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "a39e8a1dee0ee40bfdb396aca12726eb90cd1b97c9a1df92297f4cf871a71eb5",
+      "path": "features/landmarks/signer_03/before/default/front.npz"
+    },
+    {
+      "original_sha256": "9a736af5aa02eb359b14a01c461729f04ba992d61399bd01c8cffe315bdc99f2",
+      "path": "features/landmarks/signer_03/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "997c330e826634265b0e56d60f0909939a749a78ec0e4d1a457c3a137f8d8599",
+      "path": "features/landmarks/signer_03/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "e5e3226b196012d5d1f0e75f443a47cbca9c9382ab261fae6c5ca2c9a2937804",
+      "path": "features/landmarks/signer_03/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "c0d56bf8f8ed8463cf48006b12dfb206d5e394c677353a8ccc8e5c0ede2117ed",
+      "path": "features/landmarks/signer_03/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "69ef5c35a3eb540c273a3ad7d20637dfadb78062c8d74ad5a97f040142846deb",
+      "path": "features/landmarks/signer_03/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "94576a7423935ce0cf6cd25ffa34da2a26f7bebacd4ed06e28ac63c6e22bd34e",
+      "path": "features/landmarks/signer_03/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "1fb8188ab59062113766a0da40a52c3b2b066c26326fec16b46e37b12c2db51c",
+      "path": "features/landmarks/signer_03/family/default/front.npz"
+    },
+    {
+      "original_sha256": "a605b8b97577669cde0d8b94d26daeac546ad5f8294acd6c6a20af7b760c54e8",
+      "path": "features/landmarks/signer_03/far/default/front.npz"
+    },
+    {
+      "original_sha256": "b2161b224dd0246a771f99e544dff5361d5603364dd71bb1956aae18e7c0c5d5",
+      "path": "features/landmarks/signer_03/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "62a11d35cf7c1a2e933c88884072e4a9be6a2506b544387c778d300c63373140",
+      "path": "features/landmarks/signer_03/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "a79ac4aa660a72025d46c7bc550ecc511e2c7505bb32cd8995e893ed17a393af",
+      "path": "features/landmarks/signer_03/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "e9891e45e36f9e0212f7a4e2195a1b2b7a261264dca566869a7e7c8d706a96ee",
+      "path": "features/landmarks/signer_03/go/default/front.npz"
+    },
+    {
+      "original_sha256": "94d0350da0d24d685fd4c431ac58d893aebae9ca684336adebc40d5ca36d702f",
+      "path": "features/landmarks/signer_03/good/default/front.npz"
+    },
+    {
+      "original_sha256": "3da48aea3162be77fd5211c793b781c6943374a27366ffe8f22703cfe5e56443",
+      "path": "features/landmarks/signer_03/help/default/front.npz"
+    },
+    {
+      "original_sha256": "a496195418aba723eeac0db356e79acbedb6bd063532f8a0319308582c688cf7",
+      "path": "features/landmarks/signer_03/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "33b3312ef50a040d10af962496fd334ff7a0a0683b0ab1788bc13b2f8ef5dbfb",
+      "path": "features/landmarks/signer_03/later/default/front.npz"
+    },
+    {
+      "original_sha256": "9fdb22dc8ff25dab16b673051c8e201e5324e9dae105a0745b219dc767266627",
+      "path": "features/landmarks/signer_03/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "6313cfef8af911885acdcd0b2bf7816f0a07c73f1d1fb0c1813d1ffe2e22b7b0",
+      "path": "features/landmarks/signer_03/no/default/front.npz"
+    },
+    {
+      "original_sha256": "69df7e5e3430123cbfc3599ca0465dbc9dbef0efb63c4122944f28306a269703",
+      "path": "features/landmarks/signer_03/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "9902b151f26c73a2c387ce35e21535652adbd0ef480e62f7d079e438317d9904",
+      "path": "features/landmarks/signer_03/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "b9ffe26639f48c435aeadb0c4768e9e4cbf21f969f9513ab0a1975c2803655a3",
+      "path": "features/landmarks/signer_03/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "0475526ea88ddce6e83762cec4a3b3019dec21254009af8a97250241915d72f7",
+      "path": "features/landmarks/signer_03/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "5223c620cda3196a10fd0ad6cc1093f388adfe1622378dd3245fa3bfb111a0b0",
+      "path": "features/landmarks/signer_03/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "c5932545681ab82d3e8e03fdb420ef5cf57f02486713cb2717ce523c7f482f5f",
+      "path": "features/landmarks/signer_03/what/default/front.npz"
+    },
+    {
+      "original_sha256": "177b7bea61f26e7900dc8cd352462d5703d8ea1bc9ca64cc5276e8ba95bea03f",
+      "path": "features/landmarks/signer_03/white/default/front.npz"
+    },
+    {
+      "original_sha256": "7eead536262b5646002e4a5d4656142efa0125614efe7ba95b7aef3251068156",
+      "path": "features/landmarks/signer_03/why/default/front.npz"
+    },
+    {
+      "original_sha256": "132fdb7219643672f4577c874e6a6654c77bcff800fcf2de5d04ba7684b9bd2f",
+      "path": "features/landmarks/signer_03/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "7eeafa6cad27bdc43a276bd48d5ff33306adf3841c2be7cbf7472e0715bc017f",
+      "path": "features/landmarks/signer_03/work/default/front.npz"
+    },
+    {
+      "original_sha256": "d3407adfb2546fbebe9949fa66e4b5f670d983e925bac6a7b3bfa06674dba963",
+      "path": "features/landmarks/signer_03/write/default/front.npz"
+    },
+    {
+      "original_sha256": "063c013fdb1cf35c1cc3ec7d4e5a014130aed2feb3c72a9e8a8d7b93ad2efb10",
+      "path": "features/landmarks/signer_03/year/default/front.npz"
+    },
+    {
+      "original_sha256": "182ce12a43b5678965288ed20e3f22822315048f5151a9b42494f4e2fdb3dbd1",
+      "path": "features/landmarks/signer_03/yes/default/front.npz"
+    },
+    {
+      "original_sha256": "557694431eec984c0d2973273e4bcfa55c754ab035a76312ce2d84db222e91f0",
+      "path": "features/landmarks/signer_04/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "4f63e17fa68611eb3743a4549412a7f898ef7a59191ee85374c2f31190164016",
+      "path": "features/landmarks/signer_04/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "3378c371cd9cd9c44792eac386b8a761074aa0d49aca883c9ab7699213684c2c",
+      "path": "features/landmarks/signer_04/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "d4b221967f7abfc6f4e7a58eec076329620f27d8a81d6745a1239ab9d525b3aa",
+      "path": "features/landmarks/signer_04/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "3a9cb0f7c1a3ca43642282fffc579789cd9475691e8a31eaa9d1fe8d7e4d99b9",
+      "path": "features/landmarks/signer_04/before/default/front.npz"
+    },
+    {
+      "original_sha256": "5932160cef7cd7d55fa213fe9a408c143c9348ba484ca510866e5d1c428c51b7",
+      "path": "features/landmarks/signer_04/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "e19a6189926235b8e9cd83f382c0fce5f6eafc4cff084236da03ab4c000c1618",
+      "path": "features/landmarks/signer_04/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "c9d2ef24b51ae84f0e842a389ca70ded4a5099101617caf81a5bf8c9d7bcc54c",
+      "path": "features/landmarks/signer_04/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "f731657221f31ce87a1c47c8229408871dfa40df3cc505aade187847bdfedc0a",
+      "path": "features/landmarks/signer_04/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "7ac41cf98ed52dfaff3bec081ea197d4f63f5afaafe5755212b4d876b2fec328",
+      "path": "features/landmarks/signer_04/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "1af379fee8520ecbf6240c0e39df3201b171cb8a2b939c2fdeed608176b26b0f",
+      "path": "features/landmarks/signer_04/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "cbe16329da1f61ab9abd7b902861ef5abbcc9b9a33a93a3712bc96425d0c474e",
+      "path": "features/landmarks/signer_04/family/default/front.npz"
+    },
+    {
+      "original_sha256": "f0006e2bb3547058cd7d6716685dd814ef8ced6adf394ae03be38eaa5193ec79",
+      "path": "features/landmarks/signer_04/far/default/front.npz"
+    },
+    {
+      "original_sha256": "e1f92ef8d59d2c0589863dba183ca8dd1e5f41737044b36b54a2f32d61e48ab8",
+      "path": "features/landmarks/signer_04/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "d165ecec5004da4ec1fd2f6a022f5f3f110fb3ea0c80a33d8bcf742c1509aad5",
+      "path": "features/landmarks/signer_04/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "910b4f29dd94e03c8bf0827aca04a87b6963923a4ced6454edc44a64af45ad06",
+      "path": "features/landmarks/signer_04/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "f1a153d287ceafdb0c0d2dc77f8df33c3e098fa5e53fa80d572cfb1ec45cd40b",
+      "path": "features/landmarks/signer_04/go/default/front.npz"
+    },
+    {
+      "original_sha256": "9258d59a48300dd5d35f7541e2ceca2c5e2b9a14ccf61686b38177789649181a",
+      "path": "features/landmarks/signer_04/good/default/front.npz"
+    },
+    {
+      "original_sha256": "fc2a470343d7bf7eecfd6cc82f2c7249fd35f9da4212a665bc58355687c45b76",
+      "path": "features/landmarks/signer_04/help/default/front.npz"
+    },
+    {
+      "original_sha256": "d9f514bd6152e4d3309dc3d1cb543ef1ba06444793dbc99cea5551aaaec27bb3",
+      "path": "features/landmarks/signer_04/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "dc4c6851f0d500c4b0ff66f2e6da52d02f67487dd7b32b5bde7b8990dcfe4bb2",
+      "path": "features/landmarks/signer_04/later/default/front.npz"
+    },
+    {
+      "original_sha256": "5379c21caa8c558b7c05f6283af09192ee0d30d2846b11ce9be7a38fed641693",
+      "path": "features/landmarks/signer_04/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "c0ccb78b143dc0d97a51c4525f94ae7d4cef730fcefed9917a32974f76513eb7",
+      "path": "features/landmarks/signer_04/no/default/front.npz"
+    },
+    {
+      "original_sha256": "e6272dbe45cdf9b9525b965c19587940162d97c4732bc5679858cbe3a1b408ae",
+      "path": "features/landmarks/signer_04/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "c009c23c1ae7317ab73a022fd6017cc2451de61e2911b862e0ef05e68cb4b53b",
+      "path": "features/landmarks/signer_04/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "adf4472bd017d5fe0e8d11e3094c97cc4eff4b8065ff45b8f1d0d726f160f241",
+      "path": "features/landmarks/signer_04/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "d162fc1a28fcd7bf1f42554be70dcd33128544915419504a381be8dca3be2284",
+      "path": "features/landmarks/signer_04/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "88fc5d18fc24259a1e116e3c4c1452623ea051f019237713d7f482f31c3de084",
+      "path": "features/landmarks/signer_04/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "66c660123f3204870ecfe7d0d7e9e2b8af70e7e11074c3238aa89089d7d596ba",
+      "path": "features/landmarks/signer_04/what/default/front.npz"
+    },
+    {
+      "original_sha256": "e3533aa52c61400a83ae2bd20c5656ac31f4bfc5ee7787cdba9eec069f6f41b1",
+      "path": "features/landmarks/signer_04/white/default/front.npz"
+    },
+    {
+      "original_sha256": "77d77212c221f48fe539faabf645186e123a19f6006168f0984df7f44762181b",
+      "path": "features/landmarks/signer_04/why/default/front.npz"
+    },
+    {
+      "original_sha256": "483a9a3b0c66bfa81abe8b8101674eb7cff2987f0494f5d5de2ef29b1fa5057e",
+      "path": "features/landmarks/signer_04/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "1af3cba0e3dd845ebe9d26be5605392ac0c803311fc27cb4cfb5d7ef9758ee05",
+      "path": "features/landmarks/signer_04/work/default/front.npz"
+    },
+    {
+      "original_sha256": "82731bb3e3d37537081b78041cc4b2051ca26717b1d44f40fc5acb142efdbc8c",
+      "path": "features/landmarks/signer_04/write/default/front.npz"
+    },
+    {
+      "original_sha256": "c4c22c124b8940773f409739ab881595cf455402026bdbdad95f28ffbd9c9dbd",
+      "path": "features/landmarks/signer_04/year/default/front.npz"
+    },
+    {
+      "original_sha256": "1259dc733d0a17fb482d16f97cdfeb6256ba4f1aac71e6419a110373e3c44808",
+      "path": "features/landmarks/signer_04/yes/default/front.npz"
+    },
+    {
+      "original_sha256": "472d8bfb9748ce5829e53f29543464f86dad1d92e75e62cea76af53dba51591f",
+      "path": "features/landmarks/signer_05/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "c0e2f026661156e8452cc2f9a1da7dd4dbc33875e0ef05335282f9d656f932fd",
+      "path": "features/landmarks/signer_05/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "4f63047bb5dfd23c096e6dbe305a16f35dffc1f8b8b31160e4edcf21d1617916",
+      "path": "features/landmarks/signer_05/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "d2eeba57c9a461b84c9e7fdaf20457fa24a5f3036762c97d6acd25316819f576",
+      "path": "features/landmarks/signer_05/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "9b63872d11218c696d022852f2a86e03327babb5af55b2719e2ad1e097c7a291",
+      "path": "features/landmarks/signer_05/before/default/front.npz"
+    },
+    {
+      "original_sha256": "2538204b533d7e77a91eb4b6ed4f3cca0be417e0e0a7bf27b52488e18abbcbb5",
+      "path": "features/landmarks/signer_05/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "3efc8be31c7997cf3fd0b36e37873bbb513f2e4ac9aa6722b775f4c5c78da7ed",
+      "path": "features/landmarks/signer_05/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "3a0061e8ad12c5b47261f2fe070095662f71b2e7e89b16f2111ddc1c24d353fd",
+      "path": "features/landmarks/signer_05/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "a542574e526f8841d98ad728f76b80449ed609cb85af36a1085d2ebde587a9ad",
+      "path": "features/landmarks/signer_05/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "1a7ab300345b943b884982e076ffb6c1b34769ecf0329c722a4e814f2cc530e5",
+      "path": "features/landmarks/signer_05/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "d7ab10093004ec4b1e878649621d9e6604b06f9eb7c19a2f2c22a6c6b0e53bc9",
+      "path": "features/landmarks/signer_05/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "cb9267c698139b618454e6ce5b8959690c0bab8885dea7dfb5db70e80f021062",
+      "path": "features/landmarks/signer_05/family/default/front.npz"
+    },
+    {
+      "original_sha256": "1cea0239131b676b9b66eb2723004311a271028eb827b1d0e4acdb62595d19c0",
+      "path": "features/landmarks/signer_05/far/default/front.npz"
+    },
+    {
+      "original_sha256": "f3e7d5ea4531ac9e410cd4d5dbd7d22a590b51e17ad94021db85c175a46bb18e",
+      "path": "features/landmarks/signer_05/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "98cb7db1bcf5887b8a62454459066a06fab5dd3ce02e464ef139bd0a76a4072f",
+      "path": "features/landmarks/signer_05/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "71070293466834f55353bd064df89638717a66d579523719bd1df888a4879d5b",
+      "path": "features/landmarks/signer_05/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "74386d7462a2238d07cd8b10128ff93f1a56f9ca864b12492e47e5cdbe581285",
+      "path": "features/landmarks/signer_05/go/default/front.npz"
+    },
+    {
+      "original_sha256": "c063bec7b6d7b0888f755d6610a41a505d46881ddc8ac990302b82413118f7bc",
+      "path": "features/landmarks/signer_05/good/default/front.npz"
+    },
+    {
+      "original_sha256": "e7733e41cba6ca2f4816e0fd62f2f307eedb3201dfdd5bf815391ee17a22f7e3",
+      "path": "features/landmarks/signer_05/help/default/front.npz"
+    },
+    {
+      "original_sha256": "f503660055e2d5e6784d760c1ca88c886d6fb2468f7eb0f59fa5fcc0de552960",
+      "path": "features/landmarks/signer_05/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "cb4172dc2615ba05a7161118b51871ea444e772ca1f777eb0f348bfd96c5c42c",
+      "path": "features/landmarks/signer_05/later/default/front.npz"
+    },
+    {
+      "original_sha256": "176d66baedd9de24c87940eaf5f5dcf71c4fc964e6a41f425361cc736c35937a",
+      "path": "features/landmarks/signer_05/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "9cba81287632d0cc2c5c35b4850ac1a98c2a7b07aff3cc8dc5333ab27bbce52e",
+      "path": "features/landmarks/signer_05/no/default/front.npz"
+    },
+    {
+      "original_sha256": "6ac67e26092cbb7df3577278f25a17a2dcbe2d72953c1e8cf98ec71be82ceb52",
+      "path": "features/landmarks/signer_05/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "fc543b7458ef763bf887a00011a417f7e744a2aeded906d31283c81fa86a80e4",
+      "path": "features/landmarks/signer_05/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "989be0fbd3cd7ca6990e1de97ea2cbf66b93457797dc0db6c9ae4c6b7a237def",
+      "path": "features/landmarks/signer_05/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "08c6822b670341a2e26f512d301869ec07ab925ef96d01e905985ffe11508cf2",
+      "path": "features/landmarks/signer_05/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "b299b5c7a36f984ce7ec139b0aaac5adcd35ff6185d98a5af7e1c92962b0ea31",
+      "path": "features/landmarks/signer_05/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "579cb4055084a8fcee52814f0c0c73efb875a545962a1e77a5f3c326e974bf8e",
+      "path": "features/landmarks/signer_05/what/default/front.npz"
+    },
+    {
+      "original_sha256": "126a313f8920498f6048f4ec74ca1124e2df05b8deedb5daca281f67977fe0eb",
+      "path": "features/landmarks/signer_05/white/default/front.npz"
+    },
+    {
+      "original_sha256": "efbb77705d0940c6b32fde692cfeaab1e4f61928db3d550228a79a9a39dd15b2",
+      "path": "features/landmarks/signer_05/why/default/front.npz"
+    },
+    {
+      "original_sha256": "31e597d262eafbfa103c91a4000e905c7edb977336f85ccd6a1757c55f6481cf",
+      "path": "features/landmarks/signer_05/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "de7c4d63bf316576583a8d7f18c1f96cbdb9332aacc311e42f35c6579334dfff",
+      "path": "features/landmarks/signer_05/work/default/front.npz"
+    },
+    {
+      "original_sha256": "78518886352a47398e710583c3108ef0a6919a8c819e700472bccf0d5523fc74",
+      "path": "features/landmarks/signer_05/write/default/front.npz"
+    },
+    {
+      "original_sha256": "f08be5a63878f6f43a8ae21eabc530855f3e84a2ea335ee6ba77f6b238f7d763",
+      "path": "features/landmarks/signer_05/year/default/front.npz"
+    },
+    {
+      "original_sha256": "0238a2e5e4689ce4c0f28bb19b595962cafb591a8e31b94fc5eafc0b8bf32df2",
+      "path": "features/landmarks/signer_05/yes/default/front.npz"
+    },
+    {
+      "original_sha256": "2bb642d184ef41cfe4efb94729c37123b1029275ac6739c88aace56dc9b9d98f",
+      "path": "features/landmarks/signer_06/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "994cb4652a83c51e4e5339ab75c4dbd29ce3a57433576933f2318156b208d853",
+      "path": "features/landmarks/signer_06/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "72789e0112825b8415fcdd38a7c514fe8116672fd2ee8793a8a84e1c049aae9a",
+      "path": "features/landmarks/signer_06/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "dbe42a2a6b56736b6255bfd8ce5d0a8c8affbc715312972e0cc6d191f0105aab",
+      "path": "features/landmarks/signer_06/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "53dd9f7636082bf9913c5b977d16e75760a3601ca256ca8982dd85a4fbe224dc",
+      "path": "features/landmarks/signer_06/before/default/front.npz"
+    },
+    {
+      "original_sha256": "a08451b8c83019236ca77b068ce2fbc5c533957ddebe1c7eb817dc507c03c5d5",
+      "path": "features/landmarks/signer_06/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "319474431eb664a4985c6b739aa07830f4a753b1b205f10d8a6f63c8162fc283",
+      "path": "features/landmarks/signer_06/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "66a9231264496eb45e8782892bff11f95b6d7486e039bbfcf81bf573f50c0773",
+      "path": "features/landmarks/signer_06/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "3a93b06aa65550d3fa72bf91d929abb543e08eb52100e9ee09f5717fa18139d3",
+      "path": "features/landmarks/signer_06/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "99d012d34a4e3edfdd0129bdd6837d70bd0fe8a83ed5d60eed94a8f126db3ddd",
+      "path": "features/landmarks/signer_06/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "f5705b5c935b1cefdd0b749cf7fa0eb84411ec49871bd5cc4e5388b678dde5c7",
+      "path": "features/landmarks/signer_06/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "92ce3cc74d1e1b33703a2b1f74619c01c255950402a86d3902a10b02198680ce",
+      "path": "features/landmarks/signer_06/family/default/front.npz"
+    },
+    {
+      "original_sha256": "3f170617616e2730567d245333c580c197c80c6e260fcd55edea20e2456fe613",
+      "path": "features/landmarks/signer_06/far/default/front.npz"
+    },
+    {
+      "original_sha256": "2899b3c803b44a2a9b41ac8ae74bb0852b98f78fcad983f05f5150512bbcce7a",
+      "path": "features/landmarks/signer_06/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "0edce5cbca4803ff1e4681a97d2a5ecab64f4bb63fd3c7e6e75ec3e68783b360",
+      "path": "features/landmarks/signer_06/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "29cac905527c22b518fd7fb02958db0a8d894e109fc3a15cc54fe0a9510a665a",
+      "path": "features/landmarks/signer_06/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "1fc362c3dd952707dfb9031e18e08e54fb99f4e220120f9e0bb964fcbf2e43b0",
+      "path": "features/landmarks/signer_06/go/default/front.npz"
+    },
+    {
+      "original_sha256": "b3bcb5733c1cb7d4131095d3fee98eb1e0d0aed16562182f95fe671f575e74f6",
+      "path": "features/landmarks/signer_06/good/default/front.npz"
+    },
+    {
+      "original_sha256": "ca45e0b5ef5a9cfbb0847d5b2dfbbd80db96191b743621d338169c3fd407e30c",
+      "path": "features/landmarks/signer_06/help/default/front.npz"
+    },
+    {
+      "original_sha256": "dc2efbdaed5f71c6b9b8a6d718736c2bf67de24eaff50c509a1d9c283e147789",
+      "path": "features/landmarks/signer_06/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "144b425fab54da5aa25f8781bebf117738dadc6e5f5bebba9b7e41e8b1c4b531",
+      "path": "features/landmarks/signer_06/later/default/front.npz"
+    },
+    {
+      "original_sha256": "4b05fe1f372d68b184d01b99e33f7811242e0418fb4c5ea6ff33c8eb287a4ed4",
+      "path": "features/landmarks/signer_06/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "4b908844c1b7700f7449376486dd5f71b4fa67421525c52dab62094dbddc8a03",
+      "path": "features/landmarks/signer_06/no/default/front.npz"
+    },
+    {
+      "original_sha256": "80659a8cb55dafbfb5b2e0ac26f8c49d6af1e27a2382992584b0c503579d4e7b",
+      "path": "features/landmarks/signer_06/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "cb4551cad9e4122c6f579cf10e596438dbaf54c57f8aff341b576b1fc7600212",
+      "path": "features/landmarks/signer_06/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "78958b37edc9adfb2e89784806e1645c77f584211444a3a3d781aa4aba29ae6f",
+      "path": "features/landmarks/signer_06/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "494d1cd5df3c34f2db0059cfd91a7ecdce938d3af4c91803128f8b6cd3f8fa63",
+      "path": "features/landmarks/signer_06/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "872c7f6160d5f70a469e253ea6f9de019a26212a164aae523a911848a0c3c723",
+      "path": "features/landmarks/signer_06/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "f2a85885e54a5dcf7792dd0d2e12a3da2bfdf1f61033ffd91fe0591a22ac9e55",
+      "path": "features/landmarks/signer_06/what/default/front.npz"
+    },
+    {
+      "original_sha256": "917cee09ec53d2d08fd9547208424e89e3fba8475b314c4734d168a331302028",
+      "path": "features/landmarks/signer_06/white/default/front.npz"
+    },
+    {
+      "original_sha256": "69b55976170ad54239fae9c9d018e473483303cbb8409ae8de5ec04bedcbdf0b",
+      "path": "features/landmarks/signer_06/why/default/front.npz"
+    },
+    {
+      "original_sha256": "cb0dcedcc9c75a32587e27cfe317ee320ae81909eb48a7b825c56705db70cf36",
+      "path": "features/landmarks/signer_06/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "d689e9d3cc0bd05a451a59b8ca2ef4b4ce5bd0e6e6135e0ed3fe51d2b7337b7b",
+      "path": "features/landmarks/signer_06/work/default/front.npz"
+    },
+    {
+      "original_sha256": "7cb4e523de2454bca5eae11b4722d259d7a72e4c288184f6e01fc92ad388bb35",
+      "path": "features/landmarks/signer_06/write/default/front.npz"
+    },
+    {
+      "original_sha256": "a63bdb365df16ba8135483b586b10441040dca6997a8f7f787f4500425778923",
+      "path": "features/landmarks/signer_06/year/default/front.npz"
+    },
+    {
+      "original_sha256": "18d8b8f20f323fd54bbd89503df3b19b904a0295dfaebba8ab9982eaa7e886ab",
+      "path": "features/landmarks/signer_06/yes/default/front.npz"
+    },
+    {
+      "original_sha256": "fc49f25c8af56f8e7e4e2c1e6657f7ef70ab82a6062d6b1dc1c90a7ce9b37e73",
+      "path": "features/landmarks/signer_07/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "e655b97b0720678658b337cc76a45c529e79da38fdc3f6771352d3bfc46c96a6",
+      "path": "features/landmarks/signer_07/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "a72aa426032c7a81f063c5efef164ccf40dd730cb9955dd76e6335f4a1b22ab8",
+      "path": "features/landmarks/signer_07/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "4cf85a65a95dce1d71658cceffc734f09a424af9364b8c4374c3b9d94840262d",
+      "path": "features/landmarks/signer_07/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "f55fc79e2ad04ff6b9b3a7d063be12248331523cfa83507a970f038faabe6f1b",
+      "path": "features/landmarks/signer_07/before/default/front.npz"
+    },
+    {
+      "original_sha256": "e76d0d2021f918f67c965d06a7f5f2c3ec847a26260df6acc4829528ab4ece12",
+      "path": "features/landmarks/signer_07/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "3866034bfb765a34435521bd233ee1d43e37c1cb28223cee7936d5f1da8700c2",
+      "path": "features/landmarks/signer_07/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "6736ee20f3676af729f5e9430545173ac0da444c39508aa6ee8b2d135d33f17f",
+      "path": "features/landmarks/signer_07/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "d2e72a1969aef27e51d832aa1517accc7d0afd154538709ede496c27dcddc805",
+      "path": "features/landmarks/signer_07/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "44a179a80acb94c0c23bbdfa4337f9eb183e341626461157ce6f9dcd3064a607",
+      "path": "features/landmarks/signer_07/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "ff456ac5359ec1200eb9de89c6598521590386d5e396695ecf310f81aa1a8fb0",
+      "path": "features/landmarks/signer_07/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "055a7cfc1a845557376dc0686f0e4e3b43d697e2810169f6aadf014355eabbac",
+      "path": "features/landmarks/signer_07/family/default/front.npz"
+    },
+    {
+      "original_sha256": "f1c67d04be770a1c96ca886b702993a99bdbfd75791f835b8b4152da7ecaba9d",
+      "path": "features/landmarks/signer_07/far/default/front.npz"
+    },
+    {
+      "original_sha256": "79e664901b6fabe282eb005b337c7a616c81bd388a0c945e2ad4410850691640",
+      "path": "features/landmarks/signer_07/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "941dec6e36a701bd68c4f88ed19d3fe0baa080d4c7fd240f5af3bc2760b0cf44",
+      "path": "features/landmarks/signer_07/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "30deedb0e6e5830b10e5e503c9868746d38fab75f3cdee312115d63af9d98c57",
+      "path": "features/landmarks/signer_07/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "a559c275628c33105d49ca199625a83712f07dda99dec52b5402d054e9a2f91c",
+      "path": "features/landmarks/signer_07/go/default/front.npz"
+    },
+    {
+      "original_sha256": "f1c04dda67ee39ee8aef09d8c03299526f6d5d895a78af74b65d5679445899c1",
+      "path": "features/landmarks/signer_07/good/default/front.npz"
+    },
+    {
+      "original_sha256": "98880dfb5f2a5eea8b26483749b6ddd57c1215f0e08e4cef0dcd5b1987260339",
+      "path": "features/landmarks/signer_07/help/default/front.npz"
+    },
+    {
+      "original_sha256": "c0d0d85568a168517cdbc63ddcead578f69a9deb50de897cd036801729f30eb9",
+      "path": "features/landmarks/signer_07/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "9fa13c721c936a08a9feef6c585a946b2a4342fbf77a2686df1c03e1b44a61ed",
+      "path": "features/landmarks/signer_07/later/default/front.npz"
+    },
+    {
+      "original_sha256": "f7ff23ffa64b07050e5e487e1f905656348bf6839468181f6819bae789e62268",
+      "path": "features/landmarks/signer_07/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "760da99c12d2c413ba1d45fdbdafd31edd075c3acd98eacc30895d8833674b86",
+      "path": "features/landmarks/signer_07/no/default/front.npz"
+    },
+    {
+      "original_sha256": "dac931767855c21153261c1767137723e2ae3636fec4b71d3b8b41c779b9d4c6",
+      "path": "features/landmarks/signer_07/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "3e3ec91f699e033a03bbd1830019c684dd333d11f0db94eef65f49b52270c109",
+      "path": "features/landmarks/signer_07/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "e6a5a0d07b88634a9f1baad4200c981d95c93ab57a5d3f45043eecee887a4cdd",
+      "path": "features/landmarks/signer_07/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "a4422a0eb8994adcf4fbc6bb1a642f2f2537dc4e411199d1c7900b00d5bea86e",
+      "path": "features/landmarks/signer_07/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "721a8a5912e0ffa813b9fb80da4757eb7d41550b0d460bc4c8182abd7ed7770c",
+      "path": "features/landmarks/signer_07/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "3ff532f3c09e953908fcb3b3f526e2f9715b6e85db38f1deda1a1d0e97c5937b",
+      "path": "features/landmarks/signer_07/what/default/front.npz"
+    },
+    {
+      "original_sha256": "0e199ec864f20409b7fbfe24fd2e059199c438582b63c14d414e64a865e3b8c8",
+      "path": "features/landmarks/signer_07/white/default/front.npz"
+    },
+    {
+      "original_sha256": "f81cd49bc1d35bca486266d0faf0f1ca0376e7b767d14f7b12754fdfd50e617c",
+      "path": "features/landmarks/signer_07/why/default/front.npz"
+    },
+    {
+      "original_sha256": "0b0e192dd2c7646a409ca5487a720e2f1e0419262fe7e3b4feb6d940e7d41859",
+      "path": "features/landmarks/signer_07/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "c5c9995188e0ad86c2f92b43beef1f46758821620e96e07ab9db699cb23d8cf1",
+      "path": "features/landmarks/signer_07/work/default/front.npz"
+    },
+    {
+      "original_sha256": "905c70df6dc6aeecd690768b54996eab2f3ccc09ca88088381cc50493077519d",
+      "path": "features/landmarks/signer_07/write/default/front.npz"
+    },
+    {
+      "original_sha256": "69532962382c943e94b6899a3640ea45298f4e1be78a444c920d0fabe16e90e2",
+      "path": "features/landmarks/signer_07/year/default/front.npz"
+    },
+    {
+      "original_sha256": "9fec7d4b948eb8c40d6c6d09010acc041381a065343a98af3bebf056bc96cd66",
+      "path": "features/landmarks/signer_07/yes/default/front.npz"
+    },
+    {
+      "original_sha256": "efbd0ca7fc537114f157d75cbd6ac01d9e8679b65728b876d8351aa83c48871d",
+      "path": "features/landmarks/signer_08/apple/default/front.npz"
+    },
+    {
+      "original_sha256": "eba937d6f254763070d044dab7e4246f9652a099b383bc42eb9b8345f52f0112",
+      "path": "features/landmarks/signer_08/appointment/default/front.npz"
+    },
+    {
+      "original_sha256": "cdd4e0650773c8a3e7256fc94d3005b91bb3e5ae0b911330978c892d2f7609c7",
+      "path": "features/landmarks/signer_08/basketball/default/front.npz"
+    },
+    {
+      "original_sha256": "58be3801785f3b1e084c4b68bc66211a1d8a6100ea131fd18415900b83d9155b",
+      "path": "features/landmarks/signer_08/bed/default/front.npz"
+    },
+    {
+      "original_sha256": "1c4fe27aeff74cf40d2f2469f543cf7c17c0e397dfa09f7b381e27a9e8c71ac3",
+      "path": "features/landmarks/signer_08/before/default/front.npz"
+    },
+    {
+      "original_sha256": "1ad1e07e6065ceb6f8aaa0c215fb32fdf47c146d6e73652f79386a6788dc211e",
+      "path": "features/landmarks/signer_08/bird/default/front.npz"
+    },
+    {
+      "original_sha256": "31b6d6e15bf900dadf05372afaf4e26d12c0007656d99ae145ea816596e0df27",
+      "path": "features/landmarks/signer_08/brother/default/front.npz"
+    },
+    {
+      "original_sha256": "aae748c41362d16f3c931720307b1f1c038da66d040dd523718b416933c116e0",
+      "path": "features/landmarks/signer_08/cold/default/front.npz"
+    },
+    {
+      "original_sha256": "6e303dcd59f46a7be9bf359cd4d4e4d5be0e0e180dc263abd13054042ed0e52d",
+      "path": "features/landmarks/signer_08/corn/default/front.npz"
+    },
+    {
+      "original_sha256": "68df03815ebfcd0270738f35d224c0bea63780d0935da4345bed2a68f28d2e19",
+      "path": "features/landmarks/signer_08/dog/default/front.npz"
+    },
+    {
+      "original_sha256": "14a4a6c77e0ec4fda0ad57c1fdd350555fbb4def0e4e1f142fa6383ffdec70f2",
+      "path": "features/landmarks/signer_08/drink/default/front.npz"
+    },
+    {
+      "original_sha256": "357cf40d919609e47c84173f2690bdfbda9282a0495a8fe3ddf8eadc20170990",
+      "path": "features/landmarks/signer_08/family/default/front.npz"
+    },
+    {
+      "original_sha256": "afbcd33128dcd9893f0b545556ee22a37f6fe76b6d5013c4c6d80e44c2057e40",
+      "path": "features/landmarks/signer_08/far/default/front.npz"
+    },
+    {
+      "original_sha256": "4fc6a2139ecfb1954fea5db9aafabadcee8dd0cae12b3f2e79c54aa6a0791a2d",
+      "path": "features/landmarks/signer_08/fish/default/front.npz"
+    },
+    {
+      "original_sha256": "549ba5956a58e2867d1a940c03807fe686455761e9e60872aee39c07e1c598f4",
+      "path": "features/landmarks/signer_08/full/v1/front.npz"
+    },
+    {
+      "original_sha256": "44d2084a084ecc11c16b1b1d6c59b9032d7088ab554d1ee07db69d7b160197f6",
+      "path": "features/landmarks/signer_08/full/v2/front.npz"
+    },
+    {
+      "original_sha256": "465150ebf50efb7c5522ce477c6948cb9a40e6938e6b9f5d6c6d0a830e8a2eb8",
+      "path": "features/landmarks/signer_08/go/default/front.npz"
+    },
+    {
+      "original_sha256": "907fc523d8d43f841ca75d5a27af26d1ff1b10f0405a4318bbdf0617c89c594b",
+      "path": "features/landmarks/signer_08/good/default/front.npz"
+    },
+    {
+      "original_sha256": "0a625cf439cae85c9cc888d770a4b5dd32d6a2b1d9d1366b6a660d57d078d95e",
+      "path": "features/landmarks/signer_08/help/default/front.npz"
+    },
+    {
+      "original_sha256": "3a8599c888dd4221a0789cbbb5266104cafba95e5698d3368f30df9507e15b1b",
+      "path": "features/landmarks/signer_08/hot/default/front.npz"
+    },
+    {
+      "original_sha256": "1b7a8a3c990447a8a226e78bfcd6b2d548119f8bdcf5c047227668959183ffd3",
+      "path": "features/landmarks/signer_08/later/default/front.npz"
+    },
+    {
+      "original_sha256": "0379179c8487d0064a8fd15a6b867c06601b1abf30b400860c810ffec50ca2d8",
+      "path": "features/landmarks/signer_08/mother/default/front.npz"
+    },
+    {
+      "original_sha256": "e1162d1de6b17d27adcd6f035a62636de6f818a3db7b6ccb8dd7f2af971a0d9c",
+      "path": "features/landmarks/signer_08/no/default/front.npz"
+    },
+    {
+      "original_sha256": "6afffef40c589a20da2938f48bad2a146262d4b00ffa483487bc80757cde4d5a",
+      "path": "features/landmarks/signer_08/snow/default/front.npz"
+    },
+    {
+      "original_sha256": "a5e24db29b129fa4801b41f08bc59ce770e4b58acdea583b7eab99a7a62d209f",
+      "path": "features/landmarks/signer_08/soon/default/front.npz"
+    },
+    {
+      "original_sha256": "50edc886d2e0aa76dd61354dc430107f7e4668baef46926ac8003428d579989b",
+      "path": "features/landmarks/signer_08/sweet/default/front.npz"
+    },
+    {
+      "original_sha256": "2f3b008daafa22ce04e68f005f88275b773a150fa8b0a75d8cc8efbbb6014c1f",
+      "path": "features/landmarks/signer_08/tall/default/front.npz"
+    },
+    {
+      "original_sha256": "3a6dbb63064840ed2fed85145975046ca494a36c84d4fb1f810a178ecad749b9",
+      "path": "features/landmarks/signer_08/walk/default/front.npz"
+    },
+    {
+      "original_sha256": "93d8145c0b29eee6b9922ff3adec8614a7bac62261141975bc9f505d76a51f81",
+      "path": "features/landmarks/signer_08/what/default/front.npz"
+    },
+    {
+      "original_sha256": "1d890bbd6abed9f0d15377c1d4d93e711f08d8c4e51b5d3edcc000c5b6d51bd0",
+      "path": "features/landmarks/signer_08/white/default/front.npz"
+    },
+    {
+      "original_sha256": "c833bfa40ba8a015d444e979b905df19e606d3af3e3d77b24a72be7b74c74bfe",
+      "path": "features/landmarks/signer_08/why/default/front.npz"
+    },
+    {
+      "original_sha256": "4cae5c8e807e597b74eed5e77110c3de8091a0103d7487a4afc2a588314e5344",
+      "path": "features/landmarks/signer_08/woman/default/front.npz"
+    },
+    {
+      "original_sha256": "ff02fc83d4c6794fa37a3fc646283c192f434770ea37c275cca6a4d05cf9add0",
+      "path": "features/landmarks/signer_08/work/default/front.npz"
+    },
+    {
+      "original_sha256": "1147e47ec8c31964b7a928d8fb860019af40742079568dd01d4c6a216ad7c500",
+      "path": "features/landmarks/signer_08/write/default/front.npz"
+    },
+    {
+      "original_sha256": "692441fde763973670b13243d9a45a199f18e55a15037928b7eb99002e90aa79",
+      "path": "features/landmarks/signer_08/year/default/front.npz"
+    },
+    {
+      "original_sha256": "a2290944916f8095d6406bc555bc5ccc24225c6bba7fb34f870aabd0987adb5f",
+      "path": "features/landmarks/signer_08/yes/default/front.npz"
+    }
+  ],
+  "source_dataset_fingerprint": "45ac65ee3cae77cb8628698fbd1e40afe5fed321f9a511281befadca65816854"
+}

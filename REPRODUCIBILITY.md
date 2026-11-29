@@ -1,101 +1,147 @@
-# Reproducibility Scope
+# Reproduce the project
 
-## What this folder reproduces by itself
+Run commands from the repository root. Use Python 3.12 for the documented Windows
+research setup. The website setup uses Python 3.13 and its separate demo requirements.
 
-The repository includes every frozen model input and output required to reproduce the submitted baseline from the feature stage onward:
+## What is available
 
-- 298 WLASL training landmark sequences
-- 35 WLASL validation landmark sequences
-- 35 WLASL test landmark sequences
-- 35 SgSL zero-shot landmark sequences
-- Both full-frame and 20%-padded WLASL landmark variants
-- Frozen manifests and class/split assignments
-- Training code, seeds and hyperparameters
-- Six model checkpoints
-- Predictions, metrics, histories and confusion matrices
-- Executed notebook and compatible explanation media
+| Stage | Included in Git | Additional input |
+|---|---|---|
+| ASL baseline evaluation and training | Code, frozen landmarks, six checkpoints, manifests, predictions, and metrics | None for model-level reproduction |
+| V2/V3 SgSL research | Code, experiment settings, and compact result tables | Matching landmark bundle; completed runs for rescoring, or retrain them |
+| V3 website inference | Server, interface, six V3 weights, extraction models, Learning references, and 35 teaching videos | None for local inference |
+| Qwen Learning feedback | Transport, evidence checks, and replay code | Your server-side Model Studio credentials and model access |
+| Raw-media preparation | SgSL splitting and extraction tools | Controlled source recordings; the raw WLASL acquisition pipeline is not included |
 
-The pipeline was rerun from this standalone directory and reproduced:
+See [the artifact inventory](artifacts/README.md) for paths, fingerprints, and
+the distinction between the six local demo models and the 48 research runs.
 
-- WLASL top-1: 80.0%
-- SgSL top-1: 48.6%
-- Transfer gap: 31.43 percentage points
-- Registered outcome: `sgsl_adaptation_justified`
+## 1. Install the research environment
 
-For exact checkpoint-based evaluation and report regeneration:
+For CPU evaluation and tests:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\feasibility_baseline\train_module_v3_gru.py
-.\.venv\Scripts\python.exe scripts\feasibility_baseline\verify_module_v3.py
-.\.venv\Scripts\python.exe scripts\feasibility_baseline\build_module_v3_notebook.py --execute
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-The first command reuses the supplied checkpoints and recomputes predictions and metrics from the included landmark tensors.
-
-## Fresh model training
-
-To ignore checkpoints and train all four seed-42 feature comparisons plus seeds 7 and 1337 again:
+For the final V3 study, the recorded CUDA build is cu130. On compatible
+NVIDIA hardware, create a separate environment:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts\feasibility_baseline\train_module_v3_gru.py --force-retrain
+py -3.12 -m venv .venv-cuda130
+.\.venv-cuda130\Scripts\python.exe -m pip install -r requirements-cuda130.txt
 ```
 
-Run this in a separate clone or back up the supplied checkpoints first because it overwrites the registered model files. The seeds and deterministic CPU operations are fixed, but tiny numerical differences can occur across hardware, operating systems or library builds. `requirements.txt` records the package versions used for the submitted execution.
+The base requirements record the research package versions.
+`requirements-cuda.txt` selects cu126 for the original RTX 3060 Ti study;
+`requirements-cuda130.txt` selects cu130 for the later V3 study.
+The later side-view/V3 study used PyTorch `2.14.0+cu130` on an RTX 5050 Laptop
+GPU. Use that recorded build/hardware when investigating numerical differences
+against those saved results. CUDA runs enforce deterministic algorithms and
+`CUBLAS_WORKSPACE_CONFIG=:4096:8`; the GRU uses the deterministic ATen path with
+cuDNN disabled. Hardware/library changes can still produce different training
+results. The actual runtime and training configuration are fingerprinted per run.
 
-## What requires external raw data
-
-This repository does not contain the 368 selected raw WLASL MP4s or the complete 11,980-video Kaggle WLASL mirror. Consequently, it cannot independently repeat:
-
-1. Raw WLASL video decoding
-2. Duplicate fingerprinting from pixels
-3. MediaPipe landmark extraction from WLASL frames
-
-The `external/WLASL/...` values retained in audit CSV files are provenance records; the training and notebook scripts do not open those video paths. To repeat raw preprocessing, obtain the processed WLASL mirror separately and use the tools preserved in `Reusable_SgSL_Project_Archive`.
-
-The 35 raw SgSL target videos are not tracked in the team Git handoff. Their
-frozen landmark tensors, provenance records, predictions, and metrics remain
-available for model-level reproduction. Raw-media reconstruction requires the
-separately controlled local data collection.
-
-Therefore, the correct claim is:
-
-> This repository is self-contained for reproducing the frozen-feature modelling, evaluation and report, but not for reconstructing WLASL or SgSL features from the original raw videos.
-
-## Private SgSL adaptation stage
-
-The private processed dataset is prepared and validated as a new, isolated V2
-cache with full-rate sampling and the pinned full pose model:
+## 2. Evaluate the included ASL baseline
 
 ```powershell
-python scripts/data/prepare_sgsl_dataset.py --output-dir dataset/features/sgsl_adaptation_v2_stride1_posefull --frame-stride 1 --pose-model full --force
-python scripts/data/prepare_sgsl_dataset.py --output-dir dataset/features/sgsl_adaptation_v2_stride1_posefull --frame-stride 1 --pose-model full --validate-features-only
+.\.venv\Scripts\python.exe scripts/feasibility_baseline/verify_module_v3.py
+.\.venv\Scripts\python.exe scripts/feasibility_baseline/train_module_v3_gru.py
 ```
 
-Landmark preparation requires `mediapipe` and `av` from `requirements.txt`. It
-uses hash-pinned MediaPipe Pose and Hand Tasks models, stores full provenance
-with each 75x4 landmark sequence, detects a motion-aware interval for QA, and
-writes and validates a versioned interval-cropped cache, eight deterministic
-leave-one-signer-out folds, and a dataset fingerprint. The experiment cache
-remains outside the code release.
+The training script reuses matching supplied checkpoints and recomputes
+predictions and reports. Expected selected-checkpoint Top-1 results are **80.0%
+(28/35) on WLASL** and **48.6% (17/35) on SgSL**, a 31.43-point difference.
+Inspect `baseline/asl_to_signbank_module_v3/results/` for metrics, histories,
+predictions, and confusion matrices. These are earlier transfer-baseline results,
+not the final V3 SgSL evaluation.
 
-The adaptation matrix is executed with:
+To retrain the four seed-42 feature comparisons and the two additional selected
+seeds, append `--force-retrain`. Use a separate clone because this overwrites
+the supplied baseline checkpoints and result files. No notebooks or baseline
+demonstration videos are required.
+
+The included inputs comprise 298 WLASL training, 35 validation, 35 test, and 35
+SgSL target sequences, with both full-frame and padded landmark variants. The
+original source videos are not included. `external/WLASL/...` paths in frozen
+audit records are provenance; model evaluation does not open them.
+
+## 3. Reproduce V3 training
+
+Place the selected V3 feature bundle at
+`dataset/features/sgsl_hand_extraction_v3_selected/`. It must contain 864 raw
+and active landmark sequences, `derived_manifest.csv`, `loso_splits.csv`,
+`feature_config.json`, `dataset_fingerprint.json`, and extraction models.
+The expected fingerprint is
+`45ac65ee3cae77cb8628698fbd1e40afe5fed321f9a511281befadca65816854`.
+
+First inspect the 48-job matrix without training:
 
 ```powershell
-.\.venv-cuda126\Scripts\Activate.ps1
-python scripts/experiments/run_sgsl_experiments.py
+.\.venv-cuda130\Scripts\python.exe scripts/experiments/run_sgsl_experiments.py `
+  --work-dir dataset/features/sgsl_hand_extraction_v3_selected `
+  --output-dir outputs/reproduction/v3 `
+  --experiments scratch finetune --finetune-variants ft2_hand_dropout `
+  --view-regimes all_views --folds 1 2 3 4 5 6 7 8 --seeds 7 42 1337 `
+  --epochs 120 --patience 18 --device cuda --feature-only --dry-run
 ```
 
-Each V2 run records a configuration fingerprint covering its data, code,
-checkpoint, optimizer, early stopping, seed, device, and library versions.
-Completion markers are reused only on an exact match, and aggregation requires
-all 144 registered runs. The frozen ASL checkpoint is only used as
-initialization or zero-shot reference; no test signer is used for training or
-model selection.
+Remove the final `--dry-run` to train and evaluate. Each fold holds out a test
+signer and the next signer for validation; the other six signers train the
+model. Every recording's camera views remain in the same partition. FT2 loads
+the included seed-matched ASL initialization. `--feature-only` validates the
+received feature bundle without opening private source videos. Completed runs
+are reused only when configuration fingerprints match; new output directories
+protect the recorded experiment artifacts.
 
-The V2 CUDA environment is installed from `requirements-cuda.txt` using the
-official PyTorch `2.14.0+cu126` wheels. Deterministic algorithms and
-`CUBLAS_WORKSPACE_CONFIG=:4096:8` are required. cuDNN is disabled for PoseGRU
-on the verified Windows/RTX 3060 Ti environment because a cuDNN GRU backward
-pass in this pinned build aborts during process teardown; the deterministic
-ATen CUDA GRU implementation remains on CUDA and exits normally. The selected
-backend is recorded in the run fingerprint.
+To recreate V3 extraction from source recordings, or repeat the matched V2
+control, follow [the extraction protocol](docs/HAND_EXTRACTION_V3_HANDOFF.md).
+The original V2 and FT0–FT3 results and commands are recorded in
+[the fine-tuning record](FINE_TUNING_NEXT_STEPS.md) and [V2 reports](reports/sgsl_v2/README.md).
+
+## 4. Recompute the six-model ensemble
+
+After all 48 runs finish:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/experiments/analyze_runs.py `
+  --run-dirs outputs/reproduction/v3 `
+  --work-dir dataset/features/sgsl_hand_extraction_v3_selected `
+  --methods scratch ft2_hand_dropout --ensembles scratch+ft2_hand_dropout `
+  --confusion-method ft2_hand_dropout --device cpu `
+  --output-dir outputs/reproduction/v3_analysis
+```
+
+This reloads checkpoints and verifies rescored predictions against each run's
+saved `test_predictions.csv`. For each held-out fold it averages probabilities
+from scratch and FT2 + hand dropout, three seeds each, then aggregates the eight
+folds. Compare with [the saved V3 tables](reports/sgsl_v3_hand_extraction/README.md):
+Top-1 **77.0%**, Top-3 **92.4%**, macro-F1 **76.1%**; front/left/right Top-1
+**88.5% / 70.8% / 71.5%**. Retraining on a different runtime need not reproduce
+every decimal exactly. The six retained fold-1 demo checkpoints alone cannot
+reproduce an eight-fold research aggregate.
+
+## 5. Run Recognition and Learning
+
+Follow [demo setup](demo/README.md#start) using `demo/requirements.txt`.
+The bundled six-model ensemble and cleaned reference landmarks load automatically;
+no private dataset or output folders are needed for the website.
+Configure Qwen with [Qwen setup](demo/QWEN_SETUP.md); credentials stay on the
+server. The Python Learning launcher loads the ignored root `.env` file.
+The Docker/Azure recipe has its own single-checkpoint configuration and does
+not inherit a Python terminal's ensemble or credentials automatically.
+
+## 6. Run automated checks
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv-demo\Scripts\python.exe -m pip install -r demo/requirements-test.txt
+.\.venv-demo\Scripts\python.exe -m unittest demo.test_runtime_bundle demo.test_vlm demo.test_recognition demo.test_live demo.test_v3 demo.test_learning -v
+```
+
+Core tests use synthetic inputs or included baseline data. The private processed
+manifest integration check is skipped when its input is absent. Demo suites
+also skip explicitly private fixtures when unavailable. Tests do not call a paid
+API or access a real webcam. Browser-specific dependencies and checks are
+documented in [the demo guide](demo/README.md#api-and-verification).

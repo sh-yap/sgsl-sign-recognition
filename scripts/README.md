@@ -1,53 +1,26 @@
 # Script map
 
-Run commands from the repository root.
+Run commands from the repository root. See [reproduction instructions](../REPRODUCIBILITY.md)
+for environments, required inputs, expected results, and runnable command sequences.
 
-| Folder | Purpose | Main commands |
+| Path | Purpose | Main commands |
 |---|---|---|
-| `feasibility_baseline/` | Frozen WLASL-to-SgSL feasibility baseline | `train_module_v3_gru.py`, `verify_module_v3.py`, `build_module_v3_notebook.py` |
-| `data/` | Private video splitting, V2 feature preparation, and sanitized packaging | `split_recorded_views.py`, `prepare_sgsl_dataset.py`, `package_sgsl_features.py` |
-| `experiments/` | Original V2 readiness, variant-aware training, and configurable matrix orchestration | `check_sgsl_v2_readiness.py`, `train_sgsl_adaptation.py`, `run_sgsl_experiments.py` |
-| `reports/` | Documentation-only notebook generation | `build_sgsl_v2_report_notebook.py`, `build_sgsl_finetuning_report_notebook.py` |
+| `feasibility_baseline/` | Frozen WLASL-to-SgSL baseline | `train_module_v3_gru.py`, `verify_module_v3.py` |
+| `data/` | Split recordings, prepare features, export aggregate metadata | `split_recorded_views.py`, `prepare_sgsl_dataset.py`, `export_submission_metadata.py` |
+| `data/package_sgsl_runtime.py` | Export cleaned website models and front references | [Runtime bundle](../artifacts/README.md#rebuild-the-website-bundle) |
+| `data/package_sgsl_features.py` | Package the V2 feature handoff | See [artifact scope](../artifacts/README.md#v2-feature-packaging) |
+| `extraction/` | V3 hand-extraction audit, pilot, selected cache, and preflight | `hand_extraction_v3.py`; [protocol](../docs/HAND_EXTRACTION_V3_HANDOFF.md) |
+| `experiments/` | Train and compare SgSL models; rescore and ensemble predictions | `run_sgsl_experiments.py`, `train_sgsl_adaptation.py`, `compare_runs.py`, `analyze_runs.py` |
+| `experiments/export_sgsl_finetune_reports.py` | Regenerate compact FT0–FT3 reports from complete runs | [FT experiment record](../FINE_TUNING_NEXT_STEPS.md) |
+| `ood/` | Research rejection analysis, separate from website acceptance policy | `evaluate_ood.py`; [results](../reports/sgsl_v2_ood/README.md) |
+| `experiments/train_sgsl_crossview.py` | Separate paired-view/contrastive pilot | [Pilot protocol](../docs/CROSSVIEW_EXPERIMENT.md) |
+| `evaluate_landmark_analysis.py` | Evaluate Learning feedback evidence | No API calls by default; `--live` explicitly calls the provider |
+| `render_learning_references.py` | Historical skeleton-reference renderer | The current Learning UI uses recorded reference videos |
 
-`experiments/sgsl_adaptation_common.py` contains shared V2 data contracts,
-metrics, cache validation, and feature extraction. It is a library module, not
-a standalone command.
+`experiments/sgsl_adaptation_common.py` is a shared library for feature contracts,
+validation, metrics, and preprocessing. The adaptation code imports `PoseGRU`
+and feature transformation from `feasibility_baseline/train_module_v3_gru.py`;
+that baseline module remains an active dependency.
 
-The V2 code still imports the `PoseGRU` architecture and feature transformation
-from `feasibility_baseline/train_module_v3_gru.py`; that baseline file is therefore an
-active dependency and must not be deleted as obsolete.
-
-The Learning tab now uses trimmed Signer 04 recordings. The earlier skeleton
-demos are preserved in `outputs/skeleton-demo-archive/before-signer04-20261122/`.
-Their renderer uses the selected SgSL V3 landmark bundle and the repository's
-reviewed SgSL SignBank landmark caches. To regenerate skeleton demos separately,
-install NumPy, Pillow and PyAV, then run:
-
-```powershell
-python -m scripts.render_learning_references --bundle sgsl_hand_extraction_v3_selected --plan scripts/learning_reference_plan.json --output outputs/skeleton-demo-archive/regenerated
-```
-
-Skeleton clips begin and end in a drawn neutral pose. The sign itself follows the chosen
-landmarks at their recorded speed. The plan trims post-sign turns. The renderer centers and levels the projected
-shoulders and filters short tracking spikes before smoothing wrist and finger
-movement. Bed holds the matching handshape using a mirrored median of the
-observed contact pose while retaining the inward movement and palm rotation.
-Soon uses a front take with two tracked right-hand nods.
-During occlusion, its open support hand uses visible geometry from the same take
-and follows its measured wrist and palm direction. These edits apply to the reference clips.
-
-Fast checks:
-
-```powershell
-python -m unittest discover -s tests -v
-python scripts/experiments/run_sgsl_experiments.py --experiments finetune --finetune-variants ft1_head_reset ft2_immediate ft3_discriminative --dry-run
-```
-
-Neither command trains a model.
-
-The separate camera-view learning experiment uses
-`experiments/train_sgsl_crossview.py` and
-`experiments/report_sgsl_crossview.py`. It preserves the published FT2 recipe and
-compares grouped-view training with and without a supervised contrastive loss.
-See [the experiment protocol](../docs/CROSSVIEW_EXPERIMENT.md) for commands,
-controls, split restrictions and the scope of the initial pilot.
+The historical skeleton renderer reads `learning_reference_plan.json` and writes
+only the requested output directory. It is not part of the current website setup.

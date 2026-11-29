@@ -2,9 +2,9 @@
 
 Follow-up to `FINE_TUNING_NEXT_STEPS.md` §9 ("a controlled side-view robustness experiment"). FT2 (`ft2_immediate`) is unchanged; every new idea is a new registered variant, evaluated with the same V2 protocol.
 
-Branch: `skyler-model-ood`. Compact results: [`reports/sgsl_v2_side_view/`](reports/sgsl_v2_side_view/), [`reports/sgsl_v2_ood/`](reports/sgsl_v2_ood/) and [`reports/sgsl_v3_hand_extraction/`](reports/sgsl_v3_hand_extraction/).
+Completed experiment record, integrated into the project. Compact results: [`reports/sgsl_v2_side_view/`](reports/sgsl_v2_side_view/), [`reports/sgsl_v2_ood/`](reports/sgsl_v2_ood/) and [`reports/sgsl_v3_hand_extraction/`](reports/sgsl_v3_hand_extraction/).
 
-## TL;DR
+## Main findings
 
 | Result | All-view Top-1 | Evidence |
 |---|---:|---|
@@ -16,9 +16,9 @@ Branch: `skyler-model-ood`. Compact results: [`reports/sgsl_v2_side_view/`](repo
 | **`ft2_hand_dropout` beats scratch**, the first FT variant to do so | 62.7% vs 59.6% | +3.1 pts, CI95 [+0.8, +5.4] |
 | **Ensemble: scratch + hand dropout (3 seeds each)** | **68.6%** (Top-3 87.0%, front 80.9%) | +9.1 pts vs scratch, CI95 [+7.5, +10.8], all 8 signers |
 | `ft2_rotation_aug` (camera rotation) | 60.1% vs 61.0% | −0.9 pts, CI95 [−3.9, +2.1], no effect (1-seed screen) |
-| **Reject rule (kNN + max probability) on the ensemble** | answers 84.9% of signs at **74.9%** accuracy | rejects **70.1%** of "no sign" clips (current demo: 0%) |
+| **Reject rule (kNN + max probability) on the ensemble** | answers 84.9% of signs at **74.9%** accuracy | rejects **70.1%** of "no sign" clips (closed-set control: 0%) |
 
-All-views, 8 held-out signers. CIs are signer-level bootstrap (`paired_comparison`). The hand-dropout and V3 results use seeds 7, 42 and 1337. Sections 2–7 use the V2 features; section 8 repeats the two best recipes on Hong's V3 hand extraction (`docs/HAND_EXTRACTION_V3_HANDOFF.md`).
+All-views, 8 held-out signers. CIs are signer-level bootstrap (`paired_comparison`). The hand-dropout and V3 results use seeds 7, 42 and 1337. Sections 2–7 use the V2 features; section 8 repeats the two best recipes on V3 hand extraction (`docs/HAND_EXTRACTION_V3_HANDOFF.md`).
 
 ## 1. The problem
 
@@ -92,7 +92,7 @@ Averaging class probabilities of models tested on the same held-out signer:
 | ft2_hand_dropout, 3 seeds | 66.0% | 85.1% | 78.5% | 55.2% | 64.2% | +3.3 [+2.1, +4.6], 8/8 |
 | **scratch + ft2_hand_dropout, 3 seeds each** | **68.6%** | **87.0%** | **80.9%** | **60.8%** | **64.2%** | **+9.1 vs scratch** [+7.5, +10.8], 8/8; **+6.0 vs ft2_hand_dropout** [+4.3, +7.7], 8/8 |
 
-Scratch and fine-tuned models make different mistakes, so combining them helps more than adding seeds of one method. The best ensemble is 6 small models, which is still fast enough for live webcam use. The demo already averages 3.
+Scratch and fine-tuned models make different mistakes, so combining them helps more than adding seeds of one method. The best ensemble averages six models. The website supports this same-fold ensemble, and its local default loads all six packaged checkpoints. The recorded Azure configuration loads one V3 checkpoint. Live-webcam accuracy and latency have not been established by these offline results.
 
 ## 6. Error analysis (`ft2_hand_dropout`, 24 runs, 2,592 test clips)
 
@@ -185,14 +185,14 @@ Answer only if the kNN score **and** the max probability each pass a threshold t
 
 | 6-model ensemble | Real signs answered | Accuracy when answering | "No sign" rejected |
 |---|---:|---:|---:|
-| No rule (current demo) | 100% | 68.8% | 0% |
+| No rejection rule (research control) | 100% | 68.8% | 0% |
 | **kNN + msp rule** | 84.9% | **74.9%** | **70.1%** |
 
 Results: [`reports/sgsl_v2_ood/`](reports/sgsl_v2_ood/).
 
 ## 8. Better hand extraction (V3)
 
-**Idea.** Section 3 showed the side-view problem is lost hands. Hong's V3 hand extraction (`scripts/extraction/hand_extraction_v3.py`, config D: 640 px hand input and MediaPipe VIDEO mode) re-detects the hands. The body landmarks, active intervals and trim bounds are copied from V2, so **only the hands change**.
+**Idea.** Section 3 showed the side-view problem is lost hands. V3 hand extraction (`scripts/extraction/hand_extraction_v3.py`, config D: 640 px hand input and MediaPipe VIDEO mode) re-detects the hands. The body landmarks, active intervals and trim bounds are copied from V2, so **only the hands change**.
 
 **Setup.** The same recipes, protocol, folds, seeds and machine as section 4; the only difference is the feature folder (`dataset/features/sgsl_hand_extraction_v3_selected`). 48 runs: scratch and `ft2_hand_dropout`, 8 folds × 3 seeds.
 
@@ -211,7 +211,7 @@ Results: [`reports/sgsl_v2_ood/`](reports/sgsl_v2_ood/).
 - **The two improvements add up.** Hand dropout still beats scratch on V3 (+2.1 pts), so better extraction and occlusion training fix different parts of the problem.
 - This is the largest single gain in the study, bigger than any model change.
 
-**Fairness check.** Between the V2 and V3 runs, the training code changed only in Hong's opt-in feature-cache validation (`sgsl_adaptation_common.py`); training itself is identical. `compare_runs.py` checks that everything except the feature set matches (`--feature-baseline-dirs` / `--feature-target-dirs`).
+**Fairness check.** Between the V2 and V3 runs, the training code changed only in opt-in feature-cache validation (`sgsl_adaptation_common.py`); training itself is identical. `compare_runs.py` checks that everything except the feature set matches (`--feature-baseline-dirs` / `--feature-target-dirs`).
 
 ### Ensembles on V3
 
@@ -293,17 +293,17 @@ Results: [`reports/sgsl_v3_hand_extraction/`](reports/sgsl_v3_hand_extraction/).
 | `scripts/experiments/analyze_runs.py` (new) | reloads `best.pt`, re-scores and verifies against saved predictions; ensembles and error analysis |
 | `scripts/ood/ood_scores.py` (new) | reject-option scores (msp, margin, entropy, energy, agreement, Mahalanobis, kNN) and metrics (AUROC, FPR@95TPR, risk-coverage) |
 | `scripts/ood/evaluate_ood.py` (new) | wrong-answer and "no sign" evaluation, validation-calibrated thresholds, two-check rule |
-| `tests/test_view_augmentation.py`, `test_compare_runs.py`, `test_analyze_runs.py`, `test_ood.py` (new) | 56 tests (the whole suite: 77 tests, 75 passing; the 2 failures are pre-existing `S:`-path manifest tests) |
+| `tests/test_view_augmentation.py`, `test_compare_runs.py`, `test_analyze_runs.py`, `test_ood.py` | Regression checks for augmentation, paired comparisons, ensembles, and OOD scoring; run the current suite using `python -m unittest discover -s tests -v` |
 
-Not changed: FT0–FT3, `scripts/feasibility_baseline/`, `demo/`, `reports/sgsl_v2/`.
+At this experimental stage, FT0–FT3 and the original V2 reports were retained. The website was updated separately to support V3 inference and Learning feedback.
 
 A clean-up pass (commit `a8d0ee0`) removed duplicated code and made the OOD evaluation about 3× faster. All results were re-checked afterwards and are unchanged (0 of 323 analysis numbers differ; OOD numbers agree to 1e-16).
 
-## 12. Next steps
+## 12. Research directions outside the reported experiments
 
 1. Run the front-only regime for `ft2_hand_dropout` to complete the protocol.
 2. Split `full` into V1/V2 during training and merge them at prediction.
 3. Combine hand dropout and rotation (`ft2_hand_dropout_rotation`).
-4. Final training on all 8 signers, **on V3 features**, for a deployable scratch + hand-dropout ensemble for the webcam demo (the demo's live extraction must then match V3), with the kNN + msp reject rule (with Xav).
+4. Train a deployment ensemble on all eight signers and evaluate new webcam users. The current website supports V3 extraction and same-fold ensembles; it does not use the research kNN + MSP reject rule.
 5. OOD case C: hold out a few signs during training and test whether they are rejected as unknown.
 6. Collect webcam "no sign" clips to re-tune and validate the reject thresholds.

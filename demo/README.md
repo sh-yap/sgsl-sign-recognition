@@ -1,119 +1,52 @@
-# AAI3001 · Group 7: Sign Language Studio
-
-A local research demo centred on Singapore Sign Language. **Explore SgSL** is the
-default; **Other sign languages** offers a dropdown containing ASL for now.
-Both use the same continuously running live studio. The 35 shared meanings come
-from the project's SgSL and ASL datasets. Manual capture remains a separate option.
+# AAI3001 Group 7: Sign Language Studio
 
 ## Start
 
-For a browser-only demo, use the [hosted studio](https://sgsl-demo.salmonforest-e9bd6621.japaneast.azurecontainerapps.io). For either local route below, clone the project with Git and open a terminal in the repository root (the folder containing `demo` and `deploy`).
+A Git clone or GitHub Download ZIP includes the six-model V3 runtime bundle,
+MediaPipe extraction assets, Learning landmark references, and 35 teaching videos.
+No private dataset download is needed to run the direct Python website.
 
-### 1. Supply the private V3 files
-
-Ask the project team for the matching checkpoint and selected configuration-D feature bundle through the approved private handoff. Place them relative to the repository root as shown. Keep the bundle's directory structure intact; the full raw video dataset is not needed.
-
-| Destination | Required contents |
-|---|---|
-| `outputs/team_experiments/hand_extraction_v3_selected/ft2_hand_dropout/all_views/fold_01/seed_42/` | `best.pt` and its matching `complete.json` side by side. |
-| `sgsl_hand_extraction_v3_selected/` | `dataset_fingerprint.json` and `derived_manifest.csv` directly inside this folder. |
-| `sgsl_hand_extraction_v3_selected/models/` | `pose_landmarker_full.task` and `hand_landmarker.task` for webcam extraction. |
-| `sgsl_hand_extraction_v3_selected/landmarks/` | The supplied reference archives; Learning uses the matching `<signer>/<label>/<variant>/front.npz` files. |
-
-The teaching videos are separate from these landmark files: the project's clips live under `demo/static/assets/learning/`. The Docker command below includes them. Neither local route needs Azure credentials or a Qwen key.
-
-### 2a. Docker on Windows (same image recipe as Azure)
-
-Start Docker Desktop with the Linux engine running. In PowerShell:
+On Windows with Python 3.13 (the verified local runtime), run from the repository root:
 
 ```powershell
-docker version
-.\deploy\azure\test-local.ps1 -IncludeReferenceVideos
-```
-
-Once the script reports both models ready and all 35 video URLs available, open **http://localhost:8014**. Try the [Learning and Recognition walkthrough](../README.md#singapore-sign-language-studio). The script leaves the container running and prints its exact `docker stop` command; use that command when finished or before rerunning on the same port.
-
-### 2b. Direct Python (without Docker)
-
-On Windows with Python 3.12 installed, run in PowerShell:
-
-```powershell
-py -3.12 -m venv .venv-demo
+py -3.13 -m venv .venv-demo
 .\.venv-demo\Scripts\python.exe -m pip install -r demo/requirements.txt
 .\.venv-demo\Scripts\python.exe -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
 ```
 
-On macOS/Linux with a compatible Python 3.11–3.13 environment:
+Open **http://localhost:8012**. Recognition works immediately. For complete
+Learning feedback, copy the root `.env.example` to `.env`, fill in your own
+Qwen credentials, and start with `.\demo\start-learning.ps1` instead of Uvicorn.
+The launcher reads `.env`; Uvicorn alone does not. See [Qwen setup](QWEN_SETUP.md).
+Keys stay server-side. The selected text model is `qwen3.8-flash`.
 
-```sh
-python3 -m venv .venv-demo
-.venv-demo/bin/python -m pip install -r demo/requirements.txt
-.venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
-```
+On macOS/Linux, create the environment with `python3 -m venv .venv-demo`, use
+`.venv-demo/bin/python` for the installation/server commands, and export the Qwen
+variables in the server terminal before startup. MediaPipe/PyAV wheel availability
+depends on OS and Python; do not install multiple OpenCV wheel variants together.
 
-Open **http://localhost:8012** in Chrome or Edge. Check **http://localhost:8012/health/ready** if the page loads but SgSL is unavailable; a 503 means the backend is not ready. Check the terminal's startup error and the private files above. Press Ctrl+C in the server terminal to stop.
+### Run the six-model V3 ensemble
 
-This environment was tested on Apple Silicon with Python 3.13, PyTorch 2.8.0,
-MediaPipe 0.10.35, PyAV 18.1.0 and OpenCV contrib 5.0.0.93. Package availability
-varies by OS; the PyAV macOS wheel requires macOS 14 or newer. Do not install
-multiple OpenCV wheel variants together; they share the `cv2` module.
+Six models load by default from `artifacts/runtime/sgsl_v3/`: scratch and FT2 +
+hand dropout, seeds 7, 42, and 1337, all fold 1. Check `/api/models` for
+`model_count: 6`. The probability average matches the research ensemble method.
+The 77.0% eight-fold research result is not a measured webcam score for this demo.
 
-### Alternative model paths (direct Python only)
+`SGSL_CHECKPOINTS` (JSON array) overrides the default ensemble;
+`SGSL_CHECKPOINT` selects one custom model when no array is set. Each needs its
+matching `complete.json`. Same-fold, recipe, class-order, V3 configuration, and
+metadata validation remain enforced. `SGSL_MODEL_DIR` and
+`SGSL_LEARNING_FEATURE_DIR` allow custom extraction/reference locations.
+Explicit overrides do not silently fall back to packaged models.
 
-- `best.pt` **and its adjacent `complete.json`**, by default from
-  `outputs/team_experiments/hand_extraction_v3_selected/ft2_hand_dropout/all_views/fold_01/seed_42/`.
-  These trained files are private and are **not supplied by the Git push**.
-  Until they are provided, SgSL recognition shows unavailable; the ASL take can still
-  be selected. **Start camera remains available** for live preview and landmarks.
-- `pose_landmarker_full.task` and `hand_landmarker.task`, by default from
-  `dataset/features/sgsl_adaptation_v2_stride1_posefull/models/`. V3 also accepts
-  these files in the selected feature bundle's `models/` folder when unpacked as
-  `sgsl_hand_extraction_v3_selected/` at the repo root or under `dataset/features/`.
+Bundle files are checksum-verified. Restore missing/corrupt files from the
+submission rather than editing checksums to bypass validation. The included
+reference subset has a separate runtime identity linked to the original V3
+dataset. Original research bundles remain supported for explicit reference paths.
 
-To use a compatible **V3 configuration-D** checkpoint, set `SGSL_CHECKPOINT` to its path.
-Set `SGSL_MODEL_DIR` if the two extraction assets live elsewhere. For example:
-
-```sh
-SGSL_CHECKPOINT='/absolute/path/to/best.pt' SGSL_MODEL_DIR='/absolute/path/to/models' .venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
-```
-
-Share these artifacts privately. Pulling the repository alone does not supply
-newly trained SgSL checkpoints. Missing or incompatible artifacts show an
-unavailable-model state; the server never substitutes V2 or the ASL model. The loader
-checks class order, feature version, dataset identity, tensor architecture and
-matching run metadata and its configuration fingerprint. If a checkpoint hash is
-recorded, it verifies that too. The historical feature-version string alone does
-not distinguish V2 from V3: the loader also requires configuration D and the
-registered selected dataset fingerprint from `docs/HAND_EXTRACTION_V3_HANDOFF.md`.
-
-For a seed ensemble, set `SGSL_CHECKPOINTS` to a JSON array of up to six `best.pt`
-paths (each needs its own adjacent `complete.json`). It takes precedence over
-`SGSL_CHECKPOINT`. Members must share the same fold, held-out signer, validation
-signer, dataset fingerprint and view regime, with distinct recipe/seed pairs.
-Supported recipes are `scratch` and `ft2_hand_dropout`. Probabilities are averaged,
-as in the research ensemble. Do not mix checkpoints across LOSO folds. Individual
-checkpoint accuracies are never averaged and labelled as ensemble accuracy.
-
-For example, with privately shared run folders:
-
-```sh
-SGSL_CHECKPOINTS='["/private/seed_7/best.pt","/private/seed_42/best.pt","/private/seed_1337/best.pt"]' .venv-demo/bin/python -m uvicorn demo.server:app --host 127.0.0.1 --port 8012
-```
-
-An optional `SGSL_EVALUATION_REPORT` can attach a locally measured held-out
-ensemble score to the UI. This JSON report must identify the exact checkpoint
-SHA-256 values, dataset fingerprint, fold and held-out/validation signers, use
-`ensemble_method: "mean_probabilities"`, and include the measured confusion matrix,
-correct/total counts and Top-1. The loader rejects reports for different weights
-or inconsistent counts. This score remains a held-out landmark result; webcam
-accuracy is not implied. Without a report, no ensemble accuracy is invented.
-
-Get the matching `test_predictions.csv` files and the V3/V2 landmark bundles for
-verification, although they are not required just to start inference. No raw videos
-are needed to verify cached predictions. Do not edit metadata or relabel V2 weights
-to bypass a contract mismatch. An explicit `SGSL_PIPELINE=v2` is retained solely
-for historical demos/regression tests; V3 is the default and never falls back.
-
+The Docker/Azure packaging recipe remains a separate single-checkpoint deployment
+workflow requiring its original private inputs. These local changes do not update
+the hosted site. See [Azure deployment](../deploy/azure/README.md).
 
 ## Studio identity and local assets
 
@@ -142,10 +75,10 @@ preview with a compact results column. Signing tips expand inside the results ca
   cannot load. In preview-only mode, no recognition frames are sent.
 - Search the vocabulary to see supported meanings. Use the Learning tab to select
   a sign for guided practice.
-- The notebook keeps the last six accepted predictions in browser memory. Unknown
+- Session history keeps the last six accepted predictions in browser memory. Unknown
   and stabilizing results are never added. An unchanged live label is deduplicated
   until it changes or recognition is rejected / hands leave the frame.
-- Clear history removes notebook entries without stopping the live camera.
+- Clear history removes session entries without stopping the live camera.
 - Research notes identify the loaded weights and their actual saved/verified
   held-out score. Offline dataset metrics do not measure continuous live accuracy.
 
@@ -167,8 +100,8 @@ Switching back to Recognition closes the practice camera.
 - The server checks each proposed correction against the named hand, finger,
   action, cited interval, and available measurements. Compatible findings in
   the same hand and interval can form one natural teaching instruction. All
-  accepted corrections remain selectable. If Qwen is unavailable, local
-  landmark feedback remains available and is labelled separately.
+  accepted corrections remain selectable. If Qwen is unavailable, the page reports that analysis is unavailable;
+  it does not substitute local corrective instructions.
 - Replay shows the recorded attempt with tracked shoulders, arms, and hands.
   It slows only at the selected correction interval, without pausing. The
   reference video remains available under **Watch reference again**.
@@ -177,18 +110,16 @@ Switching back to Recognition closes the practice camera.
   `scripts/learning_teaching_profiles.json`. They are marked for instructor
   review. The landmark comparison is available across the catalogue, but
   teaching accuracy across all signs has not been independently validated.
-- The selected V3 bundle needs `derived_manifest.csv`, `dataset_fingerprint.json`,
-  and `landmarks/` together in `sgsl_hand_extraction_v3_selected/` at the repo
-  root or under `dataset/features/`. Set `SGSL_LEARNING_FEATURE_DIR` if it lives
+- The packaged references include `derived_manifest.csv`, `dataset_fingerprint.json`,
+  and `landmarks/` together under `artifacts/runtime/sgsl_v3/features/`. Set `SGSL_LEARNING_FEATURE_DIR` if it lives
   elsewhere. Raw reference videos are not required for landmark comparison.
 
-Learning includes Signer 04 recordings and preview images for all 35 signs in
+Learning includes recorded references and preview images for all 35 signs in
 `demo/static/assets/learning/`. Each recording plays at its original speed and
 ends before the signer turns toward the next camera angle. Full uses the
 one-handed Full V1 recording. Trim ranges are recorded in `signer04-trims.json`
 alongside the clips; frame ranges are zero-based and inclusive. Reference clips
-have no audio. The previous skeleton videos and posters are preserved locally in
-`outputs/skeleton-demo-archive/before-signer04-20261122/`, with a checksum manifest.
+have no audio. Historical skeleton references are not used by the current UI.
 
 To replace a video, set `SGSL_LEARNING_MEDIA_DIR` to a dedicated local directory
 containing clips cleared for the demo audience. Name each MP4 by its app label
@@ -268,8 +199,8 @@ Manual SgSL sends a bounded WebM/MP4 clip; manual ASL sends the collected Holist
 landmarks. Captures, images and landmarks are never written to disk or logged.
 No audio is captured. No private dataset or model folders are served as static assets.
 
-Bind to 127.0.0.1 for this local demo. If deployed remotely, camera data would go to
-that host and the local-only wording and deployment safeguards must be updated.
+Bind to 127.0.0.1 for local use. On Docker/Azure, camera inputs are processed
+by the server hosting the app. Qwen receives only the numerical Learning evidence.
 Manual capture limits remain 12 MB, 180 frames, six seconds and 1080p. Live frames
 have a 2 MB encoded limit and 32–1280 pixels per side; ASL frame JSON is limited
 to 32 KB. Slow inference is handled by backpressure, rather than a recording timeout.
@@ -305,7 +236,7 @@ interpolation happen before fixed inner trimming, as in `LandmarkDataset`.
 Extraction parity is checked against `hand_extraction_v3.extract_one(..., 'D', ...)`
 on the same decoded clip with the same reference. This validates implementation
 in this environment, not identical behaviour on every operating system, camera or
-MediaPipe build. Actual trained-checkpoint parity requires Skyler's private artifacts.
+MediaPipe build. Actual trained-checkpoint parity requires the matching trained artifacts.
 
 ## ASL baseline input
 
@@ -326,12 +257,11 @@ on the same held-out recordings and verified preprocessing.
 
 ## Model interpretation
 
-The default requested model is **V3 ft2_hand_dropout, all views, fold 1, seed 42**.
+The default is the **V3 six-model ensemble, all views, fold 1**.
 It is selected as a fixed demo fold/seed, not chosen by searching for the highest
-test score. Its score is read only from the actual loaded `complete.json`.
+test score. Member scores come from their loaded `complete.json`; no ensemble score is inferred from them.
 The cross-fold research ensemble results describe different evaluation units;
-they are not a metric for this single-fold webcam demo. No trained V3 files were
-included in the code push, and missing files leave SgSL disabled.
+they are not a metric for this single-fold webcam demo. Cleaned trained V3 files are included in the submission runtime bundle; missing files leave SgSL disabled.
 
 This is an evaluation checkpoint, not a final model trained on every participant.
 It has no learned unknown or idle class, does not translate sentences and does not
@@ -367,9 +297,8 @@ These are **provisional, uncalibrated defaults**. A high-scoring unsupported sig
 can still pass; a difficult supported sign can be rejected. "Unknown" means
 "no confident match", not proof that the sign lies outside the vocabulary. There
 is no new learned 36th class, no retraining, and no claim of improved dataset accuracy.
-The former 0.70 cutoff was too restrictive for the demo; 0.50 is a more permissive
-prototype setting, not a threshold calibrated on held-out test data. It may accept
-more incorrect or unsupported gestures. Unknown messages show the failing score
+The thresholds have not been calibrated for new webcam users. Unknown messages
+show the failing score
 or lead requirement without presenting the raw candidate as a recognised word.
 
 Override the defaults before starting the server (values are fractions, not percentages):
@@ -437,9 +366,9 @@ References: [MediaRecorder](https://developer.mozilla.org/en-US/docs/Web/API/Med
 [MediaPipe Python Hand Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker/python),
 [PyAV file-like inputs](https://pyav.org/docs/stable/api/_globals.html).
 
-## Verify Skyler's supplied checkpoints
+## Verify supplied checkpoints
 
-After receiving genuine trained artifacts, run:
+With the matching checkpoint, completion record, saved `test_predictions.csv`, and feature bundles available, run:
 
 ```sh
 .venv-demo/bin/python -m demo.verify_v3 --checkpoint /private/run/best.pt

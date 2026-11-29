@@ -56,7 +56,7 @@ class QwenTransportTests(unittest.TestCase):
         with patch.dict('os.environ', {'GEMINI_API_KEY': 'old', 'SGSL_QWEN_MODEL': 'qwen3-vl-plus',
                     'QWEN_API_KEY': 'test', 'QWEN_WORKSPACE_ID': 'workspace'}, clear=True):
             assessor = teaching_assessor_from_env()
-        self.assertEqual(assessor.model, 'qwen3.8-27b')
+        self.assertEqual(assessor.model, 'qwen3.8-flash')
         self.assertEqual(assessor.mode, 'text')
         self.assertIn('workspace.ap-southeast-1', assessor.base_url)
 

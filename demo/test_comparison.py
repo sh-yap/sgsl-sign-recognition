@@ -57,18 +57,21 @@ class ComparisonTests(unittest.TestCase):
         with patch.object(catalog, 'numerical_evidence', return_value=ev):
             return catalog.assess('apple', accepted, raw, 4/3, {'timestamps': np.arange(len(raw))/30})
 
-    def test_api_failure_retains_specific_local_feedback_and_replay(self):
+    def test_api_failure_reports_unavailable_without_local_corrections(self):
         def fail(*args):
             raise VLMUnavailable('output_truncated', attempts=1, diagnostics={
                 'response_received': True, 'usage': {'total_tokens': 21000}, 'finish_reason': 'length'})
         result = self.integration(SimpleNamespace(enabled=True, mode='text', model='test', assess=fail))
-        self.assertEqual(result['feedback_source'], 'local')
-        self.assertEqual(result['outcome'], 'try_adjustment')
-        self.assertEqual(result['focus']['finger'], 'pinky')
+        self.assertEqual(result['feedback_source'], 'unavailable')
+        self.assertEqual(result['outcome'], 'unavailable')
+        self.assertIsNone(result['focus'])
+        self.assertEqual(result['findings'], [])
+        self.assertEqual(result['adjustment_count'], 0)
+        self.assertIsNone(result['selected_finding_id'])
         self.assertEqual(result['vlm_assessment']['status'], 'unavailable')
         self.assertEqual(result['vlm_assessment']['usage']['total_tokens'], 21000)
         self.assertEqual(result['vlm_assessment']['finish_reason'], 'length')
-        self.assertEqual(result['review']['guide']['guide_type'], 'evidence_only')
+        self.assertIsNone(result['review']['guide'])
 
 
 

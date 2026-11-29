@@ -10,6 +10,7 @@ import numpy as np
 import torch
 
 from demo.inference import BASELINE, ROOT, BaselinePredictor
+from demo.runtime_bundle import RUNTIME, runtime_manifest
 from scripts.experiments.sgsl_adaptation_common import feature_configuration, motion_interval, sha256_file, sha256_value
 from scripts.extraction.hand_extraction_v3 import config_descriptor
 from scripts.feasibility_baseline.train_module_v3_gru import PoseGRU, make_features, preprocess, read_csv
@@ -26,7 +27,7 @@ DEFAULT_V3_CHECKPOINT = ROOT / 'outputs/team_experiments/hand_extraction_v3_sele
 def v3_bundle_paths():
     """Support both the research layout and a bundle unpacked at the repository root."""
     name = 'sgsl_hand_extraction_v3_selected'
-    return (ROOT / 'dataset/features' / name, ROOT / name)
+    return (RUNTIME / 'features', ROOT / 'dataset/features' / name, ROOT / name)
 
 
 def configured_checkpoints():
@@ -35,7 +36,9 @@ def configured_checkpoints():
         if not isinstance(values, list) or not values or not all(isinstance(p, str) and p for p in values):
             raise ValueError('SGSL_CHECKPOINTS must be a JSON list of checkpoint paths.')
         return values
-    return [os.environ.get('SGSL_CHECKPOINT', str(DEFAULT_V3_CHECKPOINT))]
+    if os.environ.get('SGSL_CHECKPOINT'):
+        return [os.environ['SGSL_CHECKPOINT']]
+    return [str(RUNTIME / p) for p in runtime_manifest()['checkpoints']]
 
 
 def reference_intervals(reference):
@@ -122,7 +125,7 @@ class V3Predictor:
         torch.set_num_threads(1)
         for path in paths:
             if not path.is_file() or not path.with_name('complete.json').is_file():
-                raise ValueError('V3 trained files are missing. Set SGSL_CHECKPOINT to Skyler’s V3 best.pt with its adjacent complete.json, or SGSL_CHECKPOINTS for an ensemble. No V2 fallback is used.')
+                raise ValueError('V3 trained files are missing. Set SGSL_CHECKPOINT to a trained V3 best.pt with its adjacent complete.json, or SGSL_CHECKPOINTS for an ensemble. No V2 fallback is used.')
             run = json.loads(path.with_name('complete.json').read_text(encoding='utf-8-sig'))
             archive = torch.load(path, map_location='cpu', weights_only=True)
             validate_contract(archive, run, self.classes)

@@ -15,7 +15,7 @@ if (Test-Path -LiteralPath $dotenvPath) {
         $line = $rawLine.Trim()
         if (-not $line -or $line.StartsWith('#')) { continue }
         if ($line -notmatch '^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$') {
-            throw "Invalid .env entry. Use KEY=VALUE syntax: $rawLine"
+            throw 'Invalid .env entry. Use KEY=VALUE syntax; values are hidden.'
         }
         $name = $Matches[1]
         $value = $Matches[2].Trim()
@@ -64,7 +64,7 @@ if (-not $env:QWEN_API_KEY -and -not $env:DASHSCOPE_API_KEY) {
         $env:SGSL_QWEN_TEXT_MODEL = $TextModel
     } elseif (-not $env:SGSL_QWEN_TEXT_MODEL -or $env:SGSL_QWEN_TEXT_MODEL -eq 'qwen3.7-plus') {
         # Migrate the previous launcher default, which may remain in this terminal.
-        $env:SGSL_QWEN_TEXT_MODEL = 'qwen3.8-27b'
+        $env:SGSL_QWEN_TEXT_MODEL = 'qwen3.8-flash'
     }
     Write-Host "Learning text landmark analysis: Qwen ($env:SGSL_QWEN_TEXT_MODEL)"
     Write-Host 'Request limit: 64 KiB; output limit: 4096 tokens; thinking disabled.'

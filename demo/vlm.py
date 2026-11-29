@@ -146,7 +146,7 @@ class _QwenClient:
     def __init__(self, api_key=None, model=None, timeout=None, base_url=None):
         self.api_key = api_key if api_key is not None else (
             os.environ.get('QWEN_API_KEY') or os.environ.get('DASHSCOPE_API_KEY', ''))
-        self.model = model or os.environ.get('SGSL_QWEN_TEXT_MODEL') or 'qwen3.8-27b'
+        self.model = model or os.environ.get('SGSL_QWEN_TEXT_MODEL') or 'qwen3.8-flash'
         self.timeout = min(90., max(1., float(timeout or os.environ.get('SGSL_VLM_TIMEOUT_SECONDS', '60'))))
         workspace = os.environ.get('QWEN_WORKSPACE_ID', '').strip()
         self.base_url = (base_url or os.environ.get('QWEN_BASE_URL') or
@@ -255,7 +255,7 @@ class QwenLandmarkAssessor(_QwenClient):
         return schema
 
     def __init__(self, **kwargs):
-        kwargs.setdefault('model', os.environ.get('SGSL_QWEN_TEXT_MODEL') or 'qwen3.8-27b')
+        kwargs.setdefault('model', os.environ.get('SGSL_QWEN_TEXT_MODEL') or 'qwen3.8-flash')
         super().__init__(**kwargs)
 
     @staticmethod
@@ -360,5 +360,5 @@ EVIDENCE:
 
 
 def teaching_assessor_from_env():
-    """Use Qwen landmark text; missing credentials leave local feedback active."""
+    """Use Qwen landmark text; missing credentials leave corrections unavailable."""
     return QwenLandmarkAssessor()

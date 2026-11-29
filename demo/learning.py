@@ -14,13 +14,13 @@ from demo.inference import BASELINE, ROOT
 from demo.v3 import V3_DATASET_FINGERPRINT, v3_bundle_paths
 from demo.vlm import teaching_assessor_from_env, VLMUnavailable, VLM_VERSION
 from demo.comparison import assess_components, reference_key, VERSION as COMPARISON_VERSION
-from demo.visual_review import identity
 from demo.landmark_analysis import build_evidence, interpret_findings
 from demo.temporal import temporal_alignment
 from demo.feedback_contract import finding_rank
 from time import monotonic
 from uuid import uuid4
-from scripts.experiments.sgsl_adaptation_common import read_csv, sha256_file
+from scripts.experiments.sgsl_adaptation_common import read_csv, sha256_file, sha256_value
+from demo.runtime_bundle import RUNTIME, runtime_manifest
 
 
 COUNTDOWN_SECONDS = 2
@@ -1043,10 +1043,17 @@ class LearningCatalog:
     def load_manifest(self):
         identity = json.loads((self.directory / 'dataset_fingerprint.json').read_text(encoding='utf-8-sig'))
         manifest = self.directory / 'derived_manifest.csv'
-        if (identity['dataset_fingerprint'] != V3_DATASET_FINGERPRINT
-                or identity['derived_manifest_sha256'] != sha256_file(manifest)):
+        rows = read_csv(manifest)
+        runtime = identity.get('format') == 'sgsl_runtime_references_v1'
+        source_fingerprint = identity.get('source_dataset_fingerprint') if runtime else identity.get('dataset_fingerprint')
+        if self.directory.resolve() == (RUNTIME / 'features').resolve():
+            runtime_manifest()
+        if (source_fingerprint != V3_DATASET_FINGERPRINT
+                or identity['derived_manifest_sha256'] != sha256_file(manifest)
+                or (runtime and (identity.get('reference_count') != len(rows)
+                                 or identity.get('reference_fingerprint') != sha256_value(rows)))):
             raise ValueError('Expected the selected V3 feature bundle and its original manifest.')
-        for row in read_csv(manifest):
+        for row in rows:
             label, signer, variant = row['label'], row['signer'], row['variant'] or 'default'
             if (label not in self.classes or row['view'] != 'front' or row['hand_extraction_configuration'] != 'D'
                     or signer not in SIGNERS or variant not in ('default', 'v1', 'v2')):
@@ -1274,8 +1281,8 @@ class LearningCatalog:
             if not instruction or len(instruction) > 240 or not difference or len(difference) > 240:
                 continue
             # Keep provider prose in the voice of an educator.  If the model
-            # leaks implementation vocabulary, fall back to the deterministic
-            # local correction instead of showing it to a learner.
+            # leaks implementation vocabulary, reject that correction instead
+            # of substituting a local instruction.
             forbidden = ('reference', 'landmark',
                          'model confidence', 'as an ai', 'prompt')
             if any(term in instruction.casefold() for term in forbidden):
@@ -1371,12 +1378,13 @@ class LearningCatalog:
         calibration = self.component_calibration(target, records)
         assessment = assess_components(raw, aspect, numeric, hands, calibration)
         candidates = assessment['candidates']
-        correction = {'outcome': assessment['outcome'], 'focus': None, 'component_scores': {},
-                      'component_assessment': assessment, 'feedback_source': 'local'}
+        correction = {'outcome': 'unavailable', 'focus': None, 'component_scores': {},
+                      'component_assessment': assessment, 'feedback_source': 'unavailable'}
         assessor = getattr(self, 'vlm', None)
-        vlm_assessment = {'status': 'skipped' if not candidates else 'disabled', 'version': VLM_VERSION,
+        vlm_assessment = {'status': 'unavailable', 'version': VLM_VERSION,
+                          'reason': 'Qwen analysis is not configured or is unavailable.',
                           'model': getattr(assessor, 'model', None), 'findings': [], 'validation': []}
-        selected = [{**c, 'id': identity(c), 'source': 'local', 'verification_status': 'supported'} for c in candidates]
+        selected = []
         if assessor is not None and assessor.enabled:
             try:
                 evidence = prepared or build_evidence(raw, aspect, numeric, hands)
@@ -1447,8 +1455,7 @@ class LearningCatalog:
             and item.get('hand') in HAND_NAMES and item.get('status') in ('examined', 'unclear', 'not_visible')
             and isinstance(item.get('component'), str)] if isinstance(summary, list) else []
         correction['local_assessment'] = {'outcome': assessment['outcome']}
-        vlm_assessment.setdefault('validation', [{**c['measurement'], 'instruction': c['instruction'],
-                                                'source': 'local'} for c in candidates])
+        vlm_assessment.setdefault('validation', [])
         vlm_assessment['provider'] = getattr(assessor, 'provider', 'qwen_text')
         vlm_assessment['provider_name'] = getattr(assessor, 'display_name', 'Qwen')
         correction['vlm_assessment'] = vlm_assessment

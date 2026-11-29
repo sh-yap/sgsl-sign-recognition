@@ -77,14 +77,14 @@ class LandmarkTextTests(unittest.TestCase):
     def test_transport_is_text_only_and_cannot_inherit_visual_model(self):
         with patch.dict('os.environ', {'SGSL_QWEN_MODEL':'qwen3-vl-plus'}, clear=True):
             assessor = QwenLandmarkAssessor(api_key='test', base_url='https://workspace.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1')
-        self.assertEqual(assessor.model,'qwen3.8-27b')
+        self.assertEqual(assessor.model,'qwen3.8-flash')
         response={'choices':[{'finish_reason':'stop','message':{'content':'{"outcome":"within_range","findings":[]}'}}]}
         with patch.object(assessor,'_request_with_retry',return_value=(response,1)) as request:
             assessor.assess('apple','default',[{'image':b'private'}],[{'image':b'private'}],self.evidence()['payload'])
         body=request.call_args.args[0].data
         payload=json.loads(body)
         self.assertEqual(payload['max_tokens'],4096)
-        self.assertEqual(payload['model'],'qwen3.8-27b')
+        self.assertEqual(payload['model'],'qwen3.8-flash')
         self.assertFalse(payload['enable_thinking'])
         self.assertLessEqual(len(body),65536)
         self.assertNotIn('max_completion_tokens',payload)

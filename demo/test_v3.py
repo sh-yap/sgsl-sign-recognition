@@ -151,7 +151,12 @@ class V3ContractTests(unittest.TestCase):
     def test_v3_http_contract_and_capture_wiring(self):
         from demo.extraction import V3Extractor
         raw=reference_clip()
-        with patch.dict(os.environ, {'SGSL_PIPELINE':'v3','SGSL_CHECKPOINT':str(self.path),'SGSL_CHECKPOINTS':''}):
+        # This checks HTTP wiring with synthetic weights/landmarks, not model
+        # extraction. Real extraction parity is covered separately when the
+        # private clip and hash-verified MediaPipe assets are available.
+        with patch.dict(os.environ, {'SGSL_PIPELINE':'v3','SGSL_CHECKPOINT':str(self.path),'SGSL_CHECKPOINTS':''}), \
+                patch.object(V3Extractor, '__init__', return_value=None), \
+                patch.object(V3Extractor, 'close'):
             with TestClient(app) as client:
                 self.assertIsInstance(app.state.extractor,V3Extractor)
                 self.assertEqual(client.get('/api/model').json()['pipeline'],'v3')

@@ -1,0 +1,33 @@
+{
+  "artifact": "submission-safe aggregate dataset metadata",
+  "version": 1,
+  "dataset_name": "team-collected SgSL multi-view dataset",
+  "language": "Singapore Sign Language",
+  "collection_support": "SIT Sign Language Club",
+  "collection_method": "Volunteer signers recorded a project-supplied list of prompted target words using the project recording protocol.",
+  "counts": {
+    "volunteer_signers": 8,
+    "semantic_classes": 35,
+    "source_recordings": 288,
+    "views_per_source_recording": 3,
+    "processed_view_clips": 864
+  },
+  "views": [
+    "front",
+    "left",
+    "right"
+  ],
+  "annotations": [
+    "prompted sign/gloss",
+    "recording variant",
+    "camera view"
+  ],
+  "public_release": {
+    "raw_media_included": false,
+    "processed_media_included": false,
+    "participant_identifiers_included": false,
+    "row_level_manifest_included": false,
+    "absolute_paths_included": false
+  },
+  "private_manifest_sha256": "bd9ab23b7bd1db86bda47b849024b35f861482a1cb50696f48e64ecb45fd20fd"
+}

@@ -1,0 +1,3 @@
+# Runtime checksums cover exact bytes, including JSON/CSV line endings.
+# Preserve those bytes on Windows clones with core.autocrlf enabled.
+/artifacts/runtime/sgsl_v3/** -text
