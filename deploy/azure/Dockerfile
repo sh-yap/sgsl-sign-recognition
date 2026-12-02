@@ -1,9 +1,6 @@
 FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PORT=8000 \
-    SGSL_CHECKPOINT=/app/runtime/checkpoint/best.pt \
-    SGSL_MODEL_DIR=/app/runtime/features/models \
-    SGSL_LEARNING_FEATURE_DIR=/app/runtime/features
+    OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PORT=8000
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 \
     && rm -rf /var/lib/apt/lists/*
@@ -20,7 +17,7 @@ RUN useradd --create-home --uid 1000 appuser
 COPY --chown=appuser:appuser . /app
 USER appuser
 # Verify packaged weights and native landmark initialization as the runtime user.
-RUN python -c "from demo.inference import BaselinePredictor; from demo.v3 import V3Predictor; from demo.extraction import V3Extractor; BaselinePredictor(); V3Predictor(); extractor = V3Extractor(); extractor.close()"
+RUN python -c "from demo.inference import BaselinePredictor; from demo.v3 import V3Predictor; from demo.extraction import V3Extractor; BaselinePredictor(); assert V3Predictor().metadata()['model_count'] == 6; extractor = V3Extractor(); extractor.close()"
 EXPOSE 8000
 HEALTHCHECK --start-period=120s --interval=30s --timeout=5s \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=4)"

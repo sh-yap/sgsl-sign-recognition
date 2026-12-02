@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Cannot read tracked runtime files.' }
 foreach ($relative in $tracked) {
     if ($relative -match '(^|/)(test[^/]*|fixtures|__pycache__)(/|$)' -or $relative -match '/test_[^/]+$') { continue }
     if ($relative -match '^scripts/' -and $relative -notmatch '\.(py|json)$') { continue }
-    if ($relative -match '^demo/' -and $relative -notmatch '\.(py|json|html|m?js|css|svg|png|jpg|jpeg|webp|woff2?|txt|md|mp4)$') { continue }
+    if ($relative -match '^demo/' -and $relative -notmatch '\.(py|json|html|m?js|css|svg|png|jpg|jpeg|webp|woff2?|ttf|txt|md|mp4)$') { continue }
     if ($relative -match '\.mp4$' -and -not $IncludeReferenceVideos) { continue }
     Copy-Artifact $relative $relative
 }
@@ -32,31 +32,26 @@ foreach ($seed in $metrics.final_seeds) {
     $relative = "$baseline/checkpoints/$($metrics.selected_configuration)_seed_$seed.pt"
     Copy-Artifact $relative $relative
 }
-$checkpoint = 'outputs/team_experiments/hand_extraction_v3_selected/ft2_hand_dropout/all_views/fold_01/seed_42'
-foreach ($name in @('best.pt', 'complete.json')) { Copy-Artifact "$checkpoint/$name" "runtime/checkpoint/$name" }
-$bundle = 'sgsl_hand_extraction_v3_selected'
-foreach ($name in @('dataset_fingerprint.json', 'derived_manifest.csv')) { Copy-Artifact "$bundle/$name" "runtime/features/$name" }
-foreach ($name in @('pose_landmarker_full.task', 'hand_landmarker.task')) { Copy-Artifact "$bundle/models/$name" "runtime/features/models/$name" }
-$identity = Get-Content (Join-Path $root "$bundle/dataset_fingerprint.json") -Raw | ConvertFrom-Json
-$manifestHash = (Get-FileHash (Join-Path $root "$bundle/derived_manifest.csv") -Algorithm SHA256).Hash.ToLowerInvariant()
-if ($manifestHash -ne $identity.derived_manifest_sha256) { throw 'Reference manifest hash does not match the bundle identity.' }
-$count = 0
-$missing = @()
-$labels = @{}
-foreach ($row in (Import-Csv (Join-Path $root "$bundle/derived_manifest.csv"))) {
-    if ($row.view -ne 'front' -or $row.hand_extraction_configuration -ne 'D') { continue }
-    $variant = if ($row.variant) { $row.variant } else { 'default' }
-    $relative = "landmarks/$($row.signer)/$($row.label)/$variant/front.npz"
-    $source = Join-Path $root "$bundle/$relative"
-    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { $missing += $relative; continue }
-    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $row.landmark_sha256) {
-        throw "Reference hash mismatch: $relative"
-    }
-    Copy-Artifact "$bundle/$relative" "runtime/features/$relative"
-    $count++
-    $labels[$row.label] = $true
+# Preserve the tracked portable runtime layout used by demo.runtime_bundle.
+$bundle = 'artifacts/runtime/sgsl_v3'
+$manifest = Get-Content (Join-Path $root "$bundle/bundle.json") -Raw | ConvertFrom-Json
+if ($manifest.format -ne 'sgsl_website_runtime_v1' -or $manifest.checkpoints.Count -ne 6 -or
+    @($manifest.checkpoints | Sort-Object -Unique).Count -ne 6) { throw 'Expected six distinct V3 checkpoints.' }
+Copy-Artifact "$bundle/bundle.json" "$bundle/bundle.json"
+foreach ($notice in @('APACHE-2.0.txt', 'THIRD_PARTY_NOTICES.md')) {
+    Copy-Artifact "artifacts/runtime/$notice" "artifacts/runtime/$notice"
 }
-if ($labels.Count -ne 35) { throw "Only $($labels.Count) of 35 signs have reference landmarks." }
+$count = 0
+foreach ($entry in $manifest.files.PSObject.Properties) {
+    $rel = $entry.Name
+    if ($rel -notmatch '^(checkpoints|features)/[a-zA-Z0-9_./-]+$' -or $rel.Contains('..')) { throw 'Invalid bundle inventory path.' }
+    $path = "$bundle/$rel"
+    Copy-Artifact $path $path
+    if ((Get-FileHash -LiteralPath (Join-Path $destination $path)).Hash -ne $entry.Value) {
+        throw "Bundle checksum mismatch: $path. Restore the tracked file before building."
+    }
+    if ($rel -like 'features/landmarks/*/front.npz') { $count++ }
+}
 Copy-Artifact 'deploy/azure/Dockerfile' 'Dockerfile'
 @('.git', '.env', '.env.*', '**/__pycache__', '**/*.pyc') | Set-Content (Join-Path $destination '.dockerignore') -Encoding ASCII
 $files = @(Get-ChildItem -LiteralPath $destination -Recurse -File)
@@ -65,9 +60,8 @@ $inventory = foreach ($file in $files) {
         sha256 = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() }
 }
 [ordered]@{ created_utc = [DateTime]::UtcNow.ToString('o'); reference_count = $count;
-    reference_videos = [bool]$IncludeReferenceVideos; missing_references = $missing; files = @($inventory) } |
+    reference_videos = [bool]$IncludeReferenceVideos; checkpoint_count = $manifest.checkpoints.Count; files = @($inventory) } |
     ConvertTo-Json -Depth 5 | Set-Content (Join-Path $destination 'package-manifest.json') -Encoding UTF8
 Write-Host "Prepared $count verified front references and $($files.Count) files."
-if ($missing.Count) { Write-Host "$($missing.Count) absent reference files skipped; all 35 signs remain covered. See package-manifest.json." }
 Write-Host ('Package size: {0:N1} MiB' -f (($files | Measure-Object Length -Sum).Sum / 1MB))
 Write-Output $destination

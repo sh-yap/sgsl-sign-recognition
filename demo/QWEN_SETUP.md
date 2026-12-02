@@ -7,6 +7,8 @@ Qwen receives compact numerical
 measurements only after the recognizer accepts the selected sign; no video
 frames or photos are sent.
 
+For the hosted site, use the [Azure secret setup](../deploy/azure/README.md#3-configure-qwen-and-publish). The instructions below are for a local server only.
+
 ## Setup on the demo computer
 
 1. Install the demo Python environment and model assets as described in

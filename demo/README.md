@@ -44,9 +44,7 @@ submission rather than editing checksums to bypass validation. The included
 reference subset has a separate runtime identity linked to the original V3
 dataset. Original research bundles remain supported for explicit reference paths.
 
-The Docker/Azure packaging recipe remains a separate single-checkpoint deployment
-workflow requiring its original private inputs. These local changes do not update
-the hosted site. See [Azure deployment](../deploy/azure/README.md).
+Docker and Azure use the same six-model bundle. To update the hosted site, rebuild and test the Docker image, then deploy it with Azure Container Apps secret references. See [Azure deployment](../deploy/azure/README.md).
 
 ## Studio identity and local assets
 

@@ -92,7 +92,7 @@ Averaging class probabilities of models tested on the same held-out signer:
 | ft2_hand_dropout, 3 seeds | 66.0% | 85.1% | 78.5% | 55.2% | 64.2% | +3.3 [+2.1, +4.6], 8/8 |
 | **scratch + ft2_hand_dropout, 3 seeds each** | **68.6%** | **87.0%** | **80.9%** | **60.8%** | **64.2%** | **+9.1 vs scratch** [+7.5, +10.8], 8/8; **+6.0 vs ft2_hand_dropout** [+4.3, +7.7], 8/8 |
 
-Scratch and fine-tuned models make different mistakes, so combining them helps more than adding seeds of one method. The best ensemble averages six models. The website supports this same-fold ensemble, and its local default loads all six packaged checkpoints. The recorded Azure configuration loads one V3 checkpoint. Live-webcam accuracy and latency have not been established by these offline results.
+Scratch and fine-tuned models make different mistakes, so combining them helps more than adding seeds of one method. The best ensemble averages six models. The website supports this same-fold ensemble, and its local default loads all six packaged checkpoints. The updated Azure deployment recipe uses the same six members; check the running revision via `/api/models`. Live-webcam accuracy and latency have not been established by these offline results.
 
 ## 6. Error analysis (`ft2_hand_dropout`, 24 runs, 2,592 test clips)
 

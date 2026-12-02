@@ -30,9 +30,7 @@ If the service is unavailable, the app reports that Qwen analysis is unavailable
 and does not substitute local corrective instructions.
 
 The [hosted studio](https://sgsl-demo.salmonforest-e9bd6621.japaneast.azurecontainerapps.io)
-is a separate deployment configuration: the recorded Azure setup uses one V3
-`ft2_hand_dropout` checkpoint (fold 1, seed 42), and Qwen is not configured there.
-The six-model local configuration below does not automatically update that site.
+is updated by the [Azure deployment script](deploy/azure/README.md), which packages the same six fold-1 checkpoints and binds server-side Qwen secrets. To check the running revision, look for `sgsl.model_count: 6` at `/api/models` and `vlm.enabled: true` at `/api/learning/catalog`.
 
 ## Research approach and results
 

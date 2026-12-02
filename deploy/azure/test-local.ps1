@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $docker = Get-Command docker -ErrorAction Stop
 $container = 'sgsl-azure-check-' + (Get-Date -Format 'yyyyMMddHHmmss')
-$image = 'sgsl-demo:azure-check'
+$image = 'sgsl-demo:azure-six-candidate'
 
 & $docker.Source info --format '{{.OSType}}'
 if ($LASTEXITCODE -ne 0) { throw 'Docker engine is unavailable. Open Docker Desktop and wait for it to start.' }
@@ -51,7 +51,7 @@ try {
     }
     Write-Host 'PASS: browser modules and styles are present and served.'
     $models = Invoke-RestMethod 'http://127.0.0.1:8014/api/models' -TimeoutSec 15
-    if (-not $models.sgsl.ready -or -not $models.asl.ready) { throw 'One or more recognition models are unavailable.' }
+    if (-not $models.sgsl.ready -or $models.sgsl.model_count -ne 6 -or -not $models.asl.ready) { throw 'One or more recognition models are unavailable.' }
     $catalog = Invoke-RestMethod 'http://127.0.0.1:8014/api/learning/catalog' -TimeoutSec 15
     if ($catalog.signs.Count -ne 35 -or @($catalog.signs | Where-Object { -not $_.comparison_available }).Count) {
         throw 'Expected reference comparisons for all 35 signs.'
@@ -64,12 +64,16 @@ try {
         }
         Write-Host 'PASS: all 35 reference video URLs are available.'
     }
-    Write-Host 'PASS: Linux container ready; both models loaded; all 35 Learning signs covered.'
+    Write-Host 'PASS: Linux container ready; six SgSL models and ASL loaded; all 35 Learning signs covered.'
     & $docker.Source stats --no-stream $container
     Write-Host 'Open http://localhost:8014 to test the camera and one Learning attempt.'
     if (-not $IncludeReferenceVideos) { Write-Host 'Reference videos omitted. Use -IncludeReferenceVideos to include the bundled teaching clips.' }
     Write-Host 'Qwen needs separate runtime credentials; they are never included in the image.'
-    Write-Host "Test image: $image"
+    if ($IncludeReferenceVideos) {
+        & $docker.Source tag $image 'sgsl-demo:azure-six-check'
+        if ($LASTEXITCODE -ne 0) { throw 'Failed to tag the verified deployment image.' }
+        Write-Host 'Test image ready for deployment: sgsl-demo:azure-six-check'
+    }
     Write-Host "Container name: $container"
     Write-Host "Stop after testing: docker stop $container"
 } catch {

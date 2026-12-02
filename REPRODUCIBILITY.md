@@ -129,8 +129,7 @@ The bundled six-model ensemble and cleaned reference landmarks load automaticall
 no private dataset or output folders are needed for the website.
 Configure Qwen with [Qwen setup](demo/QWEN_SETUP.md); credentials stay on the
 server. The Python Learning launcher loads the ignored root `.env` file.
-The Docker/Azure recipe has its own single-checkpoint configuration and does
-not inherit a Python terminal's ensemble or credentials automatically.
+The [Azure recipe](deploy/azure/README.md) uses the same bundled ensemble. Its Qwen key and workspace endpoint come from Container Apps secrets; the Docker build does not read the local `.env`.
 
 ## 6. Run automated checks
 

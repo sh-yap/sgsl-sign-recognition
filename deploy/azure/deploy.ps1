@@ -1,7 +1,7 @@
 # Deploy the already-tested image. Creates billable Azure resources and a public HTTPS app.
 param(
     [string]$SubscriptionId = '',
-    [string]$Region = 'southeastasia',
+    [string]$Region = 'japaneast',
     [switch]$ShowRegionPolicy
 )
 $ErrorActionPreference = 'Stop'
@@ -32,8 +32,8 @@ if ($ShowRegionPolicy) {
 }
 $docker = (Get-Command docker -ErrorAction Stop).Source
 Write-Host "Deploying to: $($subscription.name), region: $Region"
-$imageId = & $docker image inspect sgsl-demo:azure-check --format '{{.Id}}'
-if ($LASTEXITCODE -ne 0 -or $imageId -notmatch '^sha256:[a-f0-9]{64}$') { throw 'Tested sgsl-demo:azure-check image is unavailable. Run test-local.ps1 first.' }
+$imageId = & $docker image inspect sgsl-demo:azure-six-check --format '{{.Id}}'
+if ($LASTEXITCODE -ne 0 -or $imageId -notmatch '^sha256:[a-f0-9]{64}$') { throw 'Tested sgsl-demo:azure-six-check image is unavailable. Run test-local.ps1 first.' }
 $imageTag = 'sha-' + $imageId.Substring(7,16)
 $group = 'rg-cvdl-demo'
 $appName = 'sgsl-demo'
@@ -66,6 +66,13 @@ foreach ($provider in @('Microsoft.App', 'Microsoft.ContainerRegistry', 'Microso
 }
 $groupExists = Invoke-Azure group exists --name $group -o tsv
 if ($groupExists -ne 'true') { Invoke-Azure group create --name $group --location $Region --tags project=cvdl -o none }
+$apps = @((Invoke-Azure containerapp list --resource-group $group -o json | ConvertFrom-Json))
+$appExists = [bool]($apps | Where-Object name -eq $appName)
+$qwenSetup = 'In Azure Portal > sgsl-demo > Secrets, add qwen-api-key and qwen-base-url from the same Model Studio workspace, then rerun deploy.ps1. Do not share their values.'
+if ($appExists) {
+    $names = @(Invoke-Azure containerapp secret list -g $group -n $appName --query '[].name' -o tsv)
+    if ('qwen-api-key' -notin $names -or 'qwen-base-url' -notin $names) { throw $qwenSetup }
+}
 $registries = @((Invoke-Azure acr list --resource-group $group -o json | ConvertFrom-Json))
 if (-not ($registries | Where-Object name -eq $registry)) {
     Invoke-Azure acr create --name $registry --resource-group $group --location $Region --sku Basic --admin-enabled false -o none
@@ -123,11 +130,12 @@ $definitionPath = Join-Path (Split-Path $statePath) 'azure-containerapp.json'
 # prefix and make otherwise valid JSON fail YAML parsing. Write BOM-free UTF-8.
 $definitionJson = $definition | ConvertTo-Json -Depth 15
 [IO.File]::WriteAllText($definitionPath, $definitionJson, (New-Object System.Text.UTF8Encoding($false)))
-$apps = @((Invoke-Azure containerapp list --resource-group $group -o json | ConvertFrom-Json))
-if ($apps | Where-Object name -eq $appName) {
-    Invoke-Azure containerapp update --name $appName --resource-group $group --image $remoteImage -o none
+if ($appExists) {
+    Invoke-Azure containerapp update --name $appName --resource-group $group --image $remoteImage --set-env-vars 'QWEN_API_KEY=secretref:qwen-api-key' 'QWEN_BASE_URL=secretref:qwen-base-url' 'SGSL_QWEN_TEXT_MODEL=qwen3.8-flash' -o none
 } else {
     Invoke-Azure containerapp create --name $appName --resource-group $group --yaml $definitionPath -o none
+    # A new app must exist before its operator can add the two secrets in the portal.
+    throw "App created; Qwen setup pending. $qwenSetup"
 }
 $fqdn = Invoke-Azure containerapp show --name $appName --resource-group $group --query properties.configuration.ingress.fqdn -o tsv
 if (-not $fqdn) { throw 'No app URL returned. Check the Azure deployment status.' }
@@ -146,8 +154,9 @@ while ((Get-Date) -lt $deadline) {
 }
 if (-not $ready) { throw "Deployment exists at $url but readiness has not passed. Inspect Azure logs; do not treat this as a successful deployment." }
 $models = Invoke-RestMethod "$url/api/models" -TimeoutSec 20
-if (-not $models.sgsl.ready -or -not $models.asl.ready) { throw 'Cloud model readiness failed.' }
+if (-not $models.sgsl.ready -or $models.sgsl.model_count -ne 6 -or -not $models.asl.ready) { throw 'Cloud model readiness failed.' }
 $catalog = Invoke-RestMethod "$url/api/learning/catalog" -TimeoutSec 20
+if (-not $catalog.vlm.enabled -or $catalog.vlm.provider -ne 'qwen_text' -or $catalog.vlm.model -ne 'qwen3.8-flash') { throw 'Cloud Learning is not configured for the expected Qwen provider/model.' }
 if ($catalog.signs.Count -ne 35 -or @($catalog.signs | Where-Object { -not $_.comparison_available }).Count) { throw 'Cloud reference catalog is incomplete.' }
 $module = Invoke-WebRequest "$url/static/review.mjs" -UseBasicParsing -TimeoutSec 20
 if ($module.Headers['Content-Type'] -notmatch 'javascript|ecmascript') { throw 'Cloud JavaScript module content type is incorrect.' }
@@ -155,6 +164,6 @@ foreach ($sign in $catalog.signs) {
     if (-not $sign.video_url) { throw "Missing cloud video for $($sign.label)." }
     Invoke-WebRequest ($url + $sign.video_url) -Method Head -UseBasicParsing -TimeoutSec 20 | Out-Null
 }
-Write-Host "PASS: Azure models, all 35 references/videos, and replay module are available. Open $url"
-Write-Host 'Test the camera and one Learning attempt at the HTTPS URL. Qwen is not configured by this script.'
+Write-Host "PASS: Six SgSL models, ASL, Qwen configuration, all 35 references/videos, and replay module are available. Open $url"
+Write-Host 'Test the camera and one Learning attempt at the HTTPS URL. Confirm an accepted Learning attempt returns actual Qwen feedback (requires provider quota).'
 Write-Host 'Consumption scaling: 0-1 replicas. Registry storage still consumes credits while the app is idle.'
